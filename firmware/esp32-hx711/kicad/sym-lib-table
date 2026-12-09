@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "BelkiT")(type "KiCad")(uri "${KIPRJMOD}/BelkiT.kicad_sym")(options "")(descr "TAL220 bench assembly symbols"))
+)

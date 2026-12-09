@@ -1,0 +1,140 @@
+<mujoco model="TAL220 compact ground-seated nested sensor, fine mesh">
+  <compiler angle="radian" />
+  <option timestep="2.5e-05" gravity="0 0 -9.8066499999999994" integrator="implicitfast" />
+  <visual>
+    <headlight ambient=".44 .44 .44" diffuse=".72 .72 .72" />
+    <global offwidth="1100" offheight="850" />
+  </visual>
+  <asset>
+    <mesh name="base" file="base_asm.stl" />
+    <mesh name="mid_plate" file="mid_plate_asm.stl" />
+    <mesh name="deck" file="deck_asm.stl" />
+    <mesh name="tal220" file="../../results/viewer_mesh/tal220.obj" />
+  </asset>
+  <worldbody>
+    <geom name="base_geom" type="mesh" mesh="base" pos="0 0 0" rgba=".30 .39 .51 1" contype="0" conaffinity="0" />
+    <geom name="mid_geom" type="mesh" mesh="mid_plate" pos="0 0 0" rgba=".12 .59 .54 1" contype="0" conaffinity="0" />
+    <geom name="T1_1" type="mesh" mesh="tal220" pos="0.059999999999999998 -0.035000000000000003 0.088349999999999998" rgba=".96 .55 .18 1" contype="0" conaffinity="0" quat="0.70710678118654746 0 0 0.70710678118654746" />
+    <geom name="T1_2" type="mesh" mesh="tal220" pos="0.00031088913245536884 0.069461524227066321 0.088349999999999998" rgba=".96 .55 .18 1" contype="0" conaffinity="0" quat="-0.25881904510252063 0 0 0.96592582628906831" />
+    <geom name="T1_3" type="mesh" mesh="tal220" pos="-0.060310889132455373 -0.03446152422706629 0.088349999999999998" rgba=".96 .55 .18 1" contype="0" conaffinity="0" quat="0.9659258262890682 -0 0 -0.25881904510252102" />
+    <geom name="T2_1" type="mesh" mesh="tal220" pos="0.024500738685968824 0.055136524227066316 0.0050000000000000001" rgba=".82 .86 .91 1" contype="0" conaffinity="0" quat="0.18301270189221938 0.6830127018922193 -0.18301270189221938 0.6830127018922193" />
+    <geom name="T2_2" type="mesh" mesh="tal220" pos="-0.059999999999999998 -0.0063499999999999928 0.0050000000000000001" rgba=".82 .86 .91 1" contype="0" conaffinity="0" quat="-0.5 0.50000000000000011 0.5 0.50000000000000011" />
+    <geom name="T2_3" type="mesh" mesh="tal220" pos="0.035499261314031194 -0.048786524227066308 0.0050000000000000001" rgba=".82 .86 .91 1" contype="0" conaffinity="0" quat="-0.6830127018922193 -0.18301270189221938 0.6830127018922193 -0.18301270189221938" />
+    <body name="deck" pos="0 0 0.1047">
+      <joint name="px" type="slide" axis="1 0 0" />
+      <joint name="py" type="slide" axis="0 1 0" />
+      <joint name="pz" type="slide" axis="0 0 1" />
+      <joint name="rx" type="hinge" axis="1 0 0" />
+      <joint name="ry" type="hinge" axis="0 1 0" />
+      <joint name="rz" type="hinge" axis="0 0 1" />
+      <inertial pos="0 0 0" mass="2.4917330153589488" diaginertia="0.0099669320614357952 0.0099669320614357952 0.017442131107512641" />
+      <geom name="deck_geom" type="mesh" mesh="deck" pos="0 0 -0.1047" rgba=".22 .59 .79 1" contype="0" conaffinity="0" />
+    </body>
+  </worldbody>
+  <tendon>
+    <fixed name="mode_1" stiffness="193771.25417231536" damping="396.17510759710211" springlength="0 0">
+      <joint joint="rx" coef="-0.023530705502223231" />
+      <joint joint="ry" coef="-0.059933345169083038" />
+      <joint joint="rz" coef="2.7990635482923273e-05" />
+      <joint joint="px" coef="-1.012199711410646" />
+      <joint joint="py" coef="0.6563222718116547" />
+      <joint joint="pz" coef="-0.0008555880110064784" />
+    </fixed>
+    <fixed name="mode_2" stiffness="193971.60295057885" damping="396.37986627724786" springlength="0 0">
+      <joint joint="rx" coef="0.059704210210957211" />
+      <joint joint="ry" coef="-0.023554560248348958" />
+      <joint joint="rz" coef="0.00028925588930482627" />
+      <joint joint="px" coef="-0.65661312268481176" />
+      <joint joint="py" coef="-1.0152473030128695" />
+      <joint joint="pz" coef="0.00082288541088535393" />
+    </fixed>
+    <fixed name="mode_3" stiffness="300075.76156387554" damping="493.01254230165301" springlength="0 0">
+      <joint joint="rx" coef="-0.00031945778744356461" />
+      <joint joint="ry" coef="0.00021577033107506035" />
+      <joint joint="rz" coef="0.1288967738969487" />
+      <joint joint="px" coef="-0.0009815506168600475" />
+      <joint joint="py" coef="0.00021166593737547207" />
+      <joint joint="pz" coef="0.34382006528828685" />
+    </fixed>
+    <fixed name="mode_4" stiffness="471693.47948199394" damping="618.11950169883414" springlength="0 0">
+      <joint joint="rx" coef="-0.067220184938505401" />
+      <joint joint="ry" coef="-0.036335015845381256" />
+      <joint joint="rz" coef="-0.00010696010846540065" />
+      <joint joint="px" coef="0.29899038343091672" />
+      <joint joint="py" coef="-0.97089237169897713" />
+      <joint joint="pz" coef="-0.0027339141650219081" />
+    </fixed>
+    <fixed name="mode_5" stiffness="472966.70269060321" damping="618.95317204081653" springlength="0 0">
+      <joint joint="rx" coef="0.036468346776039912" />
+      <joint joint="ry" coef="-0.067080681641938839" />
+      <joint joint="rz" coef="0.0003007698304371246" />
+      <joint joint="px" coef="0.97295385414270907" />
+      <joint joint="py" coef="0.2959920411786125" />
+      <joint joint="pz" coef="0.0054826893554875689" />
+    </fixed>
+    <fixed name="mode_6" stiffness="668619.68572695879" damping="735.92251320287562" springlength="0 0">
+      <joint joint="rx" coef="-0.00022273317433979642" />
+      <joint joint="ry" coef="0.0001053893696028537" />
+      <joint joint="rz" coef="-0.028767454372443556" />
+      <joint joint="px" coef="-0.0029243085202579999" />
+      <joint joint="py" coef="-0.0019167527797587336" />
+      <joint joint="pz" coef="1.5406108641456584" />
+    </fixed>
+    <fixed name="length_T1_1">
+      <joint joint="rx" coef="-8966.4639890320504" />
+      <joint joint="ry" coef="-31442.708258166174" />
+      <joint joint="rz" coef="-5579.2239268985068" />
+      <joint joint="px" coef="122253.08471632571" />
+      <joint joint="py" coef="-101215.77145500531" />
+      <joint joint="pz" coef="542832.65847886459" />
+    </fixed>
+    <fixed name="length_T1_2">
+      <joint joint="rx" coef="31720.827554060663" />
+      <joint joint="ry" coef="7875.7759518324074" />
+      <joint joint="rz" coef="-5568.2036295031439" />
+      <joint joint="px" coef="26740.195246330859" />
+      <joint joint="py" coef="156162.39298320134" />
+      <joint joint="pz" coef="541747.70749531314" />
+    </fixed>
+    <fixed name="length_T1_3">
+      <joint joint="rx" coef="-22822.006591709291" />
+      <joint joint="ry" coef="23576.960784184143" />
+      <joint joint="rz" coef="-5607.2569091635187" />
+      <joint joint="px" coef="-149918.53604178579" />
+      <joint joint="py" coef="-55155.817150953029" />
+      <joint joint="pz" coef="543517.28725374769" />
+    </fixed>
+    <fixed name="length_T2_1">
+      <joint joint="rx" coef="4309.4163955171816" />
+      <joint joint="ry" coef="11328.7694569985" />
+      <joint joint="rz" coef="26467.216709701381" />
+      <joint joint="px" coef="-362730.88961766573" />
+      <joint joint="py" coef="222131.99766770159" />
+      <joint joint="pz" coef="-74877.171955101061" />
+    </fixed>
+    <fixed name="length_T2_2">
+      <joint joint="rx" coef="-11946.450685782449" />
+      <joint joint="ry" coef="-1916.6630346348422" />
+      <joint joint="rz" coef="26426.499288431096" />
+      <joint joint="px" coef="-11182.461661008661" />
+      <joint joint="py" coef="-424523.03123844659" />
+      <joint joint="pz" coef="-74867.733200153583" />
+    </fixed>
+    <fixed name="length_T2_3">
+      <joint joint="rx" coef="7688.8369160670936" />
+      <joint joint="ry" coef="-9454.5622367501164" />
+      <joint joint="rz" coef="26583.524347360846" />
+      <joint joint="px" coef="375527.13159633952" />
+      <joint joint="py" coef="203819.50094520571" />
+      <joint joint="pz" coef="-75679.045878570832" />
+    </fixed>
+  </tendon>
+  <sensor>
+    <tendonpos name="bridge_T1_1" tendon="length_T1_1" />
+    <tendonpos name="bridge_T1_2" tendon="length_T1_2" />
+    <tendonpos name="bridge_T1_3" tendon="length_T1_3" />
+    <tendonpos name="bridge_T2_1" tendon="length_T2_1" />
+    <tendonpos name="bridge_T2_2" tendon="length_T2_2" />
+    <tendonpos name="bridge_T2_3" tendon="length_T2_3" />
+  </sensor>
+</mujoco>

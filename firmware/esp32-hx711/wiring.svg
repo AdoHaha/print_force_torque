@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="964" viewBox="0 0 1130 964" role="img" aria-labelledby="title description">
+  <title id="title">ESP32-WROOM and six XFW-HX711 modules</title>
+  <desc id="description">Wiring for a USB-powered ESP32 DevKit and the two-tier TAL220 fixture. GPIO13 shares its clock across six modules. Each data output has a dedicated GPIO. All modules share 3.3 V and ground and each has a dedicated load cell.</desc>
+  <style>
+    text { font-family: 'DejaVu Sans', sans-serif; fill: #17202a; }
+    .title { font-size: 31px; font-weight: bold; }
+    .subtitle { font-size: 16px; fill: #424c59; }
+    .device { fill: #f6f8fb; stroke: #243240; stroke-width: 1.5; }
+    .wire { fill: none; stroke: #293747; stroke-width: 1.5; stroke-linecap: round; }
+    .wire[data-net="+3V3"] { stroke: #a23926; }
+    .wire[data-net="HX_SCK"] { stroke: #405aa0; }
+    .device-title { font-size: 24px; font-weight: bold; }
+    .part, .id { font-size: 15px; font-weight: bold; }
+    .gpio { font-size: 15px; font-weight: bold; }
+    .pin, .net { font-size: 12px; font-weight: bold; }
+    .lead { font-size: 11px; }
+    .muted { font-size: 13px; fill: #424c59; }
+    .note { font-size: 14px; fill: #424c59; }
+    .board { fill: #fff; stroke: #687586; stroke-width: 1.3; }
+    .usb { fill: #dce3eb; stroke: #687586; stroke-width: 1.3; }
+    .header-used { fill: #293747; }
+    .header-unused { fill: #fff; stroke: #a4afba; stroke-width: 1; }
+    .header-label { font-size: 11.5px; font-weight: bold; }
+  </style>
+  <rect width="1130" height="964" fill="#fff"/>
+  <text x="38" y="51" class="title" text-anchor="start">ESP32-WROOM and six XFW-HX711 modules</text>
+  <text x="38" y="79" class="subtitle" text-anchor="start">TAL220 two-tier fixture · 3.3 V bench wiring</text>
+  <path d="M38 101H1093" stroke="#b9c1cb"/>
+  <g id="esp32-devkit">
+    <rect class="device" x="38" y="121" width="235" height="764" rx="5"/>
+    <text x="56" y="158" class="device-title" text-anchor="start">ESP32 DevKit</text>
+    <text x="57" y="182" class="muted" text-anchor="start">ESP-WROOM-32 · USB power</text>
+    <text x="256" y="211" class="gpio" text-anchor="end">3V3</text>
+    <text x="256" y="235" class="gpio" text-anchor="end">GND</text>
+    <text x="256" y="259" class="gpio" text-anchor="end">G13</text>
+    <path class="wire" data-net="+3V3" d="M273 206H418"/>
+    <path class="wire" data-net="GND" d="M273 230H418"/>
+    <path class="wire" data-net="HX_SCK" d="M273 254H418"/>
+    <text x="428" y="210" class="net" text-anchor="start">+3V3</text>
+    <text x="428" y="234" class="net" text-anchor="start">GND</text>
+    <text x="428" y="258" class="net" text-anchor="start">HX_SCK</text>
+  </g>
+  <g id="esp32-header-view">
+    <text x="56" y="354" class="part">Header positions</text>
+    <rect x="58" y="373" width="127" height="434" rx="6" class="board"/>
+    <circle cx="68" cy="392" r="3.4" class="header-used"/>
+    <text x="76" y="396" text-anchor="start" class="header-label">3V3</text>
+    <circle cx="175" cy="392" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="414" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="414" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="436" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="436" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="458" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="458" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="480" r="3.4" class="header-used"/>
+    <text x="76" y="484" text-anchor="start" class="header-label">G34</text>
+    <circle cx="175" cy="480" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="502" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="502" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="524" r="3.4" class="header-used"/>
+    <text x="76" y="528" text-anchor="start" class="header-label">G32</text>
+    <circle cx="175" cy="524" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="546" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="546" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="568" r="3.4" class="header-used"/>
+    <text x="76" y="572" text-anchor="start" class="header-label">G25</text>
+    <circle cx="175" cy="568" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="590" r="3.4" class="header-used"/>
+    <text x="76" y="594" text-anchor="start" class="header-label">G26</text>
+    <circle cx="175" cy="590" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="612" r="3.4" class="header-used"/>
+    <text x="76" y="616" text-anchor="start" class="header-label">G27</text>
+    <circle cx="175" cy="612" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="634" r="3.4" class="header-used"/>
+    <text x="76" y="638" text-anchor="start" class="header-label">G14</text>
+    <circle cx="175" cy="634" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="656" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="656" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="678" r="3.4" class="header-used"/>
+    <text x="76" y="682" text-anchor="start" class="header-label">GND</text>
+    <circle cx="175" cy="678" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="700" r="3.4" class="header-used"/>
+    <text x="76" y="704" text-anchor="start" class="header-label">G13</text>
+    <circle cx="175" cy="700" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="722" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="722" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="744" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="744" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="766" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="766" r="3.4" class="header-unused"/>
+    <circle cx="68" cy="788" r="3.4" class="header-unused"/>
+    <circle cx="175" cy="788" r="3.4" class="header-unused"/>
+    <rect x="101" y="795" width="41" height="22" rx="3" class="usb"/>
+    <text x="121.5" y="840" text-anchor="middle" class="muted">Micro-USB</text>
+  </g>
+  <g id="R1">
+    <circle cx="338" cy="254" r="3" fill="#405aa0"/>
+    <path class="wire" data-net="HX_SCK" d="M338 254V269"/>
+    <rect x="332" y="269" width="12" height="22" fill="#fff" stroke="#293747" stroke-width="1.5"/>
+    <path class="wire" data-net="GND" d="M338 291V303m-9 0h18m-14 4h10m-7 4h4"/>
+    <text x="352" y="281" class="net" text-anchor="start">R1 · 10 kΩ</text>
+    <text x="352" y="300" class="muted" text-anchor="start">Pull-down</text>
+  </g>
+  <g id="T1_1">
+    <rect class="device" x="555" y="267" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="267" width="141" height="89" rx="4"/>
+    <text x="567" y="286" class="id" text-anchor="start">T1_1</text>
+    <text x="749" y="286" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="310" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="331" class="muted" text-anchor="middle">Upper · 0°</text>
+    <path class="wire" data-net="+3V3" d="M496 300H555"/>
+    <text x="566" y="304" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="304" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 315H555"/>
+    <text x="566" y="319" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="319" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO14" d="M273 330H555"/>
+    <text x="566" y="334" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="335" class="gpio" text-anchor="end">G14</text>
+    <path class="wire" data-net="HX_SCK" d="M496 345H555"/>
+    <text x="566" y="349" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="349" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T1_1_exc+" d="M762 300H952"/>
+    <text x="751" y="304" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="297" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T1_1_exc-" d="M762 315H952"/>
+    <text x="751" y="319" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="312" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T1_1_sig+" d="M762 330H952"/>
+    <text x="751" y="334" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="327" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T1_1_sig-" d="M762 345H952"/>
+    <text x="751" y="349" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="342" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="T1_2">
+    <rect class="device" x="555" y="371" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="371" width="141" height="89" rx="4"/>
+    <text x="567" y="390" class="id" text-anchor="start">T1_2</text>
+    <text x="749" y="390" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="414" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="435" class="muted" text-anchor="middle">Upper · 120°</text>
+    <path class="wire" data-net="+3V3" d="M496 404H555"/>
+    <text x="566" y="408" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="408" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 419H555"/>
+    <text x="566" y="423" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="423" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO27" d="M273 434H555"/>
+    <text x="566" y="438" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="439" class="gpio" text-anchor="end">G27</text>
+    <path class="wire" data-net="HX_SCK" d="M496 449H555"/>
+    <text x="566" y="453" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="453" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T1_2_exc+" d="M762 404H952"/>
+    <text x="751" y="408" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="401" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T1_2_exc-" d="M762 419H952"/>
+    <text x="751" y="423" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="416" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T1_2_sig+" d="M762 434H952"/>
+    <text x="751" y="438" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="431" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T1_2_sig-" d="M762 449H952"/>
+    <text x="751" y="453" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="446" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="T1_3">
+    <rect class="device" x="555" y="475" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="475" width="141" height="89" rx="4"/>
+    <text x="567" y="494" class="id" text-anchor="start">T1_3</text>
+    <text x="749" y="494" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="518" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="539" class="muted" text-anchor="middle">Upper · 240°</text>
+    <path class="wire" data-net="+3V3" d="M496 508H555"/>
+    <text x="566" y="512" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="512" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 523H555"/>
+    <text x="566" y="527" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="527" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO26" d="M273 538H555"/>
+    <text x="566" y="542" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="543" class="gpio" text-anchor="end">G26</text>
+    <path class="wire" data-net="HX_SCK" d="M496 553H555"/>
+    <text x="566" y="557" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="557" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T1_3_exc+" d="M762 508H952"/>
+    <text x="751" y="512" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="505" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T1_3_exc-" d="M762 523H952"/>
+    <text x="751" y="527" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="520" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T1_3_sig+" d="M762 538H952"/>
+    <text x="751" y="542" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="535" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T1_3_sig-" d="M762 553H952"/>
+    <text x="751" y="557" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="550" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="T2_1">
+    <rect class="device" x="555" y="579" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="579" width="141" height="89" rx="4"/>
+    <text x="567" y="598" class="id" text-anchor="start">T2_1</text>
+    <text x="749" y="598" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="622" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="643" class="muted" text-anchor="middle">Lower · 58°</text>
+    <path class="wire" data-net="+3V3" d="M496 612H555"/>
+    <text x="566" y="616" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="616" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 627H555"/>
+    <text x="566" y="631" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="631" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO25" d="M273 642H555"/>
+    <text x="566" y="646" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="647" class="gpio" text-anchor="end">G25</text>
+    <path class="wire" data-net="HX_SCK" d="M496 657H555"/>
+    <text x="566" y="661" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="661" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T2_1_exc+" d="M762 612H952"/>
+    <text x="751" y="616" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="609" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T2_1_exc-" d="M762 627H952"/>
+    <text x="751" y="631" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="624" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T2_1_sig+" d="M762 642H952"/>
+    <text x="751" y="646" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="639" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T2_1_sig-" d="M762 657H952"/>
+    <text x="751" y="661" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="654" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="T2_2">
+    <rect class="device" x="555" y="683" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="683" width="141" height="89" rx="4"/>
+    <text x="567" y="702" class="id" text-anchor="start">T2_2</text>
+    <text x="749" y="702" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="726" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="747" class="muted" text-anchor="middle">Lower · 178°</text>
+    <path class="wire" data-net="+3V3" d="M496 716H555"/>
+    <text x="566" y="720" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="720" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 731H555"/>
+    <text x="566" y="735" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="735" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO32" d="M273 746H555"/>
+    <text x="566" y="750" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="751" class="gpio" text-anchor="end">G32</text>
+    <path class="wire" data-net="HX_SCK" d="M496 761H555"/>
+    <text x="566" y="765" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="765" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T2_2_exc+" d="M762 716H952"/>
+    <text x="751" y="720" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="713" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T2_2_exc-" d="M762 731H952"/>
+    <text x="751" y="735" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="728" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T2_2_sig+" d="M762 746H952"/>
+    <text x="751" y="750" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="743" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T2_2_sig-" d="M762 761H952"/>
+    <text x="751" y="765" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="758" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="T2_3">
+    <rect class="device" x="555" y="787" width="207" height="89" rx="4"/>
+    <rect class="device" x="952" y="787" width="141" height="89" rx="4"/>
+    <text x="567" y="806" class="id" text-anchor="start">T2_3</text>
+    <text x="749" y="806" class="part" text-anchor="end">XFW-HX711</text>
+    <text x="1022" y="830" class="part" text-anchor="middle">TAL220</text>
+    <text x="1022" y="851" class="muted" text-anchor="middle">Lower · 298°</text>
+    <path class="wire" data-net="+3V3" d="M496 820H555"/>
+    <text x="566" y="824" class="pin" text-anchor="start">VCC</text>
+    <text x="488" y="824" class="net" text-anchor="end">+3V3</text>
+    <path class="wire" data-net="GND" d="M496 835H555"/>
+    <text x="566" y="839" class="pin" text-anchor="start">GND</text>
+    <text x="488" y="839" class="net" text-anchor="end">GND</text>
+    <path class="wire" data-net="GPIO34" d="M273 850H555"/>
+    <text x="566" y="854" class="pin" text-anchor="start">DT</text>
+    <text x="256" y="855" class="gpio" text-anchor="end">G34</text>
+    <path class="wire" data-net="HX_SCK" d="M496 865H555"/>
+    <text x="566" y="869" class="pin" text-anchor="start">SCK</text>
+    <text x="488" y="869" class="net" text-anchor="end">HX_SCK</text>
+    <path class="wire" data-net="T2_3_exc+" d="M762 820H952"/>
+    <text x="751" y="824" class="pin" text-anchor="end">E+</text>
+    <text x="857" y="817" class="lead" text-anchor="middle">red</text>
+    <path class="wire" data-net="T2_3_exc-" d="M762 835H952"/>
+    <text x="751" y="839" class="pin" text-anchor="end">E−</text>
+    <text x="857" y="832" class="lead" text-anchor="middle">black</text>
+    <path class="wire" data-net="T2_3_sig+" d="M762 850H952"/>
+    <text x="751" y="854" class="pin" text-anchor="end">A+</text>
+    <text x="857" y="847" class="lead" text-anchor="middle">green</text>
+    <path class="wire" data-net="T2_3_sig-" d="M762 865H952"/>
+    <text x="751" y="869" class="pin" text-anchor="end">A−</text>
+    <text x="857" y="862" class="lead" text-anchor="middle">white</text>
+  </g>
+  <g id="R2">
+    <circle cx="338" cy="850" r="3" fill="#293747"/>
+    <path class="wire" data-net="GPIO34" d="M338 850V822"/>
+    <rect x="332" y="800" width="12" height="22" fill="#fff" stroke="#293747" stroke-width="1.5"/>
+    <path class="wire" data-net="+3V3" d="M338 800V785H402"/>
+    <text x="412" y="789" class="net">+3V3</text>
+    <text x="352" y="808" class="net">R2 · 10 kΩ</text>
+    <text x="352" y="827" class="muted">G34 pull-up</text>
+  </g>
+  <path d="M38 903H1093" stroke="#b9c1cb"/>
+  <text x="38" y="926" class="note" text-anchor="start">Pins with the same +3V3, GND or HX_SCK label share one connection. Each DT wire goes to its own GPIO.</text>
+  <text x="38" y="949" class="note" text-anchor="start">Use channel A on all six modules. Leave the B+ and B− pads open.</text>
+</svg>

@@ -1,0 +1,161 @@
+{
+  "spider_verified_mm": {
+    "arm_width": 20.0,
+    "arm_tip_radius": 88.0,
+    "ring_r_in": 62.0,
+    "ring_r_out": 72.0,
+    "hub_r": 47.0,
+    "flat_top_z": 12.0,
+    "embossed_z_max": 12.8,
+    "c0_pin_sockets_xy": [
+      [
+        -22.0,
+        0.0
+      ],
+      [
+        22.0,
+        0.0
+      ]
+    ]
+  },
+  "cylinders": {
+    "A": {
+      "od_mm": 40.27,
+      "mass_g": 881.0,
+      "pocket_id_mm": 40.7,
+      "stack_skirt_id_mm": 40.65
+    },
+    "B": {
+      "od_mm": 43.86,
+      "mass_g": 486.1,
+      "pocket_id_mm": 44.25,
+      "stack_pocket_id_mm": 44.25
+    }
+  },
+  "R_CoM_mm": 68.0,
+  "wrenches_at_g_9_80665": {
+    "B_alone": {
+      "Fz_N": -4.767,
+      "M_arm_Nm": 0.3242
+    },
+    "A_alone": {
+      "Fz_N": -8.6397,
+      "M_arm_Nm": 0.5875
+    },
+    "A_plus_B_excl_ring": {
+      "Fz_N": -13.4067,
+      "M_arm_Nm": 0.9117
+    }
+  },
+  "elevations_and_clearances": {
+    "cyl_A_bottom_above_Z1_mm": 4.81,
+    "cyl_A_bottom_with_1mm_chamfer_above_Z1_mm": 3.81,
+    "cyl_B_alone_bottom_above_Z1_mm": 11.105,
+    "cyl_B_stacked_gap_above_cyl_A_mm": 3.11,
+    "embossed_text_air_gap_mm": 0.725,
+    "skirt_clearance_above_spider_bottom_mm": 5.0
+  },
+  "binary_spider_stl_audit": {
+    "spider_stl_verified": "calibration_kit/print_stl/deck_cal_spider.stl",
+    "spider_arm_width_mm": 20.0,
+    "min_arm_pad_xy_clearance_to_embossed_mm": 4.32,
+    "min_center_pad_xy_clearance_to_embossed_mm": 1.96,
+    "vertical_air_gap_above_embossed_mm": 0.725
+  },
+  "overlaps": [],
+  "parts": {
+    "arm_dw_cradle": {
+      "vertices": 5387,
+      "triangles": 8740,
+      "volume_cm3": 11.49,
+      "stl_volume_cm3": 11.492,
+      "mass_100pct_g": 14.25,
+      "print_box_mm": [
+        50.0,
+        50.0,
+        22.8
+      ],
+      "watertight": true,
+      "slic3r": {
+        "light_25pct": {
+          "layers": 114,
+          "filament_m": 3.93,
+          "mass_g": 11.7,
+          "est_print_min": 69.3,
+          "supports": false
+        },
+        "solid_100pct": {
+          "layers": 114,
+          "filament_m": 4.91,
+          "mass_g": 14.7,
+          "est_print_min": 73.5,
+          "supports": false
+        }
+      }
+    },
+    "center_dw_cradle": {
+      "vertices": 5448,
+      "triangles": 8456,
+      "volume_cm3": 9.997,
+      "stl_volume_cm3": 9.997,
+      "mass_100pct_g": 12.4,
+      "print_box_mm": [
+        50.0,
+        50.0,
+        20.2
+      ],
+      "watertight": true,
+      "slic3r": {
+        "light_25pct": {
+          "layers": 101,
+          "filament_m": 3.32,
+          "mass_g": 9.9,
+          "est_print_min": 56.9,
+          "supports": false
+        },
+        "solid_100pct": {
+          "layers": 101,
+          "filament_m": 4.25,
+          "mass_g": 12.7,
+          "est_print_min": 62.9,
+          "supports": false
+        }
+      }
+    },
+    "stack_ring_A_to_B": {
+      "vertices": 3260,
+      "triangles": 5742,
+      "volume_cm3": 7.224,
+      "stl_volume_cm3": 7.224,
+      "mass_100pct_g": 8.96,
+      "print_box_mm": [
+        48.65,
+        48.65,
+        14.3
+      ],
+      "watertight": true,
+      "slic3r": {
+        "light_25pct": {
+          "layers": 72,
+          "filament_m": 2.55,
+          "mass_g": 7.6,
+          "est_print_min": 40.5,
+          "supports": false
+        },
+        "solid_100pct": {
+          "layers": 72,
+          "filament_m": 3.1,
+          "mass_g": 9.2,
+          "est_print_min": 45.0,
+          "supports": false
+        }
+      }
+    }
+  },
+  "totals": {
+    "light_25pct_mass_g": 29.2,
+    "light_25pct_time_min": 166.7,
+    "solid_100pct_mass_g": 36.6,
+    "solid_100pct_time_min": 181.4
+  }
+}

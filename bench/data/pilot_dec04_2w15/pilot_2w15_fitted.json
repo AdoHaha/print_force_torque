@@ -1,0 +1,4698 @@
+{
+  "version": 1,
+  "source": "hardware",
+  "channels": [
+    "T1_1",
+    "T1_2",
+    "T1_3",
+    "T2_1",
+    "T2_2",
+    "T2_3"
+  ],
+  "axes": [
+    "Mx",
+    "My",
+    "Mz",
+    "Fx",
+    "Fy",
+    "Fz"
+  ],
+  "units": [
+    "N·m",
+    "N·m",
+    "N·m",
+    "N",
+    "N",
+    "N"
+  ],
+  "firmwarePolarity": 0,
+  "datum": "Unloaded flange center",
+  "session": {
+    "zero": {
+      "mean": [
+        -98169.48863636363,
+        -107013.89772727274,
+        -34512.87500000001,
+        95109.80681818182,
+        194706.64772727276,
+        -142490.14772727274
+      ],
+      "sd": [
+        97.56850673876102,
+        92.88397451717537,
+        94.30412751258024,
+        82.72982560371662,
+        102.92175313102263,
+        105.11990337583333
+      ],
+      "samples": 88
+    },
+    "trials": [
+      {
+        "label": "0 · Center top · 18.64 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -18.642273831153403
+        ],
+        "capture": {
+          "mean": [
+            54928.03448275861,
+            27883.03448275862,
+            103406.13793103446,
+            123678.86206896552,
+            166432.24137931032,
+            -152842.75862068968
+          ],
+          "sd": [
+            17211.04539990036,
+            14436.277310477855,
+            15347.191563199001,
+            3211.517094760761,
+            2482.3003882685343,
+            3107.536940776066
+          ],
+          "samples": 29
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "C0_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.1513379804559025,
+          "zeroError": 0.16440785069391686,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 120,
+          "timingForceErrorN": 0.41997038104296536,
+          "alignmentIssue": null,
+          "sharedStartMs": 32.40000009536743,
+          "sharedEndMs": 4932.500000095461,
+          "forceN": 35.123152173913034,
+          "minN": 15.45,
+          "maxN": 49.76,
+          "opticalFrames": 146,
+          "decodedFrames": 92,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 92,
+          "meanMinN": 35.11706521739131,
+          "meanMaxN": 35.12923913043478,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 18.642273831153403,
+          "capturedAt": "2026-12-04T17:47:13.955Z"
+        }
+      },
+      {
+        "label": "0 · Center top · 27.16 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -27.16283109650077
+        ],
+        "capture": {
+          "mean": [
+            120701.67010309278,
+            93216.6494845361,
+            167493.5257731959,
+            130862.793814433,
+            164345.3505154639,
+            -158566.83505154643
+          ],
+          "sd": [
+            13754.686613271571,
+            13161.217297162086,
+            13702.735921481957,
+            6928.456981395974,
+            9015.45922124447,
+            2720.6250065748172
+          ],
+          "samples": 97
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "C0_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.1513379804559025,
+          "zeroError": 0.16440785069391686,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 120,
+          "timingForceErrorN": 0.41997038104296536,
+          "alignmentIssue": null,
+          "sharedStartMs": 32.40000009536743,
+          "sharedEndMs": 4932.500000095461,
+          "forceN": 35.123152173913034,
+          "minN": 15.45,
+          "maxN": 49.76,
+          "opticalFrames": 146,
+          "decodedFrames": 92,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 92,
+          "meanMinN": 35.11706521739131,
+          "meanMaxN": 35.12923913043478,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 27.16283109650077,
+          "capturedAt": "2026-12-04T17:47:13.955Z"
+        }
+      },
+      {
+        "label": "0 · Center top · 32.05 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -32.047551999811816
+        ],
+        "capture": {
+          "mean": [
+            152712.9518072289,
+            126497.61445783133,
+            206670.6385542169,
+            136268.28915662644,
+            150942.49397590364,
+            -154324.83132530117
+          ],
+          "sd": [
+            16765.220130429938,
+            14850.478411693552,
+            27829.844191961893,
+            4084.663312222919,
+            3689.9701059078607,
+            4682.912112250984
+          ],
+          "samples": 83
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "C0_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.1513379804559025,
+          "zeroError": 0.16440785069391686,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 120,
+          "timingForceErrorN": 0.41997038104296536,
+          "alignmentIssue": null,
+          "sharedStartMs": 32.40000009536743,
+          "sharedEndMs": 4932.500000095461,
+          "forceN": 35.123152173913034,
+          "minN": 15.45,
+          "maxN": 49.76,
+          "opticalFrames": 146,
+          "decodedFrames": 92,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 92,
+          "meanMinN": 35.11706521739131,
+          "meanMaxN": 35.12923913043478,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 32.047551999811816,
+          "capturedAt": "2026-12-04T17:47:13.955Z"
+        }
+      },
+      {
+        "label": "0 · Center top · 39.50 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -39.496606987431704
+        ],
+        "capture": {
+          "mean": [
+            217702.54054054053,
+            183716.00000000006,
+            264820.7027027027,
+            148244.56756756757,
+            146662.41891891882,
+            -164515.972972973
+          ],
+          "sd": [
+            20869.488358113573,
+            21183.965246562486,
+            23311.72758722106,
+            3630.138021652268,
+            3190.3600491834645,
+            4617.085508615162
+          ],
+          "samples": 74
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "C0_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.1513379804559025,
+          "zeroError": 0.16440785069391686,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 120,
+          "timingForceErrorN": 0.41997038104296536,
+          "alignmentIssue": null,
+          "sharedStartMs": 32.40000009536743,
+          "sharedEndMs": 4932.500000095461,
+          "forceN": 35.123152173913034,
+          "minN": 15.45,
+          "maxN": 49.76,
+          "opticalFrames": 146,
+          "decodedFrames": 92,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 92,
+          "meanMinN": 35.11706521739131,
+          "meanMaxN": 35.12923913043478,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 39.496606987431704,
+          "capturedAt": "2026-12-04T17:47:13.955Z"
+        }
+      },
+      {
+        "label": "0 · Center top · 46.76 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -46.757234563188184
+        ],
+        "capture": {
+          "mean": [
+            281681.53846153826,
+            242536.55384615375,
+            321631.35384615394,
+            157012.13076923086,
+            146329.24615384612,
+            -176665.89230769235
+          ],
+          "sd": [
+            22075.76419241905,
+            20887.020256631782,
+            16544.354881935047,
+            5701.978569406931,
+            2064.9622051357424,
+            7308.683986818124
+          ],
+          "samples": 130
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "C0_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.1513379804559025,
+          "zeroError": 0.16440785069391686,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 120,
+          "timingForceErrorN": 0.41997038104296536,
+          "alignmentIssue": null,
+          "sharedStartMs": 32.40000009536743,
+          "sharedEndMs": 4932.500000095461,
+          "forceN": 35.123152173913034,
+          "minN": 15.45,
+          "maxN": 49.76,
+          "opticalFrames": 146,
+          "decodedFrames": 92,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 92,
+          "meanMinN": 35.11706521739131,
+          "meanMaxN": 35.12923913043478,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 46.757234563188184,
+          "capturedAt": "2026-12-04T17:47:13.955Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 11.28 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.9020233978199392,
+          0,
+          0,
+          0,
+          -11.27529247274924
+        ],
+        "capture": {
+          "mean": [
+            169706.42857142852,
+            -95795.07142857142,
+            -70644.64285714284,
+            126027.5238095238,
+            192895.5,
+            -116484.14285714284
+          ],
+          "sd": [
+            60730.5048606205,
+            3122.2101252680804,
+            6733.480677860115,
+            5187.370313872215,
+            358.22513870470345,
+            2051.665427697927
+          ],
+          "samples": 42
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.125878266949993,
+          "zeroError": 0.13499803541785466,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.4888248651177012,
+          "alignmentIssue": null,
+          "sharedStartMs": 10.69099971652031,
+          "sharedEndMs": 4965.899999713991,
+          "forceN": 31.152210526315784,
+          "minN": 7.3,
+          "maxN": 49.44,
+          "opticalFrames": 133,
+          "decodedFrames": 96,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 96,
+          "cameraSamples": 95,
+          "meanMinN": 31.151052631578946,
+          "meanMaxN": 31.153368421052633,
+          "uncertainCameraSamples": 4,
+          "cameraTimestamp": "capture",
+          "levelN": 11.27529247274924,
+          "capturedAt": "2026-12-04T18:02:19.953Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 20.69 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          1.6552447562284984,
+          0,
+          0,
+          0,
+          -20.690559452856228
+        ],
+        "capture": {
+          "mean": [
+            399277.22222222213,
+            -77343.90740740739,
+            -102077.03703703704,
+            138854.51851851854,
+            194223.85185185188,
+            -119517.07407407406
+          ],
+          "sd": [
+            67281.10558794199,
+            7437.019340879235,
+            10772.99343001158,
+            6789.854953288345,
+            782.9980229719887,
+            3510.0360494711535
+          ],
+          "samples": 54
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.125878266949993,
+          "zeroError": 0.13499803541785466,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.4888248651177012,
+          "alignmentIssue": null,
+          "sharedStartMs": 10.69099971652031,
+          "sharedEndMs": 4965.899999713991,
+          "forceN": 31.152210526315784,
+          "minN": 7.3,
+          "maxN": 49.44,
+          "opticalFrames": 133,
+          "decodedFrames": 96,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 96,
+          "cameraSamples": 95,
+          "meanMinN": 31.151052631578946,
+          "meanMaxN": 31.153368421052633,
+          "uncertainCameraSamples": 4,
+          "cameraTimestamp": "capture",
+          "levelN": 20.690559452856228,
+          "capturedAt": "2026-12-04T18:02:19.953Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 28.58 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.286577260063721,
+          0,
+          0,
+          0,
+          -28.582215750796514
+        ],
+        "capture": {
+          "mean": [
+            592171.7572815535,
+            -64670.6213592233,
+            -125981.39805825247,
+            153016.99029126216,
+            195106.0582524272,
+            -115826.99999999999
+          ],
+          "sd": [
+            63552.07863786615,
+            4813.134491506558,
+            7400.76034842052,
+            6066.715074570602,
+            574.4178957316323,
+            3797.6023401589396
+          ],
+          "samples": 103
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.125878266949993,
+          "zeroError": 0.13499803541785466,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.4888248651177012,
+          "alignmentIssue": null,
+          "sharedStartMs": 10.69099971652031,
+          "sharedEndMs": 4965.899999713991,
+          "forceN": 31.152210526315784,
+          "minN": 7.3,
+          "maxN": 49.44,
+          "opticalFrames": 133,
+          "decodedFrames": 96,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 96,
+          "cameraSamples": 95,
+          "meanMinN": 31.151052631578946,
+          "meanMaxN": 31.153368421052633,
+          "uncertainCameraSamples": 4,
+          "cameraTimestamp": "capture",
+          "levelN": 28.582215750796514,
+          "capturedAt": "2026-12-04T18:02:19.953Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 36.81 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.944474684682703,
+          0,
+          0,
+          0,
+          -36.80593355853379
+        ],
+        "capture": {
+          "mean": [
+            802780.6391752578,
+            -45941.27835051545,
+            -154403.31958762885,
+            164771.68041237115,
+            197623.84536082472,
+            -116677.8350515464
+          ],
+          "sd": [
+            88509.16626678237,
+            8406.571684058958,
+            13125.72533924769,
+            5727.83660163042,
+            1816.8833989458728,
+            3612.479936605824
+          ],
+          "samples": 97
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.125878266949993,
+          "zeroError": 0.13499803541785466,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.4888248651177012,
+          "alignmentIssue": null,
+          "sharedStartMs": 10.69099971652031,
+          "sharedEndMs": 4965.899999713991,
+          "forceN": 31.152210526315784,
+          "minN": 7.3,
+          "maxN": 49.44,
+          "opticalFrames": 133,
+          "decodedFrames": 96,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 96,
+          "cameraSamples": 95,
+          "meanMinN": 31.151052631578946,
+          "meanMaxN": 31.153368421052633,
+          "uncertainCameraSamples": 4,
+          "cameraTimestamp": "capture",
+          "levelN": 36.80593355853379,
+          "capturedAt": "2026-12-04T18:02:19.953Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 44.75 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          3.579637748267597,
+          0,
+          0,
+          0,
+          -44.74547185334497
+        ],
+        "capture": {
+          "mean": [
+            1023877.7540983611,
+            -29027.0737704918,
+            -184456.70491803277,
+            179118.7704918032,
+            202070.82786885247,
+            -124525.27868852457
+          ],
+          "sd": [
+            76269.39358350277,
+            4377.541059095394,
+            9162.293274288593,
+            7140.135124986358,
+            1389.448355523132,
+            2689.0835121742566
+          ],
+          "samples": 122
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.125878266949993,
+          "zeroError": 0.13499803541785466,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.4888248651177012,
+          "alignmentIssue": null,
+          "sharedStartMs": 10.69099971652031,
+          "sharedEndMs": 4965.899999713991,
+          "forceN": 31.152210526315784,
+          "minN": 7.3,
+          "maxN": 49.44,
+          "opticalFrames": 133,
+          "decodedFrames": 96,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 96,
+          "cameraSamples": 95,
+          "meanMinN": 31.151052631578946,
+          "meanMaxN": 31.153368421052633,
+          "uncertainCameraSamples": 4,
+          "cameraTimestamp": "capture",
+          "levelN": 44.74547185334497,
+          "capturedAt": "2026-12-04T18:02:19.953Z"
+        }
+      },
+      {
+        "label": "2 · +Y top · 5.95 N",
+        "role": "fit",
+        "wrench": [
+          -0.475922519416421,
+          0,
+          0,
+          0,
+          0,
+          -5.949031492705262
+        ],
+        "capture": {
+          "mean": [
+            -80195.85815602841,
+            38114.43971631206,
+            -60226.28368794324,
+            116961.53191489361,
+            169046.2269503545,
+            -141254.87943262406
+          ],
+          "sd": [
+            5473.355693471435,
+            59010.733492633044,
+            8011.8226420197625,
+            6724.786479832354,
+            7668.458454543595,
+            2428.5102151104707
+          ],
+          "samples": 141
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.07360429766786492,
+          "zeroError": 0.0816225067856062,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 0.8210935577494567,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.446000188589096,
+          "sharedEndMs": 4968.400000095367,
+          "forceN": 22.06132911392405,
+          "minN": 3.6,
+          "maxN": 48.84,
+          "opticalFrames": 115,
+          "decodedFrames": 80,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 80,
+          "cameraSamples": 79,
+          "meanMinN": 22.05911392405063,
+          "meanMaxN": 22.063544303797464,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 5.949031492705262,
+          "capturedAt": "2026-12-04T18:03:05.653Z"
+        }
+      },
+      {
+        "label": "2 · +Y top · 16.59 N",
+        "role": "fit",
+        "wrench": [
+          -1.3272099537144686,
+          0,
+          0,
+          0,
+          0,
+          -16.590124421430858
+        ],
+        "capture": {
+          "mean": [
+            -59640.97297297297,
+            290938.29729729734,
+            -91290.75675675677,
+            142590.10810810814,
+            142328.32432432432,
+            -152536.89189189192
+          ],
+          "sd": [
+            6261.099137106433,
+            62459.71248683944,
+            7460.922395715354,
+            6456.8941524870115,
+            5253.5437926508475,
+            2018.6266777163835
+          ],
+          "samples": 37
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.07360429766786492,
+          "zeroError": 0.0816225067856062,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 0.8210935577494567,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.446000188589096,
+          "sharedEndMs": 4968.400000095367,
+          "forceN": 22.06132911392405,
+          "minN": 3.6,
+          "maxN": 48.84,
+          "opticalFrames": 115,
+          "decodedFrames": 80,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 80,
+          "cameraSamples": 79,
+          "meanMinN": 22.05911392405063,
+          "meanMaxN": 22.063544303797464,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 16.590124421430858,
+          "capturedAt": "2026-12-04T18:03:05.653Z"
+        }
+      },
+      {
+        "label": "2 · +Y top · 26.32 N",
+        "role": "fit",
+        "wrench": [
+          -2.1054417872172557,
+          0,
+          0,
+          0,
+          0,
+          -26.3180223402157
+        ],
+        "capture": {
+          "mean": [
+            -34487.25490196079,
+            510958.90196078416,
+            -115393.58823529411,
+            162746.70588235295,
+            121865.88235294117,
+            -154129.72549019608
+          ],
+          "sd": [
+            11507.952752026233,
+            72681.83902576238,
+            8659.482034449842,
+            8079.58813086875,
+            6854.790881228603,
+            493.05924070080164
+          ],
+          "samples": 51
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.07360429766786492,
+          "zeroError": 0.0816225067856062,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 0.8210935577494567,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.446000188589096,
+          "sharedEndMs": 4968.400000095367,
+          "forceN": 22.06132911392405,
+          "minN": 3.6,
+          "maxN": 48.84,
+          "opticalFrames": 115,
+          "decodedFrames": 80,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 80,
+          "cameraSamples": 79,
+          "meanMinN": 22.05911392405063,
+          "meanMaxN": 22.063544303797464,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 26.3180223402157,
+          "capturedAt": "2026-12-04T18:03:05.653Z"
+        }
+      },
+      {
+        "label": "2 · +Y top · 34.99 N",
+        "role": "fit",
+        "wrench": [
+          -2.7988178214611934,
+          0,
+          0,
+          0,
+          0,
+          -34.98522276826492
+        ],
+        "capture": {
+          "mean": [
+            786.5468749999995,
+            723970.4843750001,
+            -148871.46875,
+            180001.28125,
+            113470.43749999999,
+            -157080
+          ],
+          "sd": [
+            11768.978530613977,
+            62490.66371266799,
+            8803.98557999577,
+            6631.101573430189,
+            5488.630674730607,
+            1646.5894202107513
+          ],
+          "samples": 64
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.07360429766786492,
+          "zeroError": 0.0816225067856062,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 0.8210935577494567,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.446000188589096,
+          "sharedEndMs": 4968.400000095367,
+          "forceN": 22.06132911392405,
+          "minN": 3.6,
+          "maxN": 48.84,
+          "opticalFrames": 115,
+          "decodedFrames": 80,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 80,
+          "cameraSamples": 79,
+          "meanMinN": 22.05911392405063,
+          "meanMaxN": 22.063544303797464,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 34.98522276826492,
+          "capturedAt": "2026-12-04T18:03:05.653Z"
+        }
+      },
+      {
+        "label": "2 · +Y top · 46.11 N",
+        "role": "fit",
+        "wrench": [
+          -3.688464820985948,
+          0,
+          0,
+          0,
+          0,
+          -46.10581026232435
+        ],
+        "capture": {
+          "mean": [
+            27760.830645161284,
+            1018903.4274193548,
+            -181003.3064516129,
+            195130.3629032258,
+            94411.84677419356,
+            -155255.00806451606
+          ],
+          "sd": [
+            11574.294545994935,
+            82417.24792071966,
+            9122.10375793892,
+            8177.296304042528,
+            7123.064550984317,
+            2152.0542867596514
+          ],
+          "samples": 124
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.07360429766786492,
+          "zeroError": 0.0816225067856062,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 0.8210935577494567,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.446000188589096,
+          "sharedEndMs": 4968.400000095367,
+          "forceN": 22.06132911392405,
+          "minN": 3.6,
+          "maxN": 48.84,
+          "opticalFrames": 115,
+          "decodedFrames": 80,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 80,
+          "cameraSamples": 79,
+          "meanMinN": 22.05911392405063,
+          "meanMaxN": 22.063544303797464,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 46.10581026232435,
+          "capturedAt": "2026-12-04T18:03:05.653Z"
+        }
+      },
+      {
+        "label": "3 · −X top · 7.48 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.5981813462092103,
+          0,
+          0,
+          0,
+          -7.477266827615129
+        ],
+        "capture": {
+          "mean": [
+            -156176.5384615384,
+            -26341.205128205132,
+            110431.3589743589,
+            94715.3205128205,
+            158021.39743589738,
+            -144691.79487179487
+          ],
+          "sd": [
+            20043.36509996689,
+            27770.959554883008,
+            49654.407518359716,
+            10890.976819807263,
+            9187.869765578103,
+            2075.985328976955
+          ],
+          "samples": 78
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.06590119489698189,
+          "zeroError": 0.07095008772085051,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 0.7032977340215396,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 23.599999809172004,
+          "sharedEndMs": 4987.599999809172,
+          "forceN": 30.31699999999999,
+          "minN": 3.87,
+          "maxN": 49.49,
+          "opticalFrames": 141,
+          "decodedFrames": 100,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 100,
+          "cameraSamples": 100,
+          "meanMinN": 30.313599999999987,
+          "meanMaxN": 30.320399999999992,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 7.477266827615129,
+          "capturedAt": "2026-12-04T18:03:48.853Z"
+        }
+      },
+      {
+        "label": "3 · −X top · 16.67 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -1.333644213800714,
+          0,
+          0,
+          0,
+          -16.670552672508926
+        ],
+        "capture": {
+          "mean": [
+            -224853.93478260873,
+            71365.0652173913,
+            282651.152173913,
+            100837.80434782611,
+            129473.84782608697,
+            -151097.54347826086
+          ],
+          "sd": [
+            20757.341981764464,
+            29347.237533430183,
+            52564.003839198514,
+            1684.4109487678315,
+            7148.087427287622,
+            1385.5964452102241
+          ],
+          "samples": 46
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.06590119489698189,
+          "zeroError": 0.07095008772085051,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 0.7032977340215396,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 23.599999809172004,
+          "sharedEndMs": 4987.599999809172,
+          "forceN": 30.31699999999999,
+          "minN": 3.87,
+          "maxN": 49.49,
+          "opticalFrames": 141,
+          "decodedFrames": 100,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 100,
+          "cameraSamples": 100,
+          "meanMinN": 30.313599999999987,
+          "meanMaxN": 30.320399999999992,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 16.670552672508926,
+          "capturedAt": "2026-12-04T18:03:48.853Z"
+        }
+      },
+      {
+        "label": "3 · −X top · 27.38 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -2.190709862297611,
+          0,
+          0,
+          0,
+          -27.383873278720138
+        ],
+        "capture": {
+          "mean": [
+            -308377.81081081077,
+            191757.99999999997,
+            503402.6486486487,
+            104160.70270270274,
+            94975.48648648651,
+            -155287.13513513515
+          ],
+          "sd": [
+            22468.860201354044,
+            31872.331912923575,
+            62805.85790643289,
+            1122.7541394090858,
+            10672.228548703559,
+            1335.5736526820467
+          ],
+          "samples": 37
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.06590119489698189,
+          "zeroError": 0.07095008772085051,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 0.7032977340215396,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 23.599999809172004,
+          "sharedEndMs": 4987.599999809172,
+          "forceN": 30.31699999999999,
+          "minN": 3.87,
+          "maxN": 49.49,
+          "opticalFrames": 141,
+          "decodedFrames": 100,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 100,
+          "cameraSamples": 100,
+          "meanMinN": 30.313599999999987,
+          "meanMaxN": 30.320399999999992,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 27.383873278720138,
+          "capturedAt": "2026-12-04T18:03:48.853Z"
+        }
+      },
+      {
+        "label": "3 · −X top · 35.90 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -2.871809172164566,
+          0,
+          0,
+          0,
+          -35.89761465205707
+        ],
+        "capture": {
+          "mean": [
+            -354224.94366197183,
+            274138.25352112675,
+            673400.1126760567,
+            103811.01408450703,
+            66499.63380281691,
+            -155342.338028169
+          ],
+          "sd": [
+            45243.4336920878,
+            26983.94600275116,
+            51458.77038801501,
+            2222.800007432303,
+            6305.504564232879,
+            3075.120013431103
+          ],
+          "samples": 71
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.06590119489698189,
+          "zeroError": 0.07095008772085051,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 0.7032977340215396,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 23.599999809172004,
+          "sharedEndMs": 4987.599999809172,
+          "forceN": 30.31699999999999,
+          "minN": 3.87,
+          "maxN": 49.49,
+          "opticalFrames": 141,
+          "decodedFrames": 100,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 100,
+          "cameraSamples": 100,
+          "meanMinN": 30.313599999999987,
+          "meanMaxN": 30.320399999999992,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 35.89761465205707,
+          "capturedAt": "2026-12-04T18:03:48.853Z"
+        }
+      },
+      {
+        "label": "3 · −X top · 45.90 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -3.672198627104935,
+          0,
+          0,
+          0,
+          -45.902482838811686
+        ],
+        "capture": {
+          "mean": [
+            -430043.3101604278,
+            383908.3743315508,
+            885540.6042780748,
+            111678.9786096257,
+            43912.288770053485,
+            -163040.71122994646
+          ],
+          "sd": [
+            21239.529019070178,
+            32373.69776422512,
+            93340.93104315936,
+            2852.083118913179,
+            7286.096104271209,
+            3932.1873220719162
+          ],
+          "samples": 187
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.06590119489698189,
+          "zeroError": 0.07095008772085051,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 0.7032977340215396,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 23.599999809172004,
+          "sharedEndMs": 4987.599999809172,
+          "forceN": 30.31699999999999,
+          "minN": 3.87,
+          "maxN": 49.49,
+          "opticalFrames": 141,
+          "decodedFrames": 100,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 100,
+          "cameraSamples": 100,
+          "meanMinN": 30.313599999999987,
+          "meanMaxN": 30.320399999999992,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 45.902482838811686,
+          "capturedAt": "2026-12-04T18:03:48.853Z"
+        }
+      },
+      {
+        "label": "4 · −Y top · 7.19 N",
+        "role": "fit",
+        "wrench": [
+          0.5754769127638688,
+          0,
+          0,
+          0,
+          0,
+          -7.193461409548359
+        ],
+        "capture": {
+          "mean": [
+            -17171.447916666668,
+            -163203.93749999994,
+            99533.53125000003,
+            99882.89583333331,
+            185052.5208333333,
+            -86402.82291666666
+          ],
+          "sd": [
+            31396.16440343131,
+            23043.79434080014,
+            54538.135574635824,
+            2335.7381839901045,
+            2472.3908257796525,
+            5097.599287889505
+          ],
+          "samples": 96
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.03787005115162902,
+          "zeroError": 0.0884795761402101,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.9535421628495406,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 6.699999809265137,
+          "sharedEndMs": 4970.799999809358,
+          "forceN": 28.861915887850472,
+          "minN": 3.7,
+          "maxN": 49.49,
+          "opticalFrames": 145,
+          "decodedFrames": 107,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 28.85794392523364,
+          "meanMaxN": 28.865887850467285,
+          "uncertainCameraSamples": 12,
+          "cameraTimestamp": "capture",
+          "levelN": 7.193461409548359,
+          "capturedAt": "2026-12-04T18:09:29.653Z"
+        }
+      },
+      {
+        "label": "4 · −Y top · 16.54 N",
+        "role": "fit",
+        "wrench": [
+          1.3235003321264074,
+          0,
+          0,
+          0,
+          0,
+          -16.543754151580092
+        ],
+        "capture": {
+          "mean": [
+            86232.52272727274,
+            -238090.43181818177,
+            279502.84090909094,
+            91438.8863636364,
+            180456.52272727274,
+            -99700.50000000001
+          ],
+          "sd": [
+            27849.569904862932,
+            20074.783765842945,
+            50031.175443618595,
+            2574.675744949675,
+            999.2840047807963,
+            1776.558438769642
+          ],
+          "samples": 44
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.03787005115162902,
+          "zeroError": 0.0884795761402101,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.9535421628495406,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 6.699999809265137,
+          "sharedEndMs": 4970.799999809358,
+          "forceN": 28.861915887850472,
+          "minN": 3.7,
+          "maxN": 49.49,
+          "opticalFrames": 145,
+          "decodedFrames": 107,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 28.85794392523364,
+          "meanMaxN": 28.865887850467285,
+          "uncertainCameraSamples": 12,
+          "cameraTimestamp": "capture",
+          "levelN": 16.543754151580092,
+          "capturedAt": "2026-12-04T18:09:29.653Z"
+        }
+      },
+      {
+        "label": "4 · −Y top · 26.17 N",
+        "role": "fit",
+        "wrench": [
+          2.0936736697856384,
+          0,
+          0,
+          0,
+          0,
+          -26.17092087232048
+        ],
+        "capture": {
+          "mean": [
+            192957.4545454545,
+            -311351.75,
+            464324.8409090909,
+            81357.09090909091,
+            177974.97727272726,
+            -107192.31818181819
+          ],
+          "sd": [
+            29037.607563652004,
+            18186.0233810136,
+            50888.127604018526,
+            3318.861879252248,
+            1852.1713607232632,
+            4206.7749349478845
+          ],
+          "samples": 44
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.03787005115162902,
+          "zeroError": 0.0884795761402101,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.9535421628495406,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 6.699999809265137,
+          "sharedEndMs": 4970.799999809358,
+          "forceN": 28.861915887850472,
+          "minN": 3.7,
+          "maxN": 49.49,
+          "opticalFrames": 145,
+          "decodedFrames": 107,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 28.85794392523364,
+          "meanMaxN": 28.865887850467285,
+          "uncertainCameraSamples": 12,
+          "cameraTimestamp": "capture",
+          "levelN": 26.17092087232048,
+          "capturedAt": "2026-12-04T18:09:29.653Z"
+        }
+      },
+      {
+        "label": "4 · −Y top · 36.30 N",
+        "role": "fit",
+        "wrench": [
+          2.904149645337497,
+          0,
+          0,
+          0,
+          0,
+          -36.30187056671871
+        ],
+        "capture": {
+          "mean": [
+            303545.891566265,
+            -382888.62650602416,
+            659189.108433735,
+            69556.40963855422,
+            179078.5060240963,
+            -105863.32530120481
+          ],
+          "sd": [
+            29758.933136083368,
+            18837.63583682254,
+            51267.74125273043,
+            2979.2130643508326,
+            2264.597644379118,
+            9104.323440202337
+          ],
+          "samples": 83
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.03787005115162902,
+          "zeroError": 0.0884795761402101,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.9535421628495406,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 6.699999809265137,
+          "sharedEndMs": 4970.799999809358,
+          "forceN": 28.861915887850472,
+          "minN": 3.7,
+          "maxN": 49.49,
+          "opticalFrames": 145,
+          "decodedFrames": 107,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 28.85794392523364,
+          "meanMaxN": 28.865887850467285,
+          "uncertainCameraSamples": 12,
+          "cameraTimestamp": "capture",
+          "levelN": 36.30187056671871,
+          "capturedAt": "2026-12-04T18:09:29.653Z"
+        }
+      },
+      {
+        "label": "4 · −Y top · 45.38 N",
+        "role": "fit",
+        "wrench": [
+          3.63046943298558,
+          0,
+          0,
+          0,
+          0,
+          -45.38086791231975
+        ],
+        "capture": {
+          "mean": [
+            404398.1589403972,
+            -446784.2384105961,
+            828944.986754967,
+            60554.91390728477,
+            174518.94701986748,
+            -118394.09933774834
+          ],
+          "sd": [
+            34414.525069551964,
+            21660.407445034005,
+            58333.83232284693,
+            3107.1907073634525,
+            1811.5432767534764,
+            5952.471052083636
+          ],
+          "samples": 151
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_mY_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.03787005115162902,
+          "zeroError": 0.0884795761402101,
+          "minLcdDelayMs": 60,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.9535421628495406,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 6.699999809265137,
+          "sharedEndMs": 4970.799999809358,
+          "forceN": 28.861915887850472,
+          "minN": 3.7,
+          "maxN": 49.49,
+          "opticalFrames": 145,
+          "decodedFrames": 107,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 28.85794392523364,
+          "meanMaxN": 28.865887850467285,
+          "uncertainCameraSamples": 12,
+          "cameraTimestamp": "capture",
+          "levelN": 45.38086791231975,
+          "capturedAt": "2026-12-04T18:09:29.653Z"
+        }
+      },
+      {
+        "label": "1 · +X radial · 21.55 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.12929931860866004,
+          0,
+          -21.549886434776674,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -71378.68292682932,
+            -75422.98780487805,
+            -21494.329268292684,
+            -110230.49999999999,
+            152677.73170731706,
+            135409.58536585365
+          ],
+          "sd": [
+            3090.24252690213,
+            1946.8563183351478,
+            1510.9073275876303,
+            13764.326519764174,
+            2056.2679907955157,
+            15444.850701574689
+          ],
+          "samples": 82
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 300,
+          "alignmentError": 0.16959056701523134,
+          "zeroError": 0.2855021353059616,
+          "minLcdDelayMs": -70,
+          "maxLcdDelayMs": 430,
+          "timingForceErrorN": 2.0444338374326385,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 10.399999999906868,
+          "sharedEndMs": 4978.5,
+          "forceN": 30.802009803921557,
+          "minN": 16.69,
+          "maxN": 40.77,
+          "opticalFrames": 134,
+          "decodedFrames": 102,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 102,
+          "meanMinN": 30.79803921568627,
+          "meanMaxN": 30.80598039215685,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 21.549886434776674,
+          "capturedAt": "2026-12-04T18:10:10.253Z"
+        }
+      },
+      {
+        "label": "1 · +X radial · 26.09 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.15656817091515682,
+          0,
+          -26.094695152526135,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -61579.840579710166,
+            -68522.65217391307,
+            -18390.637681159427,
+            -157116.59420289856,
+            146465.37681159415,
+            182544.50724637683
+          ],
+          "sd": [
+            3707.661912667223,
+            2500.6012832052497,
+            1474.4224019763487,
+            17448.783608880327,
+            2142.421629307142,
+            16016.699014541357
+          ],
+          "samples": 69
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 300,
+          "alignmentError": 0.16959056701523134,
+          "zeroError": 0.2855021353059616,
+          "minLcdDelayMs": -70,
+          "maxLcdDelayMs": 430,
+          "timingForceErrorN": 2.0444338374326385,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 10.399999999906868,
+          "sharedEndMs": 4978.5,
+          "forceN": 30.802009803921557,
+          "minN": 16.69,
+          "maxN": 40.77,
+          "opticalFrames": 134,
+          "decodedFrames": 102,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 102,
+          "meanMinN": 30.79803921568627,
+          "meanMaxN": 30.80598039215685,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 26.094695152526135,
+          "capturedAt": "2026-12-04T18:10:10.253Z"
+        }
+      },
+      {
+        "label": "1 · +X radial · 30.35 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.1821187441789092,
+          0,
+          -30.3531240298182,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -57968.86956521739,
+            -60674.44927536233,
+            -15972.724637681165,
+            -210308.21739130426,
+            141857.52173913043,
+            218422.56521739127
+          ],
+          "sd": [
+            3057.4432290606483,
+            2176.77691224616,
+            1341.2578876849325,
+            15595.348408010472,
+            1643.8988615236642,
+            12276.09253023796
+          ],
+          "samples": 69
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 300,
+          "alignmentError": 0.16959056701523134,
+          "zeroError": 0.2855021353059616,
+          "minLcdDelayMs": -70,
+          "maxLcdDelayMs": 430,
+          "timingForceErrorN": 2.0444338374326385,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 10.399999999906868,
+          "sharedEndMs": 4978.5,
+          "forceN": 30.802009803921557,
+          "minN": 16.69,
+          "maxN": 40.77,
+          "opticalFrames": 134,
+          "decodedFrames": 102,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 102,
+          "meanMinN": 30.79803921568627,
+          "meanMaxN": 30.80598039215685,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 30.3531240298182,
+          "capturedAt": "2026-12-04T18:10:10.253Z"
+        }
+      },
+      {
+        "label": "1 · +X radial · 33.90 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.20338578313992878,
+          0,
+          -33.89763052332146,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -44992.467289719614,
+            -54047.700934579436,
+            -14681.869158878506,
+            -253492.67289719637,
+            137355.16822429898,
+            253359.9065420561
+          ],
+          "sd": [
+            6358.374151967352,
+            2529.933515490647,
+            841.7488035638432,
+            15526.508359176625,
+            1160.465596908012,
+            8891.235135472218
+          ],
+          "samples": 107
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 300,
+          "alignmentError": 0.16959056701523134,
+          "zeroError": 0.2855021353059616,
+          "minLcdDelayMs": -70,
+          "maxLcdDelayMs": 430,
+          "timingForceErrorN": 2.0444338374326385,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 10.399999999906868,
+          "sharedEndMs": 4978.5,
+          "forceN": 30.802009803921557,
+          "minN": 16.69,
+          "maxN": 40.77,
+          "opticalFrames": 134,
+          "decodedFrames": 102,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 102,
+          "meanMinN": 30.79803921568627,
+          "meanMaxN": 30.80598039215685,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 33.89763052332146,
+          "capturedAt": "2026-12-04T18:10:10.253Z"
+        }
+      },
+      {
+        "label": "1 · +X radial · 38.65 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.2319109690381117,
+          0,
+          -38.65182817301862,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -33569.19999999999,
+            -45328.226666666684,
+            -13120.039999999999,
+            -311446.5066666667,
+            132406.6133333333,
+            291629.89333333325
+          ],
+          "sd": [
+            3679.4597973072086,
+            2594.2081107643526,
+            1636.399775442012,
+            18147.68261743873,
+            1954.0669923236649,
+            14419.29463700019
+          ],
+          "samples": 75
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 300,
+          "alignmentError": 0.16959056701523134,
+          "zeroError": 0.2855021353059616,
+          "minLcdDelayMs": -70,
+          "maxLcdDelayMs": 430,
+          "timingForceErrorN": 2.0444338374326385,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 10.399999999906868,
+          "sharedEndMs": 4978.5,
+          "forceN": 30.802009803921557,
+          "minN": 16.69,
+          "maxN": 40.77,
+          "opticalFrames": 134,
+          "decodedFrames": 102,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 102,
+          "meanMinN": 30.79803921568627,
+          "meanMaxN": 30.80598039215685,
+          "uncertainCameraSamples": 14,
+          "cameraTimestamp": "capture",
+          "levelN": 38.65182817301862,
+          "capturedAt": "2026-12-04T18:10:10.253Z"
+        }
+      },
+      {
+        "label": "2 · +Y radial · 15.15 N",
+        "role": "fit",
+        "wrench": [
+          0.09089833250420694,
+          0,
+          0,
+          0,
+          -15.149722084034488,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -78796.95652173914,
+            -77090.17391304347,
+            -23514.543478260875,
+            217005.652173913,
+            49041.80434782609,
+            -32689.586956521747
+          ],
+          "sd": [
+            1005.4383633308693,
+            4408.001569795483,
+            4426.990089000609,
+            15087.273965335933,
+            20394.280123752054,
+            14046.386283800643
+          ],
+          "samples": 46
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.220237836048811,
+          "zeroError": 0.23430783596312713,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.5389909214493755,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.61599999666214,
+          "sharedEndMs": 4992.847000002861,
+          "forceN": 34.687733333333306,
+          "minN": 10.51,
+          "maxN": 49.49,
+          "opticalFrames": 117,
+          "decodedFrames": 77,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 10,
+          "cameraSamples": 75,
+          "meanMinN": 34.68373333333331,
+          "meanMaxN": 34.69173333333331,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 15.149722084034488,
+          "capturedAt": "2026-12-04T18:12:05.953Z"
+        }
+      },
+      {
+        "label": "2 · +Y radial · 23.95 N",
+        "role": "fit",
+        "wrench": [
+          0.14369321823823747,
+          0,
+          0,
+          0,
+          -23.948869706372914,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -78725.06976744188,
+            -100348.44186046513,
+            -2155.9767441860467,
+            266405.1627906976,
+            -37483.62790697675,
+            30249.162790697683
+          ],
+          "sd": [
+            3784.2740841500495,
+            14758.995603473979,
+            7248.492855337431,
+            15091.392186815961,
+            23199.78042701152,
+            17761.347354781963
+          ],
+          "samples": 43
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.220237836048811,
+          "zeroError": 0.23430783596312713,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.5389909214493755,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.61599999666214,
+          "sharedEndMs": 4992.847000002861,
+          "forceN": 34.687733333333306,
+          "minN": 10.51,
+          "maxN": 49.49,
+          "opticalFrames": 117,
+          "decodedFrames": 77,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 10,
+          "cameraSamples": 75,
+          "meanMinN": 34.68373333333331,
+          "meanMaxN": 34.69173333333331,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 23.948869706372914,
+          "capturedAt": "2026-12-04T18:12:05.953Z"
+        }
+      },
+      {
+        "label": "2 · +Y radial · 30.48 N",
+        "role": "fit",
+        "wrench": [
+          0.1828722770074679,
+          0,
+          0,
+          0,
+          -30.47871283457798,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -78015.54545454546,
+            -113687.47474747476,
+            14032.181818181818,
+            305987.0202020204,
+            -109428.99999999996,
+            81569.1616161616
+          ],
+          "sd": [
+            3796.240900576066,
+            12775.150400066208,
+            6059.526044678252,
+            19269.731404029164,
+            24700.490459695207,
+            17615.099626819276
+          ],
+          "samples": 99
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.220237836048811,
+          "zeroError": 0.23430783596312713,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.5389909214493755,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.61599999666214,
+          "sharedEndMs": 4992.847000002861,
+          "forceN": 34.687733333333306,
+          "minN": 10.51,
+          "maxN": 49.49,
+          "opticalFrames": 117,
+          "decodedFrames": 77,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 10,
+          "cameraSamples": 75,
+          "meanMinN": 34.68373333333331,
+          "meanMaxN": 34.69173333333331,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 30.47871283457798,
+          "capturedAt": "2026-12-04T18:12:05.953Z"
+        }
+      },
+      {
+        "label": "2 · +Y radial · 38.13 N",
+        "role": "fit",
+        "wrench": [
+          0.2287554873605235,
+          0,
+          0,
+          0,
+          -38.12591456008725,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -75090.27083333336,
+            -119983.44791666672,
+            29273.15625,
+            357819.4479166667,
+            -184418.43750000006,
+            134554.39583333334
+          ],
+          "sd": [
+            2877.914227639411,
+            12351.960088104275,
+            6284.974857958404,
+            21009.986798380454,
+            25405.770455011992,
+            18734.715151890687
+          ],
+          "samples": 96
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.220237836048811,
+          "zeroError": 0.23430783596312713,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.5389909214493755,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.61599999666214,
+          "sharedEndMs": 4992.847000002861,
+          "forceN": 34.687733333333306,
+          "minN": 10.51,
+          "maxN": 49.49,
+          "opticalFrames": 117,
+          "decodedFrames": 77,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 10,
+          "cameraSamples": 75,
+          "meanMinN": 34.68373333333331,
+          "meanMaxN": 34.69173333333331,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 38.12591456008725,
+          "capturedAt": "2026-12-04T18:12:05.953Z"
+        }
+      },
+      {
+        "label": "2 · +Y radial · 46.42 N",
+        "role": "fit",
+        "wrench": [
+          0.27854201449319776,
+          0,
+          0,
+          0,
+          -46.42366908219963,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -69788.20930232556,
+            -110350.58914728687,
+            42888.860465116275,
+            418592.34883720934,
+            -268865.8139534884,
+            191739.7596899225
+          ],
+          "sd": [
+            2300.8559063811213,
+            12306.152064298982,
+            5240.886123583967,
+            19104.926503595038,
+            30765.680916818103,
+            19906.738843714782
+          ],
+          "samples": 129
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_pY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.220237836048811,
+          "zeroError": 0.23430783596312713,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.5389909214493755,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.61599999666214,
+          "sharedEndMs": 4992.847000002861,
+          "forceN": 34.687733333333306,
+          "minN": 10.51,
+          "maxN": 49.49,
+          "opticalFrames": 117,
+          "decodedFrames": 77,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 10,
+          "cameraSamples": 75,
+          "meanMinN": 34.68373333333331,
+          "meanMaxN": 34.69173333333331,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 46.42366908219963,
+          "capturedAt": "2026-12-04T18:12:05.953Z"
+        }
+      },
+      {
+        "label": "3 · −X radial · 6.90 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.041374081301612575,
+          0,
+          6.89568021693543,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -69130.73619631903,
+            -124152.94478527611,
+            -73088.61349693254,
+            163760.03680981597,
+            201739.15337423302,
+            -199688.17791411033
+          ],
+          "sd": [
+            7749.661498903383,
+            4387.025614857719,
+            5463.51881523991,
+            26746.215660273952,
+            3539.2952343111274,
+            32103.03853438367
+          ],
+          "samples": 163
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 130,
+          "alignmentError": 0.062211950521556966,
+          "zeroError": 0.14233948232968924,
+          "minLcdDelayMs": 100,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 2.302561069465746,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.112000286579132,
+          "sharedEndMs": 4968.900000095367,
+          "forceN": 19.13747058823529,
+          "minN": 3.51,
+          "maxN": 49.9,
+          "opticalFrames": 128,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 85,
+          "meanMinN": 19.133999999999997,
+          "meanMaxN": 19.140941176470587,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 6.89568021693543,
+          "capturedAt": "2026-12-04T18:12:59.153Z"
+        }
+      },
+      {
+        "label": "3 · −X radial · 16.61 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.09966183938628624,
+          0,
+          16.61030656438104,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -47595.327868852444,
+            -127248.09836065577,
+            -74338.93442622955,
+            263654.39344262314,
+            212196.60655737706,
+            -321392.60655737703
+          ],
+          "sd": [
+            6722.746971537885,
+            1910.5184662801112,
+            3174.9181007578495,
+            26959.824829342153,
+            9039.413625764784,
+            33193.07956575161
+          ],
+          "samples": 61
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 130,
+          "alignmentError": 0.062211950521556966,
+          "zeroError": 0.14233948232968924,
+          "minLcdDelayMs": 100,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 2.302561069465746,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.112000286579132,
+          "sharedEndMs": 4968.900000095367,
+          "forceN": 19.13747058823529,
+          "minN": 3.51,
+          "maxN": 49.9,
+          "opticalFrames": 128,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 85,
+          "meanMinN": 19.133999999999997,
+          "meanMaxN": 19.140941176470587,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 16.61030656438104,
+          "capturedAt": "2026-12-04T18:12:59.153Z"
+        }
+      },
+      {
+        "label": "3 · −X radial · 26.09 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.15652573317841575,
+          0,
+          26.087622196402627,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -24111.18181818182,
+            -135035.27272727274,
+            -79075,
+            355902.54545454547,
+            210836.9090909091,
+            -445839.72727272724
+          ],
+          "sd": [
+            3894.210733854733,
+            3794.52749701723,
+            5442.4887856400965,
+            28837.10967537753,
+            12239.340649609772,
+            36526.06339710393
+          ],
+          "samples": 11
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 130,
+          "alignmentError": 0.062211950521556966,
+          "zeroError": 0.14233948232968924,
+          "minLcdDelayMs": 100,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 2.302561069465746,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.112000286579132,
+          "sharedEndMs": 4968.900000095367,
+          "forceN": 19.13747058823529,
+          "minN": 3.51,
+          "maxN": 49.9,
+          "opticalFrames": 128,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 85,
+          "meanMinN": 19.133999999999997,
+          "meanMaxN": 19.140941176470587,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 26.087622196402627,
+          "capturedAt": "2026-12-04T18:12:59.153Z"
+        }
+      },
+      {
+        "label": "3 · −X radial · 36.07 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.2164179292908153,
+          0,
+          36.06965488180255,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -9067.479452054797,
+            -130401.82191780819,
+            -65923.6301369863,
+            453377.20547945204,
+            227168.7260273973,
+            -562215.6164383561
+          ],
+          "sd": [
+            8423.730504915315,
+            4375.227290667212,
+            8919.129875717344,
+            27428.71557625796,
+            10815.630066397336,
+            74815.12153038522
+          ],
+          "samples": 73
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 130,
+          "alignmentError": 0.062211950521556966,
+          "zeroError": 0.14233948232968924,
+          "minLcdDelayMs": 100,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 2.302561069465746,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.112000286579132,
+          "sharedEndMs": 4968.900000095367,
+          "forceN": 19.13747058823529,
+          "minN": 3.51,
+          "maxN": 49.9,
+          "opticalFrames": 128,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 85,
+          "meanMinN": 19.133999999999997,
+          "meanMaxN": 19.140941176470587,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 36.06965488180255,
+          "capturedAt": "2026-12-04T18:12:59.153Z"
+        }
+      },
+      {
+        "label": "3 · −X radial · 47.04 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.2822434182771425,
+          0,
+          47.040569712857085,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            23399.268518518522,
+            -140961.6388888889,
+            -86061.98148148146,
+            577447.7962962964,
+            256850.39814814812,
+            -720604.4351851854
+          ],
+          "sd": [
+            9426.44836165429,
+            3086.67168063648,
+            6399.06759408988,
+            45980.102911529066,
+            21912.683833265695,
+            52510.10565865246
+          ],
+          "samples": 108
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mX_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 130,
+          "alignmentError": 0.062211950521556966,
+          "zeroError": 0.14233948232968924,
+          "minLcdDelayMs": 100,
+          "maxLcdDelayMs": 160,
+          "timingForceErrorN": 2.302561069465746,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 5.112000286579132,
+          "sharedEndMs": 4968.900000095367,
+          "forceN": 19.13747058823529,
+          "minN": 3.51,
+          "maxN": 49.9,
+          "opticalFrames": 128,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 85,
+          "meanMinN": 19.133999999999997,
+          "meanMaxN": 19.140941176470587,
+          "uncertainCameraSamples": 7,
+          "cameraTimestamp": "capture",
+          "levelN": 47.040569712857085,
+          "capturedAt": "2026-12-04T18:12:59.153Z"
+        }
+      },
+      {
+        "label": "4 · −Y radial · 21.38 N",
+        "role": "fit",
+        "wrench": [
+          -0.12829144559800884,
+          0,
+          0,
+          0,
+          21.38190759966814,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -84498.00000000001,
+            -59358,
+            -68144.18750000001,
+            -8913.375,
+            436411.6041666667,
+            -270515.16666666674
+          ],
+          "sd": [
+            954.4553857217929,
+            5160.045300188751,
+            8188.703981848639,
+            9966.11911600373,
+            20766.5141671831,
+            14391.925156914298
+          ],
+          "samples": 48
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.11436316461994292,
+          "zeroError": 0.15756905121231732,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.21750198903113116,
+          "alignmentIssue": null,
+          "sharedStartMs": 35.39999999990687,
+          "sharedEndMs": 4991.326000094414,
+          "forceN": 34.0352659574468,
+          "minN": 16.54,
+          "maxN": 49.1,
+          "opticalFrames": 120,
+          "decodedFrames": 95,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 34.03382978723404,
+          "meanMaxN": 34.036702127659574,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 21.38190759966814,
+          "capturedAt": "2026-12-04T18:13:49.453Z"
+        }
+      },
+      {
+        "label": "4 · −Y radial · 26.93 N",
+        "role": "fit",
+        "wrench": [
+          -0.16159625533852068,
+          0,
+          0,
+          0,
+          26.932709223086782,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -83027.71578947367,
+            -45758.715789473696,
+            -82104.89473684209,
+            -40255.621052631584,
+            501957.1263157893,
+            -310735.47368421045
+          ],
+          "sd": [
+            1834.1218731426216,
+            4776.87055158425,
+            6969.442071566393,
+            12181.78215911729,
+            25163.215823788687,
+            15201.03377013829
+          ],
+          "samples": 95
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.11436316461994292,
+          "zeroError": 0.15756905121231732,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.21750198903113116,
+          "alignmentIssue": null,
+          "sharedStartMs": 35.39999999990687,
+          "sharedEndMs": 4991.326000094414,
+          "forceN": 34.0352659574468,
+          "minN": 16.54,
+          "maxN": 49.1,
+          "opticalFrames": 120,
+          "decodedFrames": 95,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 34.03382978723404,
+          "meanMaxN": 34.036702127659574,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 26.932709223086782,
+          "capturedAt": "2026-12-04T18:13:49.453Z"
+        }
+      },
+      {
+        "label": "4 · −Y radial · 33.17 N",
+        "role": "fit",
+        "wrench": [
+          -0.19904758390871335,
+          0,
+          0,
+          0,
+          33.17459731811889,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -76288.46835443037,
+            -35078.36708860759,
+            -84351.79746835443,
+            -79982.74683544303,
+            580193.088607595,
+            -351067.0759493672
+          ],
+          "sd": [
+            2693.214040742341,
+            4000.879302648343,
+            8060.077158878954,
+            10691.716060373763,
+            19794.708968409872,
+            11767.628773727432
+          ],
+          "samples": 79
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.11436316461994292,
+          "zeroError": 0.15756905121231732,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.21750198903113116,
+          "alignmentIssue": null,
+          "sharedStartMs": 35.39999999990687,
+          "sharedEndMs": 4991.326000094414,
+          "forceN": 34.0352659574468,
+          "minN": 16.54,
+          "maxN": 49.1,
+          "opticalFrames": 120,
+          "decodedFrames": 95,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 34.03382978723404,
+          "meanMaxN": 34.036702127659574,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 33.17459731811889,
+          "capturedAt": "2026-12-04T18:13:49.453Z"
+        }
+      },
+      {
+        "label": "4 · −Y radial · 39.49 N",
+        "role": "fit",
+        "wrench": [
+          -0.23696533917310797,
+          0,
+          0,
+          0,
+          39.494223195517996,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -68427.77922077925,
+            -24899.68831168832,
+            -86044.40259740262,
+            -123398.41558441556,
+            657372.9220779219,
+            -391748.94805194804
+          ],
+          "sd": [
+            3519.576537483533,
+            3211.852551401032,
+            4861.143784117421,
+            14370.250228144878,
+            24049.413375552842,
+            11929.814646665505
+          ],
+          "samples": 77
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.11436316461994292,
+          "zeroError": 0.15756905121231732,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.21750198903113116,
+          "alignmentIssue": null,
+          "sharedStartMs": 35.39999999990687,
+          "sharedEndMs": 4991.326000094414,
+          "forceN": 34.0352659574468,
+          "minN": 16.54,
+          "maxN": 49.1,
+          "opticalFrames": 120,
+          "decodedFrames": 95,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 34.03382978723404,
+          "meanMaxN": 34.036702127659574,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 39.494223195517996,
+          "capturedAt": "2026-12-04T18:13:49.453Z"
+        }
+      },
+      {
+        "label": "4 · −Y radial · 45.99 N",
+        "role": "fit",
+        "wrench": [
+          -0.27594969625083354,
+          0,
+          0,
+          0,
+          45.99161604180559,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -58950.123893805336,
+            -11658.858407079642,
+            -87739.69911504425,
+            -182108.2654867257,
+            759384.2920353984,
+            -442542.00884955766
+          ],
+          "sd": [
+            2895.2179985256175,
+            5743.426775923405,
+            2465.0945300761855,
+            22915.407636582753,
+            39949.6944506754,
+            17579.366482335918
+          ],
+          "samples": 113
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "R_mY_in",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.11436316461994292,
+          "zeroError": 0.15756905121231732,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.21750198903113116,
+          "alignmentIssue": null,
+          "sharedStartMs": 35.39999999990687,
+          "sharedEndMs": 4991.326000094414,
+          "forceN": 34.0352659574468,
+          "minN": 16.54,
+          "maxN": 49.1,
+          "opticalFrames": 120,
+          "decodedFrames": 95,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 34.03382978723404,
+          "meanMaxN": 34.036702127659574,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 45.99161604180559,
+          "capturedAt": "2026-12-04T18:13:49.453Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing −Y · 15.32 N pull",
+        "role": "fit",
+        "wrench": [
+          0.09194290781316837,
+          0,
+          -1.2259054375089118,
+          0,
+          -15.323817968861396,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -103753.93750000003,
+            -150254.625,
+            -931.5312500000001,
+            298821.93750000006,
+            138961.31249999997,
+            113832.40624999999
+          ],
+          "sd": [
+            3180.162406795259,
+            6029.905921477959,
+            5724.3539045051575,
+            27807.03444604611,
+            6033.883391095975,
+            32495.041340813998
+          ],
+          "samples": 32
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.22335493947350848,
+          "zeroError": 0.224731389876835,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.8657741053614636,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 28.3000000952743,
+          "sharedEndMs": 4828.400000095367,
+          "forceN": 34.599841269841264,
+          "minN": 12,
+          "maxN": 49.25,
+          "opticalFrames": 100,
+          "decodedFrames": 63,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 63,
+          "meanMinN": 34.59396825396826,
+          "meanMaxN": 34.605714285714285,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 15.323817968861396,
+          "capturedAt": "2026-12-04T18:16:26.053Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing −Y · 22.68 N pull",
+        "role": "fit",
+        "wrench": [
+          0.13607626010442847,
+          0,
+          -1.8143501347257125,
+          0,
+          -22.679376684071407,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -124232.39622641505,
+            -171450.56603773584,
+            20986.71698113207,
+            404314.09433962265,
+            116524.45283018867,
+            240085.4905660377
+          ],
+          "sd": [
+            8260.672683421551,
+            5911.385578118406,
+            5454.412063425,
+            27165.656938782602,
+            5581.485041334698,
+            30998.98468125655
+          ],
+          "samples": 53
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.22335493947350848,
+          "zeroError": 0.224731389876835,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.8657741053614636,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 28.3000000952743,
+          "sharedEndMs": 4828.400000095367,
+          "forceN": 34.599841269841264,
+          "minN": 12,
+          "maxN": 49.25,
+          "opticalFrames": 100,
+          "decodedFrames": 63,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 63,
+          "meanMinN": 34.59396825396826,
+          "meanMaxN": 34.605714285714285,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 22.679376684071407,
+          "capturedAt": "2026-12-04T18:16:26.053Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing −Y · 30.61 N pull",
+        "role": "fit",
+        "wrench": [
+          0.18368934991553978,
+          0,
+          -2.449191332207197,
+          0,
+          -30.614891652589964,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -135823.9594594595,
+            -193630.1216216216,
+            41839.27027027026,
+            508784.7972972973,
+            95683.48648648651,
+            359767.40540540544
+          ],
+          "sd": [
+            5760.35986216138,
+            7849.43733730227,
+            7123.7173094763075,
+            36123.14732478472,
+            7014.4423720177465,
+            41093.91082265734
+          ],
+          "samples": 74
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.22335493947350848,
+          "zeroError": 0.224731389876835,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.8657741053614636,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 28.3000000952743,
+          "sharedEndMs": 4828.400000095367,
+          "forceN": 34.599841269841264,
+          "minN": 12,
+          "maxN": 49.25,
+          "opticalFrames": 100,
+          "decodedFrames": 63,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 63,
+          "meanMinN": 34.59396825396826,
+          "meanMaxN": 34.605714285714285,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 30.614891652589964,
+          "capturedAt": "2026-12-04T18:16:26.053Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing −Y · 38.22 N pull",
+        "role": "fit",
+        "wrench": [
+          0.22934198755099705,
+          0,
+          -3.0578931673466276,
+          0,
+          -38.22366459183284,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -142734.31249999997,
+            -216906.23958333334,
+            62995.72916666667,
+            612626.2708333335,
+            74384.62499999999,
+            480885.1041666667
+          ],
+          "sd": [
+            5331.812487545274,
+            11839.631063671266,
+            11059.981273039424,
+            52885.94982256613,
+            11082.07929144504,
+            63571.25880974681
+          ],
+          "samples": 96
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.22335493947350848,
+          "zeroError": 0.224731389876835,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.8657741053614636,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 28.3000000952743,
+          "sharedEndMs": 4828.400000095367,
+          "forceN": 34.599841269841264,
+          "minN": 12,
+          "maxN": 49.25,
+          "opticalFrames": 100,
+          "decodedFrames": 63,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 63,
+          "meanMinN": 34.59396825396826,
+          "meanMaxN": 34.605714285714285,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 38.22366459183284,
+          "capturedAt": "2026-12-04T18:16:26.053Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing −Y · 45.64 N pull",
+        "role": "fit",
+        "wrench": [
+          0.27385015500815063,
+          0,
+          -3.6513354001086746,
+          0,
+          -45.641692501358435,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -153721.36486486485,
+            -243027.47297297308,
+            87537.06081081084,
+            727748.4256756757,
+            49285.63513513512,
+            621607.2905405405
+          ],
+          "sd": [
+            3117.708826419347,
+            9556.574050731075,
+            8453.010742402195,
+            40479.160591474974,
+            8581.306474705321,
+            48536.53902031938
+          ],
+          "samples": 148
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.22335493947350848,
+          "zeroError": 0.224731389876835,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 0.8657741053614636,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 28.3000000952743,
+          "sharedEndMs": 4828.400000095367,
+          "forceN": 34.599841269841264,
+          "minN": 12,
+          "maxN": 49.25,
+          "opticalFrames": 100,
+          "decodedFrames": 63,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 63,
+          "meanMinN": 34.59396825396826,
+          "meanMaxN": 34.605714285714285,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 45.641692501358435,
+          "capturedAt": "2026-12-04T18:16:26.053Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing −X · 3.98 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.023884439769408208,
+          -0.3184591969254428,
+          -3.9807399615680343,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -103647.52857142857,
+            -100888.94999999998,
+            -37615.15000000001,
+            87219.13571428575,
+            214175.92142857146,
+            -40619.64999999999
+          ],
+          "sd": [
+            6964.491744805881,
+            3097.9152306142278,
+            1631.7769014394719,
+            4292.093380708805,
+            16598.291327753297,
+            59364.80372480519
+          ],
+          "samples": 140
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.04924277115245347,
+          "zeroError": 0.058591156158611366,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 1.155748564378019,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 21.40000009536743,
+          "sharedEndMs": 4988.730000197887,
+          "forceN": 24.150373831775703,
+          "minN": 1.35,
+          "maxN": 49.59,
+          "opticalFrames": 136,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 24.145700934579438,
+          "meanMaxN": 24.15504672897196,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 3.9807399615680343,
+          "capturedAt": "2026-12-04T18:26:24.153Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing −X · 16.51 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.0990424508264237,
+          -1.320566011018983,
+          -16.507075137737285,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -131886.6206896552,
+            -88720.13793103451,
+            -28404.448275862072,
+            69186.8620689655,
+            283831.79310344823,
+            208214.4482758621
+          ],
+          "sd": [
+            6256.418009084715,
+            2651.906194369185,
+            2350.3066503698797,
+            4020.239757167852,
+            15303.576927789787,
+            54998.68756527286
+          ],
+          "samples": 29
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.04924277115245347,
+          "zeroError": 0.058591156158611366,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 1.155748564378019,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 21.40000009536743,
+          "sharedEndMs": 4988.730000197887,
+          "forceN": 24.150373831775703,
+          "minN": 1.35,
+          "maxN": 49.59,
+          "opticalFrames": 136,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 24.145700934579438,
+          "meanMaxN": 24.15504672897196,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 16.507075137737285,
+          "capturedAt": "2026-12-04T18:26:24.153Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing −X · 25.57 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.15341183770409092,
+          -2.0454911693878786,
+          -25.568639617348484,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -155532.5384615385,
+            -78621,
+            -20486.30769230769,
+            54001.461538461546,
+            343588.9615384615,
+            416213.57692307694
+          ],
+          "sd": [
+            6239.72429883275,
+            2633.941226492229,
+            3073.2688781870597,
+            4386.89298874209,
+            16863.44828885324,
+            57951.06523158013
+          ],
+          "samples": 26
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.04924277115245347,
+          "zeroError": 0.058591156158611366,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 1.155748564378019,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 21.40000009536743,
+          "sharedEndMs": 4988.730000197887,
+          "forceN": 24.150373831775703,
+          "minN": 1.35,
+          "maxN": 49.59,
+          "opticalFrames": 136,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 24.145700934579438,
+          "meanMaxN": 24.15504672897196,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 25.568639617348484,
+          "capturedAt": "2026-12-04T18:26:24.153Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing −X · 36.75 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.22051892793879732,
+          -2.940252372517298,
+          -36.75315465646622,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -181243.9438202247,
+            -69000.60674157305,
+            -2662.123595505618,
+            36920.23595505617,
+            412332.179775281,
+            646413.4157303369
+          ],
+          "sd": [
+            5233.931717319487,
+            1861.475828765489,
+            4871.145676143066,
+            3555.689604324699,
+            14138.078533498343,
+            48711.90265425848
+          ],
+          "samples": 89
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.04924277115245347,
+          "zeroError": 0.058591156158611366,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 1.155748564378019,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 21.40000009536743,
+          "sharedEndMs": 4988.730000197887,
+          "forceN": 24.150373831775703,
+          "minN": 1.35,
+          "maxN": 49.59,
+          "opticalFrames": 136,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 24.145700934579438,
+          "meanMaxN": 24.15504672897196,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 36.75315465646622,
+          "capturedAt": "2026-12-04T18:26:24.153Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing −X · 45.66 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.2739662026071273,
+          -3.652882701428364,
+          -45.66103376785455,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -201365.67187500003,
+            -61387.6953125,
+            8540.8671875,
+            22969.187499999996,
+            465538.1328125,
+            841621.1640625
+          ],
+          "sd": [
+            7198.475127272359,
+            2948.9433927642626,
+            3612.6591279206427,
+            5240.2550521628955,
+            20000.888548766394,
+            69572.35664038218
+          ],
+          "samples": 128
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_ccw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.04924277115245347,
+          "zeroError": 0.058591156158611366,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 1.155748564378019,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 21.40000009536743,
+          "sharedEndMs": 4988.730000197887,
+          "forceN": 24.150373831775703,
+          "minN": 1.35,
+          "maxN": 49.59,
+          "opticalFrames": 136,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 24.145700934579438,
+          "meanMaxN": 24.15504672897196,
+          "uncertainCameraSamples": 13,
+          "cameraTimestamp": "capture",
+          "levelN": 45.66103376785455,
+          "capturedAt": "2026-12-04T18:26:24.153Z"
+        }
+      },
+      {
+        "label": "1 · +X side facing +Y · 33.71 N pull",
+        "role": "fit",
+        "wrench": [
+          -0.20225191568365739,
+          0,
+          2.6966922091154317,
+          0,
+          33.708652613942895,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -109709.05681818182,
+            -1725.4886363636342,
+            -122483.9147727273,
+            -428390.70454545465,
+            299019.86931818165,
+            -623366.1022727274
+          ],
+          "sd": [
+            5918.934378635216,
+            4294.594883778905,
+            3101.6631075133064,
+            26199.106824712635,
+            5378.215262432268,
+            20961.327551935694
+          ],
+          "samples": 176
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pX_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 90,
+          "alignmentError": 0.28891116005528866,
+          "zeroError": 0.3095255229930662,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 100,
+          "timingForceErrorN": 1.0291049036592312,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 15.199999714270234,
+          "sharedEndMs": 4979.299999713898,
+          "forceN": 32.06371794871795,
+          "minN": 17.26,
+          "maxN": 40.67,
+          "opticalFrames": 100,
+          "decodedFrames": 78,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 78,
+          "meanMinN": 32.05974358974359,
+          "meanMaxN": 32.06769230769231,
+          "uncertainCameraSamples": 9,
+          "cameraTimestamp": "capture",
+          "levelN": 33.708652613942895,
+          "capturedAt": "2026-12-04T18:28:07.667Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing +X · 13.56 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.08137956408007829,
+          1.0850608544010438,
+          13.563260680013048,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -54084.333333333336,
+            -120610.80555555555,
+            -60588.02777777778,
+            114232.05555555556,
+            116671.97222222223,
+            -413878.11111111107
+          ],
+          "sd": [
+            6837.878419347463,
+            2262.4252083334077,
+            3438.961232747397,
+            2358.7403175853137,
+            11292.695479542195,
+            46488.2264651658
+          ],
+          "samples": 36
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.1401955224028955,
+          "zeroError": 0.1431686813478941,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.6337744473776663,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 42.69999990426004,
+          "sharedEndMs": 4942.69999990426,
+          "forceN": 34.422083333333326,
+          "minN": 9.44,
+          "maxN": 49.69,
+          "opticalFrames": 100,
+          "decodedFrames": 72,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 72,
+          "meanMinN": 34.41763888888888,
+          "meanMaxN": 34.426527777777764,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 13.563260680013048,
+          "capturedAt": "2026-12-04T18:29:16.956Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing +X · 22.94 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.13761740895269411,
+          1.8348987860359216,
+          22.93623482544902,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -19260.53658536585,
+            -131759.43902439025,
+            -76376.19512195123,
+            120849.87804878046,
+            65051.634146341465,
+            -641370.7317073172
+          ],
+          "sd": [
+            8852.463364200677,
+            2704.4595334804308,
+            3296.510048295441,
+            1966.2195891946553,
+            11085.23162074944,
+            50236.34308289821
+          ],
+          "samples": 41
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.1401955224028955,
+          "zeroError": 0.1431686813478941,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.6337744473776663,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 42.69999990426004,
+          "sharedEndMs": 4942.69999990426,
+          "forceN": 34.422083333333326,
+          "minN": 9.44,
+          "maxN": 49.69,
+          "opticalFrames": 100,
+          "decodedFrames": 72,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 72,
+          "meanMinN": 34.41763888888888,
+          "meanMaxN": 34.426527777777764,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 22.93623482544902,
+          "capturedAt": "2026-12-04T18:29:16.956Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing +X · 29.52 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.17714794882681237,
+          2.3619726510241654,
+          29.524658137802064,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -943.9285714285711,
+            -137733.84285714288,
+            -87523.2857142857,
+            126910.87142857142,
+            32701.700000000015,
+            -777828.9428571431
+          ],
+          "sd": [
+            7167.287738291897,
+            2472.014618748476,
+            3984.560947825839,
+            3709.3656135379674,
+            12295.115664767052,
+            49613.83840130715
+          ],
+          "samples": 70
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.1401955224028955,
+          "zeroError": 0.1431686813478941,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.6337744473776663,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 42.69999990426004,
+          "sharedEndMs": 4942.69999990426,
+          "forceN": 34.422083333333326,
+          "minN": 9.44,
+          "maxN": 49.69,
+          "opticalFrames": 100,
+          "decodedFrames": 72,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 72,
+          "meanMinN": 34.41763888888888,
+          "meanMaxN": 34.426527777777764,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 29.524658137802064,
+          "capturedAt": "2026-12-04T18:29:16.956Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing +X · 36.74 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.2204519691513609,
+          2.9393595886848116,
+          36.74199485856015,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            20874.258823529402,
+            -145203.0470588236,
+            -98613.1764705882,
+            133635.72941176468,
+            -3474.470588235293,
+            -933239.4
+          ],
+          "sd": [
+            8716.59469147002,
+            3054.286260731195,
+            3942.7250211481523,
+            3065.892946936684,
+            13272.0200400411,
+            56940.45152100977
+          ],
+          "samples": 85
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.1401955224028955,
+          "zeroError": 0.1431686813478941,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.6337744473776663,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 42.69999990426004,
+          "sharedEndMs": 4942.69999990426,
+          "forceN": 34.422083333333326,
+          "minN": 9.44,
+          "maxN": 49.69,
+          "opticalFrames": 100,
+          "decodedFrames": 72,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 72,
+          "meanMinN": 34.41763888888888,
+          "meanMaxN": 34.426527777777764,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 36.74199485856015,
+          "capturedAt": "2026-12-04T18:29:16.956Z"
+        }
+      },
+      {
+        "label": "4 · −Y side facing +X · 46.59 N pull",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.27953524145669806,
+          3.7271365527559737,
+          46.58920690944967,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            53702.155555555575,
+            -155547.88333333333,
+            -115664.82222222228,
+            144706.48888888894,
+            -58496.51666666668,
+            -1176244.3388888894
+          ],
+          "sd": [
+            8405.478723773109,
+            11936.573841803745,
+            5895.291328354572,
+            3024.928282876002,
+            14856.492508318455,
+            68978.47377295488
+          ],
+          "samples": 180
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_mY_cw",
+          "mode": "pull",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 110,
+          "alignmentError": 0.1401955224028955,
+          "zeroError": 0.1431686813478941,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 140,
+          "timingForceErrorN": 0.6337744473776663,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 42.69999990426004,
+          "sharedEndMs": 4942.69999990426,
+          "forceN": 34.422083333333326,
+          "minN": 9.44,
+          "maxN": 49.69,
+          "opticalFrames": 100,
+          "decodedFrames": 72,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 72,
+          "meanMinN": 34.41763888888888,
+          "meanMaxN": 34.426527777777764,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 46.58920690944967,
+          "capturedAt": "2026-12-04T18:29:16.956Z"
+        }
+      },
+      {
+        "label": "2 · +Y side facing +X · 5.36 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.032185399231576414,
+          0.42913865642101884,
+          -5.364233205262735,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -100619.71929824557,
+            -92743.64912280702,
+            -31408.847953216387,
+            13938.947368421059,
+            132194.27485380115,
+            -102736.16374269
+          ],
+          "sd": [
+            3818.829638023587,
+            13463.786897436228,
+            1897.287688615779,
+            44270.03197513077,
+            26872.228867231624,
+            12307.067325265905
+          ],
+          "samples": 171
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pY_ccw",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.054150595595904974,
+          "zeroError": 0.07482343358692513,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 6.4142397270270095,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.179999813437462,
+          "sharedEndMs": 4969.399999809451,
+          "forceN": 27.165140186915902,
+          "minN": 2.4,
+          "maxN": 49.93,
+          "opticalFrames": 138,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 27.162429906542066,
+          "meanMaxN": 27.167850467289714,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 5.364233205262735,
+          "capturedAt": "2026-12-04T18:44:40.553Z"
+        }
+      },
+      {
+        "label": "2 · +Y side facing +X · 15.97 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.09581255552938892,
+          1.2775007403918521,
+          -15.968759254898153,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -112139.36363636362,
+            -35017.0606060606,
+            -23916.151515151516,
+            -159694.9393939394,
+            22207.66666666667,
+            -56689.78787878787
+          ],
+          "sd": [
+            5273.573596132815,
+            17971.942086484793,
+            3100.822345679836,
+            49807.956935790266,
+            31651.649364526795,
+            16585.190670024425
+          ],
+          "samples": 33
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pY_ccw",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.054150595595904974,
+          "zeroError": 0.07482343358692513,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 6.4142397270270095,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.179999813437462,
+          "sharedEndMs": 4969.399999809451,
+          "forceN": 27.165140186915902,
+          "minN": 2.4,
+          "maxN": 49.93,
+          "opticalFrames": 138,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 27.162429906542066,
+          "meanMaxN": 27.167850467289714,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 15.968759254898153,
+          "capturedAt": "2026-12-04T18:44:40.553Z"
+        }
+      },
+      {
+        "label": "2 · +Y side facing +X · 24.65 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.14792802396230534,
+          1.9723736528307378,
+          -24.654670660384223,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -144141.36363636362,
+            29857.909090909096,
+            -10680.454545454546,
+            -335567.4545454546,
+            -90144.18181818182,
+            -33366.18181818182
+          ],
+          "sd": [
+            12221.29401177772,
+            28592.36675139505,
+            3944.0180334189504,
+            67902.3550219038,
+            38364.48075503311,
+            4445.666854941333
+          ],
+          "samples": 11
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pY_ccw",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.054150595595904974,
+          "zeroError": 0.07482343358692513,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 6.4142397270270095,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.179999813437462,
+          "sharedEndMs": 4969.399999809451,
+          "forceN": 27.165140186915902,
+          "minN": 2.4,
+          "maxN": 49.93,
+          "opticalFrames": 138,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 27.162429906542066,
+          "meanMaxN": 27.167850467289714,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 24.654670660384223,
+          "capturedAt": "2026-12-04T18:44:40.553Z"
+        }
+      },
+      {
+        "label": "2 · +Y side facing +X · 35.67 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.21400981433887328,
+          2.8534641911849765,
+          -35.66830238981221,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -173521.4,
+            113510.8,
+            -4.2000000000000455,
+            -540306,
+            -211491.8,
+            -8288.4
+          ],
+          "sd": [
+            4677.06859475035,
+            10328.068152370028,
+            1866.2837297688689,
+            30272.877709263114,
+            21961.68898240752,
+            6499.825062261291
+          ],
+          "samples": 5
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pY_ccw",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.054150595595904974,
+          "zeroError": 0.07482343358692513,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 6.4142397270270095,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.179999813437462,
+          "sharedEndMs": 4969.399999809451,
+          "forceN": 27.165140186915902,
+          "minN": 2.4,
+          "maxN": 49.93,
+          "opticalFrames": 138,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 27.162429906542066,
+          "meanMaxN": 27.167850467289714,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 35.66830238981221,
+          "capturedAt": "2026-12-04T18:44:40.553Z"
+        }
+      },
+      {
+        "label": "2 · +Y side facing +X · 47.76 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          -0.2865505503120829,
+          3.820674004161105,
+          -47.75842505201381,
+          0,
+          0
+        ],
+        "capture": {
+          "mean": [
+            -190944.0253807106,
+            188243.70050761412,
+            5560.756345177666,
+            -728293.4517766496,
+            -335154.71573604044,
+            32835.294416243654
+          ],
+          "sd": [
+            6975.552750644276,
+            16734.01085896835,
+            3394.98346871013,
+            37380.663268457494,
+            21946.429280474105,
+            10893.84823443688
+          ],
+          "samples": 197
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "T_pY_ccw",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 120,
+          "alignmentError": 0.054150595595904974,
+          "zeroError": 0.07482343358692513,
+          "minLcdDelayMs": 80,
+          "maxLcdDelayMs": 150,
+          "timingForceErrorN": 6.4142397270270095,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 7.179999813437462,
+          "sharedEndMs": 4969.399999809451,
+          "forceN": 27.165140186915902,
+          "minN": 2.4,
+          "maxN": 49.93,
+          "opticalFrames": 138,
+          "decodedFrames": 108,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 107,
+          "meanMinN": 27.162429906542066,
+          "meanMaxN": 27.167850467289714,
+          "uncertainCameraSamples": 8,
+          "cameraTimestamp": "capture",
+          "levelN": 47.75842505201381,
+          "capturedAt": "2026-12-04T18:44:40.553Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 5.05 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.40403604493659295,
+          0,
+          0,
+          0,
+          -5.050450561707412
+        ],
+        "capture": {
+          "mean": [
+            26602.54497354498,
+            -96557.34920634919,
+            -57472.063492063484,
+            103288.05291005292,
+            190896.57671957678,
+            -126012.80423280425
+          ],
+          "sd": [
+            63376.23794914463,
+            5269.526485434942,
+            10048.667680051769,
+            2001.0797395867685,
+            1563.4303251761041,
+            7003.829010116163
+          ],
+          "samples": 189
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.07690314797881206,
+          "zeroError": 0.12161141543469972,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 110,
+          "timingForceErrorN": 0.33323382327828455,
+          "alignmentIssue": null,
+          "sharedStartMs": 9.299999999813735,
+          "sharedEndMs": 4909.4000000003725,
+          "forceN": 16.912034883720914,
+          "minN": 1.97,
+          "maxN": 49.63,
+          "opticalFrames": 125,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 86,
+          "meanMinN": 16.910465116279052,
+          "meanMaxN": 16.913604651162775,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 5.050450561707412,
+          "capturedAt": "2026-12-04T18:47:42.664Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 16.47 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          1.3179799183477738,
+          0,
+          0,
+          0,
+          -16.474748979347176
+        ],
+        "capture": {
+          "mean": [
+            305227.2567567569,
+            -72289.39189189188,
+            -99669.32432432435,
+            94600.77027027024,
+            198175.7567567567,
+            -158282.55405405408
+          ],
+          "sd": [
+            70371.91435471672,
+            5998.857393045469,
+            10293.532456613428,
+            2556.382925823212,
+            2053.440703944619,
+            9271.137517516354
+          ],
+          "samples": 74
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.07690314797881206,
+          "zeroError": 0.12161141543469972,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 110,
+          "timingForceErrorN": 0.33323382327828455,
+          "alignmentIssue": null,
+          "sharedStartMs": 9.299999999813735,
+          "sharedEndMs": 4909.4000000003725,
+          "forceN": 16.912034883720914,
+          "minN": 1.97,
+          "maxN": 49.63,
+          "opticalFrames": 125,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 86,
+          "meanMinN": 16.910465116279052,
+          "meanMaxN": 16.913604651162775,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 16.474748979347176,
+          "capturedAt": "2026-12-04T18:47:42.664Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 25.56 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.044880446919349,
+          0,
+          0,
+          0,
+          -25.561005586491866
+        ],
+        "capture": {
+          "mean": [
+            517946.4705882352,
+            -53976.45098039216,
+            -130191.45098039215,
+            88986.31372549022,
+            203800.35294117645,
+            -178779.68627450982
+          ],
+          "sd": [
+            56797.26090791084,
+            5085.36032738702,
+            8967.230108357011,
+            4211.112174320884,
+            3136.3866734872922,
+            14242.521302031862
+          ],
+          "samples": 51
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.07690314797881206,
+          "zeroError": 0.12161141543469972,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 110,
+          "timingForceErrorN": 0.33323382327828455,
+          "alignmentIssue": null,
+          "sharedStartMs": 9.299999999813735,
+          "sharedEndMs": 4909.4000000003725,
+          "forceN": 16.912034883720914,
+          "minN": 1.97,
+          "maxN": 49.63,
+          "opticalFrames": 125,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 86,
+          "meanMinN": 16.910465116279052,
+          "meanMaxN": 16.913604651162775,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 25.561005586491866,
+          "capturedAt": "2026-12-04T18:47:42.664Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 36.51 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.920998604913716,
+          0,
+          0,
+          0,
+          -36.51248256142145
+        ],
+        "capture": {
+          "mean": [
+            966195.9166666667,
+            -13642.583333333334,
+            -193137.75,
+            71483.5,
+            215408.66666666666,
+            -208165
+          ],
+          "sd": [
+            204250.57935901443,
+            20045.942966339153,
+            30084.75329416603,
+            15687.709703777668,
+            7997.981504035187,
+            24808.041683427306
+          ],
+          "samples": 24
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.07690314797881206,
+          "zeroError": 0.12161141543469972,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 110,
+          "timingForceErrorN": 0.33323382327828455,
+          "alignmentIssue": null,
+          "sharedStartMs": 9.299999999813735,
+          "sharedEndMs": 4909.4000000003725,
+          "forceN": 16.912034883720914,
+          "minN": 1.97,
+          "maxN": 49.63,
+          "opticalFrames": 125,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 86,
+          "meanMinN": 16.910465116279052,
+          "meanMaxN": 16.913604651162775,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 36.51248256142145,
+          "capturedAt": "2026-12-04T18:47:42.664Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 46.22 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          3.6974760905254813,
+          0,
+          0,
+          0,
+          -46.218451131568514
+        ],
+        "capture": {
+          "mean": [
+            1086860.373333333,
+            -3047.5733333333314,
+            -210055.22666666668,
+            60221.30666666667,
+            220640.92000000007,
+            -222805.0400000001
+          ],
+          "sd": [
+            60196.09192625351,
+            5727.832186027177,
+            9395.437206890469,
+            3590.9058540460514,
+            1978.0674458335789,
+            7418.973787867561
+          ],
+          "samples": 75
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.07690314797881206,
+          "zeroError": 0.12161141543469972,
+          "minLcdDelayMs": 90,
+          "maxLcdDelayMs": 110,
+          "timingForceErrorN": 0.33323382327828455,
+          "alignmentIssue": null,
+          "sharedStartMs": 9.299999999813735,
+          "sharedEndMs": 4909.4000000003725,
+          "forceN": 16.912034883720914,
+          "minN": 1.97,
+          "maxN": 49.63,
+          "opticalFrames": 125,
+          "decodedFrames": 86,
+          "bridgeFrames": 430,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 86,
+          "meanMinN": 16.910465116279052,
+          "meanMaxN": 16.913604651162775,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 46.218451131568514,
+          "capturedAt": "2026-12-04T18:47:42.664Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 5.24 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          0.4193861729315331,
+          0,
+          0,
+          0,
+          -5.242327161644163
+        ],
+        "capture": {
+          "mean": [
+            30435.443478260848,
+            -96716.62608695656,
+            -56720.20869565219,
+            104115.00869565221,
+            189453.21739130426,
+            -117800.33913043478
+          ],
+          "sd": [
+            58697.883251841406,
+            4627.42592069211,
+            8260.723327625534,
+            1614.9344043518306,
+            504.57043775274985,
+            1047.4879298833791
+          ],
+          "samples": 230
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.0328270381384008,
+          "zeroError": 0.08883425666522274,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 1.6998786066588707,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 56.40000009536743,
+          "sharedEndMs": 4988.500000094995,
+          "forceN": 16.184468085106396,
+          "minN": 2.83,
+          "maxN": 48.56,
+          "opticalFrames": 114,
+          "decodedFrames": 94,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 16.183723404255332,
+          "meanMaxN": 16.185212765957456,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 5.242327161644163,
+          "capturedAt": "2026-12-04T18:48:54.167Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 15.62 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          1.2492760237244434,
+          0,
+          0,
+          0,
+          -15.615950296555543
+        ],
+        "capture": {
+          "mean": [
+            276927.75,
+            -77050.025,
+            -90354.65000000001,
+            96276.54999999999,
+            192333.77500000002,
+            -125250.22499999998
+          ],
+          "sd": [
+            64989.69504881137,
+            5152.98429789719,
+            8765.76017681866,
+            2295.1698951275926,
+            1076.4990823846617,
+            3291.3358039517875
+          ],
+          "samples": 40
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.0328270381384008,
+          "zeroError": 0.08883425666522274,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 1.6998786066588707,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 56.40000009536743,
+          "sharedEndMs": 4988.500000094995,
+          "forceN": 16.184468085106396,
+          "minN": 2.83,
+          "maxN": 48.56,
+          "opticalFrames": 114,
+          "decodedFrames": 94,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 16.183723404255332,
+          "meanMaxN": 16.185212765957456,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 15.615950296555543,
+          "capturedAt": "2026-12-04T18:48:54.167Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 25.59 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.047044980477045,
+          0,
+          0,
+          0,
+          -25.588062255963063
+        ],
+        "capture": {
+          "mean": [
+            514302.6071428572,
+            -54627.07142857143,
+            -122575.89285714288,
+            84592.85714285716,
+            197093.7857142857,
+            -139397.60714285713
+          ],
+          "sd": [
+            57214.248286805625,
+            5407.233521130822,
+            7498.513878187984,
+            2981.677113331221,
+            1144.353134717928,
+            2541.2544756377606
+          ],
+          "samples": 28
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.0328270381384008,
+          "zeroError": 0.08883425666522274,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 1.6998786066588707,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 56.40000009536743,
+          "sharedEndMs": 4988.500000094995,
+          "forceN": 16.184468085106396,
+          "minN": 2.83,
+          "maxN": 48.56,
+          "opticalFrames": 114,
+          "decodedFrames": 94,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 16.183723404255332,
+          "meanMaxN": 16.185212765957456,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 25.588062255963063,
+          "capturedAt": "2026-12-04T18:48:54.167Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 34.69 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          2.775472229281479,
+          0,
+          0,
+          0,
+          -34.69340286601849
+        ],
+        "capture": {
+          "mean": [
+            735445.4375,
+            -38010.375,
+            -151870.06249999997,
+            74030.1875,
+            201658.25,
+            -144990.68749999997
+          ],
+          "sd": [
+            67137.89751043069,
+            4247.063071626675,
+            8863.314585051889,
+            3273.103252624906,
+            1663.1945353746214,
+            1801.5233386897103
+          ],
+          "samples": 16
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.0328270381384008,
+          "zeroError": 0.08883425666522274,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 1.6998786066588707,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 56.40000009536743,
+          "sharedEndMs": 4988.500000094995,
+          "forceN": 16.184468085106396,
+          "minN": 2.83,
+          "maxN": 48.56,
+          "opticalFrames": 114,
+          "decodedFrames": 94,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 16.183723404255332,
+          "meanMaxN": 16.185212765957456,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 34.69340286601849,
+          "capturedAt": "2026-12-04T18:48:54.167Z"
+        }
+      },
+      {
+        "label": "1 · +X top · 45.26 N",
+        "role": "fit",
+        "wrench": [
+          0,
+          3.620631361921155,
+          0,
+          0,
+          0,
+          -45.25789202401444
+        ],
+        "capture": {
+          "mean": [
+            1026071.794117647,
+            -11042.79411764706,
+            -191744.137254902,
+            61561.30392156862,
+            208908.59803921566,
+            -156808.10784313726
+          ],
+          "sd": [
+            100267.23488770517,
+            8540.194958442147,
+            13948.537429154836,
+            2996.1049216857114,
+            2582.2006546316993,
+            6166.902123602695
+          ],
+          "samples": 102
+        },
+        "spider": {
+          "kit": "dimple",
+          "point": "Z_pX_dn",
+          "mode": "push",
+          "method": "estimated_lcd_delay",
+          "lcdDelayMs": 100,
+          "alignmentError": 0.0328270381384008,
+          "zeroError": 0.08883425666522274,
+          "minLcdDelayMs": 70,
+          "maxLcdDelayMs": 130,
+          "timingForceErrorN": 1.6998786066588707,
+          "alignmentIssue": "timing",
+          "sharedStartMs": 56.40000009536743,
+          "sharedEndMs": 4988.500000094995,
+          "forceN": 16.184468085106396,
+          "minN": 2.83,
+          "maxN": 48.56,
+          "opticalFrames": 114,
+          "decodedFrames": 94,
+          "bridgeFrames": 431,
+          "unclearUnderLoad": 0,
+          "cameraSamples": 94,
+          "meanMinN": 16.183723404255332,
+          "meanMaxN": 16.185212765957456,
+          "uncertainCameraSamples": 3,
+          "cameraTimestamp": "capture",
+          "levelN": 45.25789202401444,
+          "capturedAt": "2026-12-04T18:48:54.167Z"
+        }
+      }
+    ],
+    "fitted": true,
+    "lastSpiderCapture": {
+      "capturedAt": "2026-12-04T18:48:54.167Z",
+      "kit": "dimple",
+      "point": "Z_pX_dn",
+      "mode": "push",
+      "outcome": "recorded",
+      "interruption": "",
+      "lcdFrames": 114,
+      "decodedFrames": 94,
+      "bridgeFrames": 431,
+      "bridgeReceipts": 431,
+      "lcdIssue": "readings above 50 N",
+      "confirmedPushes": 94,
+      "confirmedPulls": 0,
+      "unclearUnderLoad": 0,
+      "bridgeGaps": 0,
+      "usbAtStart": "streaming",
+      "usbAtEnd": "streaming",
+      "usbFault": null
+    }
+  },
+  "solution": {
+    "matrix": [
+      [
+        6.45655871786686e-7,
+        -0.000003173281915906114,
+        0.000002244157280479272,
+        -6.136160167953139e-7,
+        -2.339290686461285e-7,
+        1.7227895937277317e-8
+      ],
+      [
+        0.000002935463694382583,
+        -7.95512056796826e-7,
+        -0.0000023031406743973266,
+        6.183037807396018e-8,
+        -1.336450300452141e-7,
+        2.571807449045482e-7
+      ],
+      [
+        5.078954562386009e-8,
+        -1.9998471580040005e-7,
+        -3.0410427038150206e-7,
+        -0.0000030160260924347327,
+        -0.0000035063441461288727,
+        -0.000002920349700106758
+      ],
+      [
+        -7.097327803137786e-7,
+        -0.00000593064352874398,
+        8.173512882930616e-7,
+        0.000046814020948913695,
+        -1.1350945901729809e-7,
+        -0.00004293436294377173
+      ],
+      [
+        -5.969970746963695e-7,
+        0.000009742252789215578,
+        0.000005132750184118312,
+        -0.00003462429508818237,
+        0.000058143577835136445,
+        -0.000019298664948429317
+      ],
+      [
+        -0.00004239303254003667,
+        -0.00004191751616110928,
+        -0.0000445951444710263,
+        -0.000006500682665295839,
+        -0.00000548524002732554,
+        4.303543403931265e-7
+      ]
+    ],
+    "condition": 1.364290693885507,
+    "training": 76,
+    "validation": 0,
+    "fitRms": [
+      0.11157624575303941,
+      0.13386469935496653,
+      0.13275678075887537,
+      1.0852002695279968,
+      1.521291951770135,
+      1.729366041354774
+    ],
+    "checkRms": null
+  }
+}

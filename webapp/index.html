@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Local live acquisition and calibration for the six-channel TAL220 force–torque sensor.">
+    <title>TAL220 Sensor Bench</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="docking.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "./spider.mjs": "./spider.mjs?v=5",
+                "./spider-map.mjs": "./spider-map.mjs?v=5",
+                "./gauge-camera.mjs": "./gauge-camera.mjs?v=5",
+                "./trigger-pull.mjs": "./trigger-pull.mjs?v=5"
+            }
+        }
+    </script>
+    <script type="module" src="app.mjs?v=10"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="shell topbar-inner">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div><h1>TAL220 Sensor Bench</h1><p>Six-axis force and torque</p></div>
+        </div>
+        <div class="top-actions">
+            <span class="source" id="source-status" data-state="demo"><i></i><span id="source-label">Demo mode</span></span>
+            <button type="button" class="button subtle" id="demo-button" hidden>Run demo</button>
+            <button type="button" class="button primary" id="usb-button">Connect USB</button>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <nav class="tabs" aria-label="Workspace">
+        <button type="button" id="tab-live" aria-current="page" aria-controls="live">Live view</button>
+        <button type="button" id="tab-preflight" aria-controls="preflight">Polarity check</button>
+        <button type="button" id="tab-calibration" aria-controls="calibration">Calibration</button>
+        <button type="button" id="tab-spider" aria-controls="spider">Spider calibration</button>
+        <button type="button" id="tab-docking" aria-controls="docking">Docking game</button>
+    </nav>
+    <p id="connection-message" class="notice" role="status" hidden></p>
+
+    <section id="live" aria-label="Live view">
+        <div class="view-heading">
+            <div><h2>Live acquisition</h2><p id="live-subtitle">Simulated six-channel bridge readings</p></div>
+            <div class="actions">
+                <button type="button" class="button secondary" id="tare-button">Tare display</button>
+                <button type="button" class="button secondary" id="export-data">Export CSV</button>
+            </div>
+        </div>
+
+        <div class="metrics" aria-label="Acquisition statistics">
+            <div class="metric"><span>Frame rate</span><strong id="rate">—</strong><small>frames/s</small></div>
+            <div class="metric"><span>Read burst</span><strong id="burst">—</strong><small>µs median</small></div>
+            <div class="metric"><span>Dropped frames</span><strong id="gaps">0</strong><small>sequence gaps</small></div>
+            <div class="metric"><span>Device faults</span><strong id="faults">0</strong><small id="fault-caption">reported since connect</small></div>
+        </div>
+
+        <div class="live-grid">
+            <section class="panel plot-panel" aria-labelledby="plot-title">
+                <div class="panel-header">
+                    <div><h3 id="plot-title">Signal history</h3><p id="plot-reference">Relative to stream start</p></div>
+                    <div class="plot-controls">
+                        <label class="sr-only" for="plot-mode">Signal</label>
+                        <select id="plot-mode">
+                            <option value="relative">Relative counts</option>
+                            <option value="raw">Raw counts</option>
+                            <option value="geometry-force">Model forces (N, 1-weight)</option>
+                            <option value="geometry-moment">Model moments (N·m, 1-weight)</option>
+                            <option value="force" disabled>Calibrated forces (N, 6×6 fit)</option>
+                            <option value="moment" disabled>Calibrated moments (N·m, 6×6 fit)</option>
+                        </select>
+                        <label class="sr-only" for="plot-window">Time window</label>
+                        <select id="plot-window">
+                            <option value="2">2 s</option><option value="5" selected>5 s</option>
+                            <option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option>
+                        </select>
+                        <button type="button" class="button secondary compact" id="pause-button" aria-pressed="false">Pause</button>
+                    </div>
+                </div>
+                <div id="legend" class="legend" aria-label="Toggle signal traces"></div>
+                <div class="plot-area"><canvas id="chart" role="img" aria-label="Live time series of the selected signals"></canvas></div>
+                <div class="panel-footer"><span id="history-caption">Recent frames</span><span id="plot-units">Counts</span></div>
+            </section>
+
+            <section class="panel readings-panel" aria-labelledby="readings-title">
+                <div class="panel-header">
+                    <div><h3 id="readings-title">Latest frame</h3><p id="readings-caption">Raw bridge counts</p></div>
+                    <span class="frame-id" id="frame-id">—</span>
+                </div>
+                <div id="readings" class="readings"></div>
+                <div class="panel-footer"><span id="sample-recent">Waiting for samples</span></div>
+            </section>
+        </div>
+        <details id="geometry-settings" class="panel geometry-settings" open hidden>
+            <summary>Geometry settings</summary>
+            <div class="geometry-controls">
+                <label for="geometry-model">Decoder model
+                    <select id="geometry-model">
+                        <option value="pla">PLA FEM (2.45 GPa)</option>
+                        <option value="pla_2w15">PLA 2w/15% grid (current print)</option>
+                        <option value="pla_m2">PLA 4w/15% + M2 solid seats</option>
+                        <option value="petg">PETG FEM (1.11 GPa)</option>
+                        <option value="rigid">Rigid line-force</option>
+                    </select>
+                </label>
+                <label for="geometry-gain">Common gain k (counts/N)
+                    <input type="number" id="geometry-gain" min="0" step="any" placeholder="Unset">
+                </label>
+                <div class="geometry-weight">
+                    <label for="geometry-weight-g">Top weight (g)
+                        <input type="number" id="geometry-weight-g" min="0" step="any" value="500" placeholder="500">
+                    </label>
+                    <button type="button" class="button secondary" id="geometry-set-gain">Set k from weight</button>
+                </div>
+                <fieldset>
+                    <legend>Software sign inversion (−1, no rewiring)</legend>
+                    <div id="geometry-signs"></div>
+                </fieldset>
+            </div>
+            <p class="muted" id="geometry-status" role="status">Compact Ø180 mm fixture. Tare unloaded, place a known top weight, and click Set k from weight.</p>
+        </details>
+    </section>
+
+    <section id="preflight" aria-label="Polarity check" hidden>
+        <div class="view-heading">
+            <div><h2>Check axes and polarity</h2><p>Use raw bridge counts from known pushes. The camera can stay off.</p></div>
+            <button type="button" class="button secondary" id="check-spider">Open Spider camera</button>
+        </div>
+        <div class="cal-grid">
+            <section class="panel" aria-labelledby="check-step">
+                <div class="panel-header"><div><h3 id="check-step">Unloaded</h3><p id="check-instruction"></p></div></div>
+                <div class="panel-body spider-guide">
+                    <label>Fixture<select id="check-fixture">
+                        <option value="dimple">Dimple Spider (0–8)</option><option value="twist">M6 Spider (1–13)</option><option value="deck">Deck by hand</option>
+                    </select></label>
+                    <p class="muted">Secure the Base. Use the fixture’s +X reference at the T1_1 sector (0°) and +Y 90° counterclockwise when viewed from above. Push through the center to avoid yaw.</p>
+                    <div class="spider-map" id="check-map"></div>
+                    <div class="actions">
+                        <button type="button" class="button primary" id="check-capture">Capture step</button>
+                        <button type="button" class="button subtle" id="check-cancel" hidden>Cancel capture</button>
+                        <button type="button" class="button subtle" id="check-repeat" hidden>Repeat previous</button>
+                        <button type="button" class="button subtle" id="check-reset" hidden>Restart check</button>
+                    </div>
+                    <p class="status-text" id="check-status" role="status"></p>
+                    <progress id="check-progress" aria-label="Polarity check capture progress" value="0" max="1" hidden></progress>
+                </div>
+            </section>
+            <section class="panel" aria-labelledby="check-result-title">
+                <div class="panel-header"><div><h3 id="check-result-title">Wiring and axes</h3><p id="check-result-description">Complete the six captures to compare the wiring with the geometry model.</p></div></div>
+                <div class="panel-body spider-guide" id="check-result" hidden>
+                    <p class="muted" id="check-angle"></p>
+                    <div id="check-channels" class="table-wrap"></div>
+                    <p class="muted" id="check-recommendation"></p>
+                    <div id="check-firmware" hidden>
+                        <p class="muted">Optional firmware build flag (not required if applying software signs above)</p>
+                        <code id="check-firmware-flag"></code>
+                    </div>
+                    <div class="actions"><button type="button" class="button secondary" id="check-apply" hidden>Apply geometry polarities</button></div>
+                </div>
+            </section>
+        </div>
+        <section class="panel trial-panel" id="check-raw" aria-labelledby="check-raw-title" hidden>
+            <div class="panel-header">
+                <div><h3 id="check-raw-title">Captured bridge changes</h3><p>Mean raw counts relative to the unloaded capture.</p></div>
+                <button type="button" class="button secondary" id="check-export">Export check CSV</button>
+            </div>
+            <div class="table-wrap">
+                <table id="check-raw-table">
+                    <thead><tr><th>Push</th><th>T1_1</th><th>T1_2</th><th>T1_3</th><th>T2_1</th><th>T2_2</th><th>T2_3</th></tr></thead>
+                    <tbody id="check-raw-rows"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+
+    <section id="calibration" aria-label="Calibration" hidden>
+        <div class="view-heading">
+            <div><h2>Wrench calibration</h2><p id="cal-subtitle">Demo capture session</p></div>
+            <div class="actions">
+                <input type="file" id="import-file" accept=".json,application/json" hidden>
+                <button type="button" class="button secondary" id="import-cal">Import JSON</button>
+                <button type="button" class="button secondary" id="export-cal">Export JSON</button>
+            </div>
+        </div>
+        <div class="cal-grid">
+            <div class="cal-left">
+                <section class="panel cal-panel" aria-labelledby="zero-title">
+                    <div class="panel-header">
+                        <div><h3 id="zero-title">Calibration zero</h3><p>Leave the assembled fixture unloaded and let it settle.</p></div>
+                        <span class="tag" id="zero-state">Required</span>
+                    </div>
+                    <div class="panel-body action-row">
+                        <button type="button" class="button secondary" id="capture-zero">Capture zero</button>
+                        <span id="zero-detail" class="muted">Averaged over the capture duration.</span>
+                    </div>
+                </section>
+
+                <section class="panel cal-panel" aria-labelledby="load-title">
+                    <div class="panel-header">
+                        <div><h3 id="load-title">Known load</h3><p>Enter the signed wrench about the unloaded flange center.</p></div>
+                    </div>
+                    <form id="load-form" class="panel-body">
+                        <div id="wrench-fields" class="wrench-fields"></div>
+                        <details class="weight-helper">
+                            <summary>Calculate wrench from a weight</summary>
+                            <div class="weight-fields">
+                                <label>Mass (kg)<input id="weight-mass" type="number" step="any" min="0" placeholder="0.5"></label>
+                                <label>Force direction<select id="weight-direction">
+                                    <option value="2,-1">−Z</option><option value="2,1">+Z</option>
+                                    <option value="1,-1">−Y</option><option value="1,1">+Y</option>
+                                    <option value="0,-1">−X</option><option value="0,1">+X</option>
+                                </select></label>
+                                <label>x (mm)<input type="number" id="weight-x" step="any" value="0"></label>
+                                <label>y (mm)<input type="number" id="weight-y" step="any" value="0"></label>
+                                <label>z (mm)<input type="number" id="weight-z" step="any" value="0"></label>
+                                <button type="button" class="button secondary" id="fill-weight">Fill wrench</button>
+                            </div>
+                        </details>
+                        <div class="capture-settings">
+                            <label>Case name<input id="trial-label" maxlength="60" placeholder="e.g. Downward load at +X"></label>
+                            <label>Use as<select id="trial-role"><option value="fit">Fit load</option><option value="check">Validation load</option></select></label>
+                            <label>Duration<select id="capture-duration"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="5">5 s</option></select></label>
+                        </div>
+                        <div class="actions">
+                            <button type="submit" class="button primary" id="capture-trial">Capture load</button>
+                            <button type="button" class="button secondary" id="apply-demo">Apply to demo</button>
+                            <button type="button" class="button subtle" id="unload-demo">Unload demo</button>
+                        </div>
+                        <p id="capture-status" class="status-text" role="status"></p>
+                        <progress id="capture-progress" value="0" max="1" hidden></progress>
+                    </form>
+                </section>
+            </div>
+
+            <section class="panel cal-panel fit-panel" aria-labelledby="fit-title">
+                <div class="panel-header"><div><h3 id="fit-title">Fit and verify</h3><p>Six bridge counts to six wrench components.</p></div></div>
+                <div class="panel-body">
+                    <dl class="fit-stats">
+                        <div><dt>Fit loads</dt><dd id="fit-count">0</dd></div>
+                        <div><dt>Validation loads</dt><dd id="check-count">0</dd></div>
+                        <div><dt>Condition number</dt><dd id="condition">—</dd></div>
+                    </dl>
+                    <p class="muted" id="fit-status" role="status">Capture known loads spanning all six wrench axes.</p>
+                    <button type="button" class="button primary" id="fit-button">Fit calibration</button>
+                    <table class="error-table" aria-label="Root mean square calibration errors" id="error-table" hidden>
+                        <thead><tr><th>Axis</th><th>Fit RMS</th><th>Validation RMS</th></tr></thead>
+                        <tbody id="errors"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel trial-panel" aria-labelledby="trial-title">
+            <div class="panel-header">
+                <div><h3 id="trial-title">Captured loads</h3><p>Validation loads are held out of the fit.</p></div>
+                <button type="button" class="button subtle" id="reset-cal">Reset calibration</button>
+            </div>
+            <p id="no-trials" class="panel-body muted">Captured loads will appear here.</p>
+            <div class="table-wrap">
+                <table id="trial-table" hidden>
+                    <thead><tr><th>Case</th><th>Use</th><th>Mx (N·m)</th><th>My (N·m)</th><th>Mz (N·m)</th><th>Fx (N)</th><th>Fy (N)</th><th>Fz (N)</th><th>Frames</th><th></th></tr></thead>
+                    <tbody id="trials"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+    <section id="spider" aria-label="Spider calibration" hidden>
+        <div class="view-heading">
+            <div>
+                <h2>Spider calibration</h2>
+                <p id="spider-subtitle">Camera-free bistable trigger pulls or SF-50 webcam calibration.</p>
+            </div>
+            <div class="actions">
+                <label class="inline-select">Method
+                    <select id="spider-method">
+                        <option value="trigger" selected>Bistable trigger (no camera)</option>
+                        <option value="camera">SF-50 camera</option>
+                    </select>
+                </label>
+                <button type="button" class="button subtle" id="spider-reset-cal">Clear calibration</button>
+                <button type="button" class="button secondary" id="spider-review">Review &amp; fit</button>
+            </div>
+        </div>
+        <div class="spider-grid">
+            <section class="panel" id="trigger-panel" aria-labelledby="trigger-title">
+                <div class="panel-header">
+                    <div>
+                        <h3 id="trigger-title">Bistable trigger pull (no camera)</h3>
+                        <p>Pull smoothly over 2–3 s until the trigger snaps; the pre-cliff peak is detected automatically.</p>
+                    </div>
+                    <span class="tag" id="trigger-progress-tag">0 / 17 fit</span>
+                </div>
+                <div class="panel-body gauge-body">
+                    <div class="trigger-force-row">
+                        <label for="trigger-force-n">Calibrated trigger snap force (N)
+                            <input type="number" id="trigger-force-n" min="1" max="200" step="0.05" value="33.50">
+                        </label>
+                        <span class="muted" id="trigger-force-note">Measure 5–6 pulls on weights or SF-50 PEAK mode before starting.</span>
+                    </div>
+                    <details class="weight-helper">
+                        <summary>Compute mean F<sub>trig</sub> from pre-calibration pulls (weights / SF-50 PEAK)</summary>
+                        <div class="trigger-cal-helper">
+                            <label for="trigger-readings">Enter 5–6 snap readings in N (comma or space separated)
+                                <input type="text" id="trigger-readings" placeholder="e.g. 33.4, 33.6, 33.5, 33.3, 33.7">
+                            </label>
+                            <div class="actions">
+                                <button type="button" class="button secondary compact" id="trigger-apply-mean">Set mean as F_trig</button>
+                                <span class="muted" id="trigger-readings-stats"></span>
+                            </div>
+                        </div>
+                    </details>
+                    <div class="trigger-trace-box">
+                        <canvas id="trigger-trace" width="600" height="190" role="img" aria-label="Bridge norm trace during bistable trigger pull showing detected snap peak"></canvas>
+                    </div>
+                    <div class="gauge-readout">
+                        <div>
+                            <span class="muted">Detected snap peak</span>
+                            <strong id="trigger-peak-readout">—</strong>
+                            <small id="trigger-peak-detail">Arm pull, then pull steadily over 2–3 s until snap.</small>
+                        </div>
+                        <div>
+                            <span class="muted">Latest bridge counts</span>
+                            <strong id="trigger-bridge">—</strong>
+                            <small id="trigger-bridge-state">USB disconnected</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel" id="camera-panel" aria-labelledby="gauge-title" hidden>
+                <div class="panel-header">
+                    <div><h3 id="gauge-title">SF-50 camera</h3><p>Mount the webcam on the distancer with the LCD upright.</p></div>
+                    <button type="button" class="button secondary" id="gauge-toggle">Start camera</button>
+                </div>
+                <div class="panel-body gauge-body">
+                    <label id="gauge-device-label" hidden>Camera<select id="gauge-device"></select></label>
+                    <video id="gauge-video" class="sr-only" aria-hidden="true" muted playsinline></video>
+                    <div id="gauge-viewfinder" class="gauge-viewfinder" hidden>
+                        <canvas id="gauge-preview" aria-label="SF-50 camera preview. Drag to frame the three digits at zero."></canvas>
+                        <div id="gauge-box" aria-hidden="true"></div>
+                    </div>
+                    <div id="gauge-framing" class="gauge-framing" hidden>
+                        <p class="muted">If framing shifts, zero the gauge and drag tightly around the three digits of 0.00. Leave room to their left for the tens digit.</p>
+                        <button type="button" class="button subtle compact" id="gauge-reset-box">Reset digit box</button>
+                        <button type="button" class="button subtle compact" id="gauge-export-frame">Save LCD frame</button>
+                    </div>
+                    <p class="muted" id="gauge-status" role="status">Camera is off.</p>
+                    <div class="gauge-readout">
+                        <div><span class="muted">Camera force</span><strong id="gauge-force">—</strong><small id="gauge-direction">Waiting for camera</small><small id="gauge-quality"></small></div>
+                        <div><span class="muted">Latest bridge counts</span><strong id="spider-bridge">—</strong><small id="spider-bridge-state">USB disconnected</small></div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel" aria-labelledby="spider-point-title">
+                <div class="panel-header"><div><h3 id="spider-point-title">Apply a load</h3><p>Secure the fixture and align the Spider’s +X mark with the fixture’s +X axis.</p></div></div>
+                <div class="panel-body spider-guide">
+                    <label>Spider
+                        <select id="spider-kit">
+                            <option value="string" selected>String-Pull Spider (0–8)</option>
+                            <option value="dimple">Dimple Spider (0–8)</option>
+                            <option value="twist">M6 Spider (1–13)</option>
+                        </select>
+                    </label>
+                    <label>Station<select id="spider-point"></select></label>
+                    <label id="spider-load-mode-label" hidden>Load direction
+                        <select id="spider-load-mode"><option value="push">Push</option><option value="pull">Pull along the same line</option></select>
+                    </label>
+                    <div class="spider-map" id="spider-map"></div>
+                    <p id="spider-instruction"></p>
+                    <p class="muted" id="spider-datum"></p>
+                    <div class="actions">
+                        <button type="button" class="button secondary" id="spider-zero">Capture unloaded zero</button>
+                        <span id="spider-zero-state" class="muted"></span>
+                    </div>
+                    <div id="spider-camera-controls" hidden>
+                        <p class="muted">Set the SF-50 to live measurement in newtons.</p>
+                        <label>Capture duration
+                            <select id="spider-duration"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="button primary" id="spider-capture">Arm trigger pull</button>
+                        <button type="button" class="button secondary" id="trigger-demo-snap" hidden>Simulate snap pull</button>
+                        <button type="button" class="button subtle" id="spider-cancel" hidden>Stop and save</button>
+                    </div>
+                    <p id="spider-status" class="status-text" role="status"></p>
+                    <progress id="spider-progress" aria-label="Capture progress" value="0" max="1" hidden></progress>
+                </div>
+            </section>
+        </div>
+        <section class="panel trial-panel" id="spider-result" aria-labelledby="spider-result-title" hidden>
+            <div class="panel-header">
+                <div><h3 id="spider-result-title">Last capture</h3><p id="spider-summary"></p></div>
+                <div class="actions">
+                    <button type="button" class="button primary" id="spider-add-next" hidden>Add &amp; next station</button>
+                    <button type="button" class="button secondary" id="spider-add">Add to Wrench calibration</button>
+                    <button type="button" class="button secondary" id="spider-export">Export capture CSV</button>
+                </div>
+            </div>
+        </section>
+        <section class="panel plot-panel spider-signals-panel" id="spider-signals" aria-labelledby="spider-signals-title">
+            <div class="panel-header">
+                <div>
+                    <h3 id="spider-signals-title">Live signals</h3>
+                    <p id="spider-plot-reference">Relative to calibration zero or stream start</p>
+                </div>
+                <div class="plot-controls">
+                    <label class="sr-only" for="spider-plot-mode">Spider signal</label>
+                    <select id="spider-plot-mode">
+                        <option value="relative" selected>Relative counts</option>
+                        <option value="raw">Raw counts</option>
+                        <option value="geometry-force">Model forces (N, 1-weight)</option>
+                        <option value="geometry-moment">Model moments (N·m, 1-weight)</option>
+                        <option value="force" disabled>Calibrated forces (N, 6×6 fit)</option>
+                        <option value="moment" disabled>Calibrated moments (N·m, 6×6 fit)</option>
+                    </select>
+                    <label class="sr-only" for="spider-plot-window">Spider time window</label>
+                    <select id="spider-plot-window">
+                        <option value="2">2 s</option>
+                        <option value="5" selected>5 s</option>
+                        <option value="10">10 s</option>
+                        <option value="30">30 s</option>
+                    </select>
+                    <button type="button" class="button secondary compact" id="spider-tare-button">Tare display</button>
+                </div>
+            </div>
+            <div id="spider-legend" class="legend" aria-label="Toggle Spider signal traces"></div>
+            <div class="plot-area spider-plot-area"><canvas id="spider-chart" role="img" aria-label="Live time series of bridge or wrench signals during Spider calibration"></canvas></div>
+            <div id="spider-live-values" class="spider-live-values" aria-label="Latest Spider channel values"></div>
+            <div class="panel-footer"><span id="spider-history-caption">Waiting for samples</span><span id="spider-plot-units">Counts</span></div>
+        </section>
+    </section>
+    <section id="docking" aria-labelledby="docking-title" hidden>
+        <div class="view-heading">
+            <div><h2 id="docking-title">Shuttle docking</h2><p>Push to translate. Twist or tip to rotate. Match each target pose.</p></div>
+            <button type="button" class="button secondary" id="dock-restart">Restart course</button>
+        </div>
+        <div class="docking-layout">
+            <section class="panel docking-stage" aria-labelledby="docking-stage-title">
+                <div class="panel-header">
+                    <div>
+                        <h3 id="docking-stage-title">Flight arena</h3>
+                        <p id="dock-camera-help">Drag to orbit. Use arrow keys when the arena has focus.</p>
+                    </div>
+                    <div class="docking-arena-actions">
+                        <button type="button" class="button secondary" id="dock-reset-camera">Reset camera</button>
+                        <span class="tag">Docked <strong id="dock-score">0 / 4</strong></span>
+                    </div>
+                </div>
+                <div class="docking-scene">
+                    <canvas id="dock-canvas" tabindex="0" role="img" aria-describedby="dock-camera-help" aria-label="Three-dimensional flight arena with a blue shuttle and an outlined docking target"></canvas>
+                    <div class="docking-overlay">
+                        <span>Distance <strong id="dock-distance">—</strong></span>
+                        <span>Angle <strong id="dock-angle">—</strong></span>
+                    </div>
+                </div>
+                <div class="panel-footer docking-footer">
+                    <span id="dock-objective">Line up the shuttle with the outline.</span>
+                    <span>Dock within 0.40 units and 12°</span>
+                </div>
+            </section>
+            <div class="docking-side">
+                <section class="panel" aria-labelledby="docking-controls-title">
+                    <div class="panel-header"><h3 id="docking-controls-title">Controls</h3></div>
+                    <div class="panel-body">
+                        <label>Input
+                            <select id="dock-mode">
+                                <option value="keyboard">Keyboard</option>
+                                <option value="sensor">TAL220 USB sensor</option>
+                            </select>
+                        </label>
+                        <p class="muted" id="dock-input-status" role="status">Keyboard ready.</p>
+                        <dl class="docking-keys" id="dock-keys" aria-label="Keyboard controls, negative then positive">
+                            <div><dt>Move X</dt><dd><kbd>A</kbd> <kbd>D</kbd></dd></div>
+                            <div><dt>Rotate X</dt><dd><kbd>I</kbd> <kbd>K</kbd></dd></div>
+                            <div><dt>Move Y</dt><dd><kbd>S</kbd> <kbd>W</kbd></dd></div>
+                            <div><dt>Rotate Y</dt><dd><kbd>U</kbd> <kbd>O</kbd></dd></div>
+                            <div><dt>Move Z</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd></div>
+                            <div><dt>Rotate Z</dt><dd><kbd>J</kbd> <kbd>L</kbd></dd></div>
+                        </dl>
+                        <div class="docking-controls" id="dock-sensor-controls" hidden>
+                            <button type="button" class="button primary" id="dock-tare" disabled>Tare sensor</button>
+                            <label class="docking-adjust">Sensitivity <span id="dock-sensitivity-value">1.0×</span>
+                                <input id="dock-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1">
+                            </label>
+                            <label class="docking-adjust">Dead zone <span id="dock-deadband-value">1.0×</span>
+                                <input id="dock-deadband" type="range" min="0.5" max="4" step="0.1" value="1">
+                            </label>
+                            <details class="docking-profile">
+                                <summary>Calibration</summary>
+                                <div>
+                                    <p class="muted" id="dock-profile-name">Loading bundled fit…</p>
+                                    <button type="button" class="button secondary" id="dock-use-geometry">Use 1-weight FEM model</button>
+                                    <button type="button" class="button secondary" id="dock-load-profile">Load calibration JSON</button>
+                                    <button type="button" class="button subtle" id="dock-use-default" hidden>Use bundled calibration</button>
+                                    <input type="file" id="dock-file" accept=".json,application/json" hidden>
+                                    <p class="status-text" id="dock-profile-status" role="status"></p>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel" aria-labelledby="docking-input-title">
+                    <div class="panel-header"><div><h3 id="docking-input-title">Axis input</h3><p>Signed commands and sensor readings</p></div></div>
+                    <div class="panel-body"><div class="docking-axes" id="dock-axes"></div></div>
+                </section>
+            </div>
+        </div>
+    </section>
+    <footer><span>TAL220 · six XFW-HX711 modules</span><span>USB serial · 460800 baud</span></footer>
+</main>
+</body>
+</html>
