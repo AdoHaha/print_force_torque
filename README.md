@@ -2,6 +2,11 @@
 
 **A 3D-Printable, Open-Hardware Six-Axis Force–Torque Sensor Using Commercial Bending-Beam Load Cells**
 
+> **Zero-Install Live Web Serial App (Chrome / Edge / Chromium over HTTPS):**
+> - **Live 6-Axis Acquisition, Calibration & Docking Dashboard:** [**https://adohaha.github.io/print_force_torque/**](https://adohaha.github.io/print_force_torque/)
+> - **Guided 3-Stage Calibration & Live Webcam OCR Wizard:** [**https://adohaha.github.io/print_force_torque/guided-bench.html**](https://adohaha.github.io/print_force_torque/guided-bench.html)
+> - **Pre-Calibrated `610 g` Profile (`.json`):** [`profiles/seat_reinforced_610g_calibration.json`](https://adohaha.github.io/print_force_torque/profiles/seat_reinforced_610g_calibration.json)
+
 ![Fabricated three-plate PLA six-axis F/T sensor and locally reinforced slicing cross-section](docs/images/hardware_and_slicing.png)
 
 An open-hardware, support-free 3D-printable six-axis force–torque (F/T) sensor ($\varnothing 180 \times 104.7\,\mathrm{mm}$, $\sim\$49$ component BOM) built from **three flat FFF/FDM PLA plates**, **six commercial $10\,\mathrm{kg}$ aluminum parallel-beam load cells** ($80 \times 12.7 \times 12.7\,\mathrm{mm}$, TAL220 / YZC-131 footprint), metric socket-cap fasteners, six rate-modified `HX711` 24-bit $\Sigma$-$\Delta$ ADC modules (`>80 Hz` mode; `86.0 Hz` measured), and a dual-core ESP32 microcontroller.
@@ -76,13 +81,12 @@ print_force_torque/
    ```
    Core 0 runs a TLA+/TLC-checked $20\,\mu\mathrm{s}$ polling deadline gate (`64 µs` median 25-pulse burst) streaming clean six-channel frames at `460,800 baud`, emitting `bridge_polarity` once at boot and on demand when queried with `'?'`.
 
-### 3. Browser-Local Web Serial App (`webapp/`)
-Serve the repository root (or `webapp/`) over `localhost` and open in Chrome / Edge / Chromium:
-```bash
-python3 -m http.server 8000
-```
-- **Live Readout & Profile Loader:** `http://localhost:8000/webapp/index.html` — stream integrity checks, unloaded baseline zeroing ($r_0$), Level-1 continuum-FEM decoders, `localStorage` auto-persistence, `.json` calibration profile import/export (load [`webapp/profiles/seat_reinforced_610g_calibration.json`](webapp/profiles/seat_reinforced_610g_calibration.json) to inspect or stream with the calibrated `610 g` matrix), `.csv` logging, and 6-DOF Docking Game.
-- **Guided Calibration & Webcam OCR Wizard:** `http://localhost:8000/webapp/guided-bench.html` — step-by-step illustrated wizard covering isolated 6-beam deadweight pre-calibration ($K_{\mathrm{beam}}$), hub-spaced multi-axis deadweight holdouts, and $6\times 6$ uniaxial force-gauge spider calibration ($C_{\mathrm{fit}}$) with live USB-webcam seven-segment LCD OCR.
+### 3. Zero-Install Web Serial App (`webapp/` & GitHub Pages)
+Because the app is 100% static client-side JavaScript using the Web Serial and WebRTC APIs, you can open it **directly from GitHub Pages over HTTPS** in Chrome, Edge, or Chromium—no local server or installation required:
+- **Live Readout & Profile Loader:** [**`https://adohaha.github.io/print_force_torque/`**](https://adohaha.github.io/print_force_torque/) — stream integrity checks, unloaded baseline zeroing ($r_0$), Level-1 continuum-FEM decoders, `localStorage` auto-persistence, `.json` calibration profile import/export (load [`webapp/profiles/seat_reinforced_610g_calibration.json`](webapp/profiles/seat_reinforced_610g_calibration.json) to inspect or stream with the calibrated `610 g` matrix), `.csv` logging, and 6-DOF Docking Game.
+- **Guided Calibration & Webcam OCR Wizard:** [**`https://adohaha.github.io/print_force_torque/guided-bench.html`**](https://adohaha.github.io/print_force_torque/guided-bench.html) — step-by-step illustrated wizard covering isolated 6-beam deadweight pre-calibration ($K_{\mathrm{beam}}$), hub-spaced multi-axis deadweight holdouts, and $6\times 6$ uniaxial force-gauge spider calibration ($C_{\mathrm{fit}}$) with live USB-webcam seven-segment LCD OCR.
+
+To run offline instead, serve the repository locally (`python3 -m http.server 8000`) and open `http://localhost:8000/webapp/index.html`.
 - **Run all 32 browser unit tests:**
   ```bash
   node --test webapp/tests/*.test.mjs

@@ -1,6 +1,8 @@
 # Browser-Local Web Serial Acquisition & Calibration App (`webapp/`)
 
-Zero-backend client-side ES module suite running directly in Chromium/Chrome over `http://localhost` or `HTTPS` via the Web Serial API (`460,800 baud`, `86.0 Hz` shared-clock readout).
+Zero-backend client-side ES module suite running directly in Chromium/Chrome over `HTTPS` (hosted live on GitHub Pages) or `http://localhost` via the Web Serial API (`460,800 baud`, `86.0 Hz` shared-clock readout):
+- **Live Dashboard:** <https://adohaha.github.io/print_force_torque/>
+- **Guided Calibration & Webcam OCR Wizard:** <https://adohaha.github.io/print_force_torque/guided-bench.html>
 
 ## Entry Points
 - **`index.html`** — Main live six-axis readout dashboard, stream-health & polarity check (`'?'` on-demand query), unloaded baseline zeroing (`r_0`), precomputed continuum-FEM decoders, portable `.json` calibration profile import/export (`localStorage` auto-persistence), `.csv` raw logging, and interactive 6-DOF Docking Game.
