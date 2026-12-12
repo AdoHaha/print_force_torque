@@ -14,9 +14,8 @@ from pathlib import Path
 import numpy as np
 import sympy as sp
 
-ROOT = Path(__file__).resolve().parents[3]
-V11_DATA = ROOT / "paper" / "v1.1" / "data"
-OUT_JSON = Path(__file__).resolve().parents[1] / "data" / "v13_m2_verification.json"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+OUT_JSON = DATA_DIR / "m2_verification.json"
 OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -146,7 +145,7 @@ def perturb_unit_vec(u: np.ndarray, angle_sd_deg: float, rng: np.random.Generato
 
 def run_m2_monte_carlo(trials: int = 500, seed: int = 20261208):
     """Run paired 500-trial MC directly on the 430k-tet M2 midpoint model."""
-    d = json.loads((V11_DATA / "current_print_2w15_model.json").read_text())
+    d = json.loads((DATA_DIR / "m2_midpoint_model.json").read_text())
     m2 = d["models"]["pla_m2_mid"]
     C_m2 = np.array(m2["C_SI"], dtype=float)
     Ls = 0.080

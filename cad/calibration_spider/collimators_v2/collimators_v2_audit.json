@@ -1,0 +1,142 @@
+{
+  "params": {
+    "rod_od_mm": 8.0,
+    "gap_r_mm": 0.65,
+    "ring_id_mm": 9.3,
+    "ring_h_mm": 5.0,
+    "standoff_mm": 40.0,
+    "theta_max_deg": 0.993,
+    "datum_fit_mm": 0.05,
+    "spring_preload_mm": 0.4,
+    "spring_t_mm": 2.4,
+    "spring_Ls_mm": 19.0,
+    "spring_sigma_max_MPa": 9.77,
+    "spring_F_clamp_N": 5.93,
+    "m3_pilot_dia_mm": 2.84
+  },
+  "rigid_body_overlaps": [],
+  "intended_preload_engagement": [
+    {
+      "first": "deck_cal_spider",
+      "second": "collimator_center_v2",
+      "volume_mm3": 2.4929
+    },
+    {
+      "first": "deck_cal_spider",
+      "second": "collimator_top_z_v2",
+      "volume_mm3": 7.0004
+    },
+    {
+      "first": "deck_cal_spider",
+      "second": "collimator_radial_v2",
+      "volume_mm3": 13.7008
+    },
+    {
+      "first": "deck_cal_spider",
+      "second": "collimator_tangential_v2",
+      "volume_mm3": 20.1317
+    }
+  ],
+  "parts": {
+    "collimator_center_v2": {
+      "print_box_mm": [
+        60.0,
+        16.5,
+        44.6
+      ],
+      "slic3r": {
+        "layers": 223,
+        "filament_m": 5.28,
+        "supports": false
+      }
+    },
+    "collimator_top_z_v2": {
+      "print_box_mm": [
+        19.9,
+        32.33,
+        54.4
+      ],
+      "slic3r": {
+        "layers": 272,
+        "filament_m": 5.64,
+        "supports": false
+      }
+    },
+    "collimator_radial_v2": {
+      "print_box_mm": [
+        23.33,
+        31.53,
+        55.0
+      ],
+      "slic3r": {
+        "layers": 275,
+        "filament_m": 9.83,
+        "supports": false
+      }
+    },
+    "collimator_tangential_v2": {
+      "print_box_mm": [
+        23.93,
+        19.9,
+        63.0
+      ],
+      "slic3r": {
+        "layers": 315,
+        "filament_m": 5.83,
+        "supports": false
+      }
+    }
+  },
+  "bambu_3mf": {
+    "file": "R4H_collimators_v2_X1C.3mf",
+    "title": "R4H_collimators_v2_X1C",
+    "plate_name": "R4H_collimators_v2",
+    "floating_region_warnings": [],
+    "total_weight_g": 64.94,
+    "total_time_min": 117.8,
+    "plates": [
+      {
+        "index": 1,
+        "prediction_s": 7067.0,
+        "weight_g": 64.94,
+        "filaments": [
+          {
+            "id": "1",
+            "tray_info_idx": "GFA01",
+            "type": "PLA",
+            "color": "#000000",
+            "used_m": "20.45",
+            "used_g": "64.94",
+            "group_id": "0",
+            "nozzle_diameter": "0.40",
+            "volume_type": "Standard",
+            "used_for_object": "true",
+            "used_for_support": "false"
+          }
+        ],
+        "objects": [
+          {
+            "identify_id": "301",
+            "name": "R4H_collimator_center_v2",
+            "skipped": "false"
+          },
+          {
+            "identify_id": "302",
+            "name": "R4H_collimator_top_z_v2",
+            "skipped": "false"
+          },
+          {
+            "identify_id": "303",
+            "name": "R4H_collimator_radial_v2",
+            "skipped": "false"
+          },
+          {
+            "identify_id": "304",
+            "name": "R4H_collimator_tangential_v2",
+            "skipped": "false"
+          }
+        ]
+      }
+    ]
+  }
+}

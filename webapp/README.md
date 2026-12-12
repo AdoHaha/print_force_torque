@@ -1,3 +1,17 @@
+# Browser-Local Web Serial Acquisition & Calibration App (`webapp/`)
+
+Zero-backend client-side ES module suite running directly in Chromium/Chrome over `http://localhost` or `HTTPS` via the Web Serial API (`460,800 baud`, `86.0 Hz` shared-clock readout).
+
+## Entry Points
+- **`index.html`** — Main live six-axis readout dashboard, stream-health & polarity check (`'?'` on-demand query), unloaded baseline zeroing (`r_0`), precomputed continuum-FEM decoders, portable `.json` calibration profile import/export (`localStorage` auto-persistence), `.csv` raw logging, and interactive 6-DOF Docking Game.
+- **`guided-bench.html`** — Step-by-step illustrated calibration & validation wizard:
+  1. Isolated six-beam cantilever deadweight pre-calibration ($K_{\mathrm{beam}}$);
+  2. Assembled multi-axis deadweight holdout, hysteresis, and reseating loops (with `$2.09 mm` central hub spacer elevation support);
+  3. Full $6\times 6$ uniaxial force-gauge spider calibration ($C_{\mathrm{fit}}$) and $45^\circ$ diagonal station checks with live USB-webcam seven-segment LCD optical character recognition (OCR, median-absolute-deviation outlier filtering, and automatic hold quality control).
+- **`profiles/seat_reinforced_610g_calibration.json`** — Ready-to-load calibrated profile for the `610 g` seat-reinforced sensor (`45` cardinal fit pushes + `15` deadweight & `16` diagonal holdouts).
+
+---
+
 # TAL220 Sensor Bench
 
 A browser-local dashboard for the six-channel ESP32 HX711 stream. The app serves static files and keeps readings and calibration on this computer.

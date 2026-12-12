@@ -6,10 +6,10 @@
     <global offwidth="1100" offheight="850" />
   </visual>
   <asset>
-    <mesh name="base" file="base_asm.stl" />
-    <mesh name="mid_plate" file="mid_plate_asm.stl" />
-    <mesh name="deck" file="deck_asm.stl" />
-    <mesh name="tal220" file="../../results/viewer_mesh/tal220.obj" />
+    <mesh name="base" file="meshes/base_asm.stl" />
+    <mesh name="mid_plate" file="meshes/mid_plate_asm.stl" />
+    <mesh name="deck" file="meshes/deck_asm.stl" />
+    <mesh name="tal220" file="meshes/tal220.obj" />
   </asset>
   <worldbody>
     <geom name="base_geom" type="mesh" mesh="base" pos="0 0 0" rgba=".30 .39 .51 1" contype="0" conaffinity="0" />

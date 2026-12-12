@@ -44,6 +44,16 @@ export async function requestUSB() {
     return port;
 }
 
+export async function queryPolarity(port) {
+    if (!port?.writable) return;
+    const writer = port.writable.getWriter();
+    try {
+        await writer.write(new Uint8Array([0x3f])); // '?'
+    } finally {
+        writer.releaseLock();
+    }
+}
+
 // The dashboard only consumes lines. A future Bluetooth transport can emit the same protocol.
 export function readUSB(port, onLine, onEnd) {
     const reader = port.readable.getReader();

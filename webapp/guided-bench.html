@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TAL220 M2 — Guided 3-Tier Calibration &amp; Bench Wizard</title>
+  <link rel="stylesheet" href="./guided-bench.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>TAL220 M2 · Guided 3-Tier Calibration Wizard</h1>
+      <a href="./index.html">← Main Dashboard</a>
+    </div>
+    <div class="controls">
+      <button id="btnConnect" class="primary">Connect ESP32 USB</button>
+      <button id="btnSim">Start Synthetic Demo</button>
+      <label class="pill" title="Caliper-measured Hub Spacer thickness for Phase 1B &amp; Phase 2">
+        spacer: <input id="quickSpacerMm" type="number" step="0.01" min="0" max="20" style="width:54px;background:#0f172a;color:#34d399;border:1px solid #334155;border-radius:4px;padding:1px 4px;font-family:var(--mono);font-size:12px;"> mm
+      </label>
+      <span id="pillStream" class="pill warn">Disconnected</span>
+      <span id="pillPolarity" class="pill">polarity: --</span>
+      <span id="pillGlitch" class="pill">glitches: 0</span>
+      <span id="pillSave" class="pill ok">saved ✓</span>
+      <button id="btnExportJson" class="ok">Export JSON</button>
+      <button id="btnExportCsv">Export Raw CSV</button>
+      <button id="btnImportJson">Load JSON</button>
+      <input id="fileImport" type="file" accept=".json" hidden>
+      <button id="btnReset" class="danger">New Session</button>
+    </div>
+  </header>
+
+  <nav class="phase-bar">
+    <button class="phase-tab active" data-stage="p0">
+      <div class="ptitle">Phase 0 · 6-Beam Pre-Cal (Route 1b)</div>
+      <div id="stageMeta_p0" class="pmeta">0 / 30 accepted · K = diag(k₁..k₆)</div>
+    </button>
+    <button class="phase-tab" data-stage="p1_flush">
+      <div class="ptitle">Phase 1A · Flush A/B Check (0 mm)</div>
+      <div id="stageMeta_p1_flush" class="pmeta">0 / 15 accepted · NO spacer (~4 min)</div>
+    </button>
+    <button class="phase-tab" data-stage="p1_spaced">
+      <div class="ptitle">Phase 1B · Spaced DW &amp; R1a (+2 mm)</div>
+      <div id="stageMeta_p1_spaced" class="pmeta">0 / 30 accepted · WITH spacer</div>
+    </button>
+    <button class="phase-tab" data-stage="p2_spaced">
+      <div class="ptitle">Phase 2 · V2-Collimated Spider (+2 mm)</div>
+      <div id="stageMeta_p2_spaced" class="pmeta">0 / 105 accepted · Light / Med / Firm</div>
+    </button>
+  </nav>
+
+  <main class="main-wrap">
+    <details class="meta-drawer">
+      <summary>Session Metadata, Weights &amp; Hardware Mass Inventory (saved in JSON for Paper Tables)</summary>
+      <div class="meta-grid" id="metaGrid">
+        <label>Unit ID <input data-cfg="unit_id" type="text"></label>
+        <label>Hours Since Bolting <input data-cfg="hours_since_assembly" type="number" step="0.1" placeholder="e.g. 12"></label>
+        <label>Weight 1 (g) <input data-cfg="w1_g" type="number" step="0.1"></label>
+        <label>Weight 2 (g) <input data-cfg="w2_g" type="number" step="0.1"></label>
+        <label>Arm Cradle R_CoM (mm) <input data-cfg="r_arm_mm" type="number" step="0.01"></label>
+        <label>Hub Spacer Thickness (mm) <input data-cfg="spider_spacer_mm" type="number" step="0.01"></label>
+        <label>Base Plate (g) <input data-mass="base_plate" type="number" step="0.1"></label>
+        <label>Mid-Plate (g) <input data-mass="mid_plate" type="number" step="0.1"></label>
+        <label>Deck Plate (g) <input data-mass="deck_plate" type="number" step="0.1"></label>
+        <label>Assembled w/o Spider (g) <input data-mass="assembled_no_spider" type="number" step="0.1"></label>
+        <label>Spider Alone (g) <input data-mass="spider" type="number" step="0.1"></label>
+        <label>Hub Spacer Alone (g) <input data-mass="hub_spacer" type="number" step="0.1"></label>
+        <label>Assembled w/ Spider (g) <input data-mass="assembled_with_spider" type="number" step="0.1"></label>
+        <label>clip_center_v2 (g) <input data-mass="clip_center_v2" type="number" step="0.1"></label>
+        <label>clip_top_z_v2 (g) <input data-mass="clip_top_z_v2" type="number" step="0.1"></label>
+        <label>clip_radial_v2 (g) <input data-mass="clip_radial_v2" type="number" step="0.1"></label>
+        <label>clip_tangential_v2 (g) <input data-mass="clip_tangential_v2" type="number" step="0.1"></label>
+      </div>
+    </details>
+
+    <section class="step-card">
+      <div class="step-header">
+        <div>
+          <span id="stepIndexBadge" class="pill">Step 1 / 180</span>
+          <span id="stepBlockBadge" class="pill">P0_T1_1</span>
+          <span id="stepSpacerBadge" class="pill">BARE BEAM</span>
+          <span id="stepTitle" class="step-title">Loading...</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;">
+            <input id="chkAutoHold" type="checkbox"> Auto-Hold SF-50
+          </label>
+          <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;" title="Automatically confirm capture when SF-50 webcam OCR decodes cleanly inside the target band">
+            <input id="chkAutoOcr" type="checkbox" checked> Auto-Accept OCR
+          </label>
+          <span id="stepStatusPill" class="pill">PENDING</span>
+        </div>
+      </div>
+
+      <div>
+        <div id="svgContainer"></div>
+        <p id="stepInstruction" class="step-instruction"></p>
+        <div id="qcBanner" class="qc-banner">Connect ESP32 USB (or click Synthetic Demo) to begin. Press Space to capture.</div>
+      </div>
+
+      <div>
+        <div class="live-box">
+          <h3>Live 6-Channel HX711 Stream (raw &amp; Δ from block Pre-Zero)</h3>
+          <div id="chGrid" class="ch-grid"></div>
+        </div>
+
+        <div class="live-box">
+          <h3>Live Wrench Estimate (<span id="liveModelTag">M2 FEM nominal</span>)</h3>
+          <div id="wrenchGrid" class="wrench-grid"></div>
+        </div>
+
+        <div class="action-row">
+          <button id="btnCapture" class="primary" style="flex:1;padding:11px 14px;font-size:14.5px;">Capture Step [Space]</button>
+          <button id="btnCancelCap" class="danger" hidden>Cancel [Esc]</button>
+          <button id="btnRedo">Redo [R]</button>
+          <button id="btnPrev">← Prev</button>
+          <button id="btnNext">Next →</button>
+        </div>
+
+        <div class="progress-wrap"><div id="captureProgress" class="progress-bar"></div></div>
+
+        <div id="sf50Entry" class="sf50-entry">
+          <strong style="font-size:13px;">SF-50 readout (N):</strong>
+          <input id="sf50Input" type="number" step="0.01" min="0.5" max="60" placeholder="e.g. 18.4">
+          <button id="btnSf50Commit" class="ok">Confirm [Enter]</button>
+          <button id="btnSf50Discard">Discard</button>
+          <span id="sf50Hint" style="font-size:11.5px;color:#cbd5e1;"></span>
+        </div>
+
+        <div id="cameraPanel" class="cam-box">
+          <div class="cam-head">
+            <h3>SF-50 Webcam OCR (Tracks hand wobble automatically!)</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="gauge-force" class="cam-readout">-- N</span>
+              <span id="gauge-direction" style="font-size:11.5px;color:var(--muted);">Camera off</span>
+              <button type="button" id="gauge-toggle">Start camera</button>
+            </div>
+          </div>
+          <label id="gauge-device-label" hidden style="display:block;margin-top:6px;font-size:12px;color:var(--muted);">
+            Camera: <select id="gauge-device" style="margin-left:6px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:2px 6px;"></select>
+          </label>
+          <video id="gauge-video" class="sr-only" aria-hidden="true" muted playsinline></video>
+          <div id="gauge-viewfinder" class="gauge-viewfinder" hidden>
+            <canvas id="gauge-preview" aria-label="SF-50 camera preview. Drag around the 3 digits at 0.00."></canvas>
+            <div id="gauge-box" aria-hidden="true"></div>
+          </div>
+          <div id="gauge-framing" class="gauge-framing" hidden>
+            <span>Drag box tightly around 0.00 (leave space on left for tens digit).</span>
+            <button type="button" id="gauge-reset-box" style="padding:3px 8px;font-size:11.5px;">Reset box</button>
+            <button type="button" id="gauge-export-frame" style="padding:3px 8px;font-size:11.5px;">Save frame</button>
+          </div>
+          <div id="gauge-status" style="margin-top:5px;font-size:11.5px;color:var(--muted);">Start camera for Phase 2 so you don't need to hold perfectly still or type numbers.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel-card">
+        <h2>3-Route Live Paper Scorecard (Causal z_pre)</h2>
+        <table class="score" id="scoreTable">
+          <thead>
+            <tr><th>Benchmark Set</th><th>Route 1a (1k)</th><th>Route 1b (6-Beam K)</th><th>Route 2 (6×6 C_fit)</th></tr>
+          </thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+        <div id="scoreNotes" style="margin-top:8px;font-size:11.5px;color:var(--muted);font-family:var(--mono);"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Phase 0 · Per-Beam Pre-Calibration (Route 1b)</h2>
+        <table class="score">
+          <thead>
+            <tr><th>Beam</th><th>k (cnt/N)</th><th>Nonlin %</th><th>Hyst %</th><th>Zero-Ret %</th></tr>
+          </thead>
+          <tbody id="beamBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <h2>Phase 1A vs 1B · Flush (0 mm) vs Spaced Hub A/B</h2>
+        <table class="score">
+          <thead>
+            <tr><th>Config</th><th>Mₓ Gain</th><th>Mᵧ Gain</th><th>F_z Gain</th><th>Twist (°)</th><th>−X/+X Asym</th></tr>
+          </thead>
+          <tbody id="abBody"></tbody>
+        </table>
+        <div id="abNotes" style="margin-top:8px;font-size:11.5px;color:var(--muted);font-family:var(--mono);"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Phase 2 · Opposed-Pair Reversal QC (&lt; 5° Target)</h2>
+        <table class="score">
+          <thead>
+            <tr><th>Pair</th><th>Angle (°)</th><th>Closure</th><th>QC</th></tr>
+          </thead>
+          <tbody id="revBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <h2>Current Phase Steps (click to jump)</h2>
+        <div id="stepList" class="step-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./guided-bench.mjs?v=6"></script>
+</body>
+</html>

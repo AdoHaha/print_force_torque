@@ -1,0 +1,65 @@
+{
+  "params": {
+    "od_mm": 94.0,
+    "id_mm": 40.0,
+    "thickness_mm": 2.0,
+    "bolt_circle_dia_mm": 80.0,
+    "bolt_hole_dia_mm": 6.6,
+    "bolt_count": 6
+  },
+  "assembly_audit": {
+    "deck_z_mm": [
+      94.7,
+      104.7
+    ],
+    "spacer_z_mm": [
+      104.7,
+      106.7
+    ],
+    "lifted_spider_z_mm": [
+      106.7,
+      119.5
+    ],
+    "outer_lobe_air_gap_mm": 2.0,
+    "spacer_volume_mm3": 10955.739,
+    "overlaps_mm3": {
+      "deck_vs_spacer": 0.0,
+      "spider_vs_spacer": 0.0,
+      "deck_vs_lifted_spider": 0.0
+    }
+  },
+  "mesh_export": {
+    "step": "calibration_kit/spider_hub_spacer/step/spider_hub_spacer_2mm.step",
+    "stl": "calibration_kit/spider_hub_spacer/stl/spider_hub_spacer_2mm.stl",
+    "triangles": 51458,
+    "signed_volume_mm3": 10956.195,
+    "box_mm": [
+      94.0,
+      93.998,
+      2.0
+    ]
+  },
+  "slic3r": {
+    "layers": 10,
+    "filament_m": 4.6,
+    "supports": false
+  },
+  "bambu_3mf": {
+    "file": "calibration_kit/spider_hub_spacer/R4H_spider_hub_spacer_X1C.3mf",
+    "title": "R4H_spider_hub_spacer_X1C",
+    "plate_name": "R4H_spider_hub_spacer",
+    "floating_region_warnings": [],
+    "total_weight_g": 14.54,
+    "total_time_min": 24.1,
+    "gcode_check_png": "calibration_kit/spider_hub_spacer/spider_hub_spacer_gcode_check.png",
+    "verified_open_bores": [
+      "center_ID40",
+      "M6_0deg",
+      "M6_60deg",
+      "M6_120deg",
+      "M6_180deg",
+      "M6_240deg",
+      "M6_300deg"
+    ]
+  }
+}

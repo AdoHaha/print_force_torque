@@ -453,6 +453,7 @@ void setup() {
         Serial.print(channel.name);
     }
     Serial.println();
+    Serial.printf("# bridge_polarity=0x%02" PRIx32 "\r\n", kBridgePolarityMask);
 
     records = xQueueCreate(32, sizeof(Record));
     ESP_ERROR_CHECK(records ? ESP_OK : ESP_ERR_NO_MEM);
@@ -461,14 +462,21 @@ void setup() {
 }
 
 void loop() {
-    static int64_t nextPolarityReportUs = 0;
-    Record record;
-    if (xQueueReceive(records, &record, portMAX_DELAY) != pdTRUE) {
-        return;
+    // Emit `# bridge_polarity=0xXX` only once on boot (in setup) and on-demand when a host sends '?'/'p'/'P'.
+    bool polarityRequested = false;
+    while (Serial.available() > 0) {
+        const int ch = Serial.read();
+        if (ch == '?' || ch == 'p' || ch == 'P') {
+            polarityRequested = true;
+        }
     }
-    if (record.timeUs >= nextPolarityReportUs) {
+    if (polarityRequested) {
         Serial.printf("# bridge_polarity=0x%02" PRIx32 "\r\n", kBridgePolarityMask);
-        nextPolarityReportUs = record.timeUs + 1000000;
+    }
+
+    Record record;
+    if (xQueueReceive(records, &record, pdMS_TO_TICKS(50)) != pdTRUE) {
+        return;
     }
     if (record.kind == RecordKind::Sample) {
         Serial.printf("%" PRIu32 ",%" PRId64 ",%" PRIu32

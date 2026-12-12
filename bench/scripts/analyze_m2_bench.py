@@ -520,8 +520,366 @@ def analyze_fixture_bench(
     }
 
 
+def _decode_pre_mask(counts: list[int], polarity_mask: int) -> list[int]:
+    return [(-1 - v) if (polarity_mask & (1 << i)) else v for i, v in enumerate(counts)]
+
+
+def _resolve_v2_block_zero(
+    accepted: list[dict[str, Any]], block_id: str, capture_mid_ms: float, policy: str
+) -> np.ndarray | None:
+    blk = [a for a in accepted if a.get("blockId") == block_id]
+    pre = [a for a in blk if a.get("kind") == "zero_pre"]
+    post = [a for a in blk if a.get("kind") == "zero_post"]
+    if not pre:
+        return None
+    z_pre = np.array(pre[-1]["capture"]["mean"], dtype=float)
+    if policy == "causal" or not post:
+        return z_pre
+    if int(pre[-1].get("bootEpoch", 0)) != int(post[-1].get("bootEpoch", 0)):
+        return z_pre
+    z_post = np.array(post[-1]["capture"]["mean"], dtype=float)
+    t0 = float(pre[-1].get("deviceMidMs", 0.0))
+    t1 = float(post[-1].get("deviceMidMs", 0.0))
+    alpha = float(np.clip((capture_mid_ms - t0) / (t1 - t0), 0.0, 1.0)) if t1 > t0 else 0.0
+    return (1.0 - alpha) * z_pre + alpha * z_post
+
+
+def _reversal_metric(w_plus: np.ndarray, w_minus: np.ndarray) -> dict[str, float]:
+    scale = np.array([1.0 / L_STAR, 1.0 / L_STAR, 1.0 / L_STAR, 1.0, 1.0, 1.0])
+    a_p = w_plus * scale
+    a_m = w_minus * scale
+    n_p = float(np.linalg.norm(a_p))
+    n_m = float(np.linalg.norm(a_m))
+    if n_p <= 1e-12 or n_m <= 1e-12:
+        return {"angle_deg": float("nan"), "closure": float("nan")}
+    cos_v = float(np.clip(-np.dot(a_p, a_m) / (n_p * n_m), -1.0, 1.0))
+    ang = float(np.degrees(np.arccos(cos_v)))
+    closure = float(2.0 * np.linalg.norm(a_p + a_m) / (n_p + n_m))
+    return {"angle_deg": round(ang, 3), "closure": round(closure, 4)}
+
+
+def analyze_guided_v2_session(
+    session_path: Path, raw_csv_path: Path | None, C_m2_SI: np.ndarray, H_m2: np.ndarray
+) -> dict[str, Any]:
+    """Single-authority Python analysis for belki-t-guided-bench-v2 JSON + raw CSV exports.
+    Evaluates Route 1a (single k), Route 1b (per-beam K), and Route 2 (6x6 C_fit) on
+    identical holdouts under both causal (z_pre) and bracketed (z(t)) zero policies.
+    """
+    with open(session_path) as f:
+        sess = json.load(f)
+    if sess.get("schema") != "belki-t-guided-bench-v2":
+        raise ValueError(f"Unsupported session schema: {sess.get('schema')!r}")
+
+    polarity_mask = int(sess.get("firmwarePolarityMask", 0))
+    cfg = sess.get("config", {})
+    attempts = sess.get("attempts", [])
+    accepted = [a for a in attempts if a.get("accepted")]
+    rejected = [a for a in attempts if not a.get("accepted")]
+
+    # 1. Raw CSV verification (if provided)
+    raw_audit = None
+    if raw_csv_path and raw_csv_path.exists():
+        by_att: dict[str, list[tuple[int, int, list[int]]]] = {}
+        total_frames = 0
+        pre_neg1 = 0
+        seq_gaps = 0
+        read_us_all: list[int] = []
+        with open(raw_csv_path, newline="") as f:
+            for row in csv.DictReader(f):
+                total_frames += 1
+                aid = row["attempt_id"]
+                seq = int(row["seq"])
+                ru = int(row["read_us"])
+                pm = int(row.get("polarity_mask", polarity_mask))
+                cnts = [int(row[c]) for c in ("T1_1", "T1_2", "T1_3", "T2_1", "T2_2", "T2_3")]
+                pre = _decode_pre_mask(cnts, pm)
+                pre_neg1 += sum(1 for v in pre if v == -1)
+                read_us_all.append(ru)
+                by_att.setdefault(aid, []).append((seq, ru, cnts))
+        max_mean_diff = 0.0
+        for a in accepted:
+            rows = by_att.get(a["attemptId"], [])
+            for k in range(1, len(rows)):
+                if ((rows[k][0] - rows[k - 1][0]) & 0xFFFFFFFF) != 1:
+                    seq_gaps += 1
+            if rows and a.get("capture", {}).get("mean"):
+                csv_mean = np.mean([r[2] for r in rows], axis=0)
+                diff = float(np.max(np.abs(csv_mean - np.array(a["capture"]["mean"], dtype=float))))
+                max_mean_diff = max(max_mean_diff, diff)
+        raw_audit = {
+            "file": str(raw_csv_path),
+            "total_frames": total_frames,
+            "pre_mask_neg1_glitches": pre_neg1,
+            "accepted_attempt_seq_gaps": seq_gaps,
+            "read_us_median": round(float(np.median(read_us_all)), 1) if read_us_all else None,
+            "read_us_max": int(max(read_us_all)) if read_us_all else None,
+            "max_json_vs_csv_mean_diff_cnt": round(max_mean_diff, 6),
+        }
+
+    # 2. Phase 0: Per-beam pre-calibration (Route 1b)
+    ch_names = ["T1_1", "T1_2", "T1_3", "T2_1", "T2_2", "T2_3"]
+    beam_gains: list[float] = []
+    beam_signs: list[int] = []
+    beam_details: list[dict[str, Any]] = []
+    for ch, name in enumerate(ch_names):
+        bid = f"P0_{name}"
+        z_pre = _resolve_v2_block_zero(accepted, bid, 0.0, "causal")
+        z_post_rows = [a for a in accepted if a.get("blockId") == bid and a.get("kind") == "zero_post"]
+        loads = [a for a in accepted if a.get("blockId") == bid and a.get("kind") == "beam_load"]
+        if z_pre is None or not loads:
+            beam_details.append({"channel": ch, "name": name, "ready": False})
+            continue
+        dy = np.array([a["capture"]["mean"][ch] - z_pre[ch] for a in loads], dtype=float)
+        fs = np.array([a["referenceForceN"] for a in loads], dtype=float)
+        signed_k = float(np.dot(dy, fs) / np.dot(fs, fs))
+        raw_sgn = 1 if signed_k >= 0 else -1
+        k_abs = abs(signed_k)
+        beam_gains.append(k_abs)
+        beam_signs.append(raw_sgn)
+        peak_y = float(np.max(np.abs(dy)))
+        up1 = [a for a in loads if a.get("branch") == "up"]
+        dn1 = [a for a in loads if a.get("branch") == "down"]
+        hyst_pct = (abs(up1[0]["capture"]["mean"][ch] - dn1[0]["capture"]["mean"][ch]) / peak_y * 100.0) if (up1 and dn1 and peak_y > 0) else None
+        zr_pct = (abs(z_post_rows[-1]["capture"]["mean"][ch] - z_pre[ch]) / peak_y * 100.0) if (z_post_rows and peak_y > 0) else None
+        beam_details.append({
+            "channel": ch, "name": name, "ready": True,
+            "gain_cnt_per_N": round(k_abs, 2), "raw_sign": raw_sgn,
+            "hysteresis_pct_span": round(hyst_pct, 4) if hyst_pct is not None else None,
+            "zero_return_pct_span": round(zr_pct, 4) if zr_pct is not None else None,
+        })
+
+    r1b_ready = len(beam_gains) == 6
+    default_signs = np.array(cfg.get("defaultSigns", [-1, -1, -1, -1, -1, -1]), dtype=float)
+    if r1b_ready:
+        maj = 1 if sum(beam_signs) >= 0 else -1
+        signs = np.array([default_signs[i] if beam_signs[i] == maj else -default_signs[i] for i in range(6)], dtype=float)
+    else:
+        signs = default_signs
+
+    # 3. Evaluate BOTH zero policies ('causal' primary, 'bracketed' secondary) identically
+    policy_reports: dict[str, Any] = {}
+    for policy in ("causal", "bracketed"):
+        # Dedicated Route-1a scalar gain k_DW from Block 1.0 (strictly excluded from holdouts!)
+        kcal_rows = [a for a in accepted if a.get("role") == "route1a_gain" and a.get("kind") == "dw_load"]
+        k_r1a = None
+        if kcal_rows:
+            a_k = kcal_rows[-1]
+            z_k = _resolve_v2_block_zero(accepted, a_k["blockId"], float(a_k.get("deviceMidMs", 0.0)), policy)
+            if z_k is not None:
+                dx = np.array(a_k["capture"]["mean"], dtype=float) - z_k
+                w_unit = C_m2_SI @ (signs * dx)
+                k_r1a = float(abs(w_unit[5] / a_k["wrench"][5]))
+
+        C_r1a = (C_m2_SI * (signs / k_r1a)[None, :]) if k_r1a else None
+        C_r1b = (C_m2_SI * (signs / np.array(beam_gains))[None, :]) if r1b_ready else None
+
+        # Fit Route 2 (6x6 C_fit) strictly on Phase 2 role == 'fit' trials
+        fit_rows = [a for a in accepted if a.get("phase") == 2 and a.get("role") == "fit" and a.get("kind") == "sf50_push"]
+        X_fit_list, W_fit_list, st_fit_list = [], [], []
+        for a in fit_rows:
+            z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+            if z is None or not a.get("wrench"):
+                continue
+            X_fit_list.append(np.array(a["capture"]["mean"], dtype=float) - z)
+            W_fit_list.append(np.array(a["wrench"], dtype=float))
+            st_fit_list.append(a.get("stationId", a["stepId"]))
+
+        C_r2 = None
+        fit_diag: dict[str, Any] = {"n_fit_trials": len(X_fit_list)}
+        if len(X_fit_list) >= 6:
+            X_fit = np.array(X_fit_list)
+            W_fit = np.array(W_fit_list)
+            rank_X = int(np.linalg.matrix_rank(X_fit))
+            rank_W = int(np.linalg.matrix_rank(W_fit @ D_L))
+            fit_diag["rank_X"] = rank_X
+            fit_diag["rank_W_DL"] = rank_W
+            if rank_X == 6 and rank_W == 6:
+                C_r2 = fit_C(X_fit, W_fit)
+                fit_diag["cond_W_DL"] = round(float(np.linalg.cond(W_fit @ D_L)), 3)
+                fit_diag["cond_DL_C"] = round(float(np.linalg.cond(D_L @ C_r2)), 3)
+
+                # Grouped station LOO checking BOTH X and W*D_L rank, reporting excluded folds explicitly!
+                stations = sorted(set(st_fit_list))
+                loo_preds, loo_trues, excluded_folds = [], [], []
+                for st in stations:
+                    tr = np.array([s != st for s in st_fit_list])
+                    te = ~tr
+                    if np.linalg.matrix_rank(X_fit[tr]) < 6 or np.linalg.matrix_rank(W_fit[tr] @ D_L) < 6:
+                        excluded_folds.append(st)
+                        continue
+                    C_fold = fit_C(X_fit[tr], W_fit[tr])
+                    loo_preds.append(X_fit[te] @ C_fold.T)
+                    loo_trues.append(W_fit[te])
+                if loo_preds:
+                    loo_pct, loo_ax = scaled_rms(np.vstack(loo_preds), np.vstack(loo_trues))
+                    fit_diag["grouped_loo_rms_pct"] = round(loo_pct, 4)
+                    fit_diag["grouped_loo_per_axis_rms"] = np.round(loo_ax, 5).tolist()
+                fit_diag["grouped_loo_excluded_folds"] = excluded_folds
+
+        def _score_subset(rows: list[dict[str, Any]], C_mat: np.ndarray | None) -> dict[str, Any] | None:
+            if C_mat is None or not rows:
+                return None
+            preds, trues = [], []
+            for a in rows:
+                z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                if z is None or not a.get("wrench"):
+                    continue
+                dx = np.array(a["capture"]["mean"], dtype=float) - z
+                preds.append(C_mat @ dx)
+                trues.append(np.array(a["wrench"], dtype=float))
+            if not preds:
+                return None
+            pct, ax = scaled_rms(np.array(preds), np.array(trues))
+            return {"n": len(preds), "rms_pct": round(pct, 4), "per_axis_rms": np.round(ax, 5).tolist()}
+
+        flush_ab = [a for a in accepted if a.get("phase") == 1 and a.get("role") == "flush_ab" and a.get("kind") == "dw_load"]
+        dw_holdout = [a for a in accepted if a.get("phase") == 1 and a.get("role") == "dw_holdout" and a.get("kind") == "dw_load"]
+        diag_holdout = [a for a in accepted if a.get("phase") == 2 and a.get("role") == "check" and a.get("kind") == "sf50_push"]
+
+        def _dw_ab_summary(rows, C_mat):
+            if C_mat is None or not rows:
+                return None
+            preds, trues = [], []
+            for a in rows:
+                z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                if z is None or a.get("wrench") is None:
+                    continue
+                preds.append(C_mat @ (np.array(a["capture"]["mean"], dtype=float) - z))
+                trues.append(np.array(a["wrench"], dtype=float))
+            if not preds:
+                return None
+            P, T = np.array(preds), np.array(trues)
+            pct, _ = scaled_rms(P, T)
+            fz_den = float(np.sum(T[:, 5] ** 2))
+            gain_fz = float(np.sum(P[:, 5] * T[:, 5]) / fz_den) if fz_den > 1e-9 else None
+            gain_mx = gain_my = twist_deg = None
+            Mt = T[:, :2]
+            if np.linalg.cond(Mt.T @ Mt) < 1e8 and len(P) >= 2:
+                A, _, _, _ = np.linalg.lstsq(Mt, P[:, :2], rcond=None)  # Mt @ A ≈ P[:, :2] => A.T maps truth -> pred
+                At = A.T
+                gain_mx, gain_my = float(At[0, 0]), float(At[1, 1])
+                twist_deg = float(np.degrees(np.arctan2(At[1, 0] - At[0, 1], At[0, 0] + At[1, 1])))
+            return {
+                "n": len(preds),
+                "rms_pct": round(pct, 4),
+                "gain_mx": round(gain_mx, 4) if gain_mx is not None else None,
+                "gain_my": round(gain_my, 4) if gain_my is not None else None,
+                "gain_fz": round(gain_fz, 4) if gain_fz is not None else None,
+                "twist_deg": round(twist_deg, 2) if twist_deg is not None else None,
+            }
+
+        ab_C = C_r1b if C_r1b is not None else C_r1a
+        flush_sum = _dw_ab_summary(flush_ab, ab_C)
+        spaced_sum = _dw_ab_summary(dw_holdout, ab_C)
+        flush_vs_spaced = {
+            "flush": flush_sum,
+            "spaced": spaced_sum,
+            "delta_mx_pp": round((spaced_sum["gain_mx"] - flush_sum["gain_mx"]) * 100.0, 2)
+            if (flush_sum and spaced_sum and flush_sum["gain_mx"] is not None and spaced_sum["gain_mx"] is not None) else None,
+            "delta_my_pp": round((spaced_sum["gain_my"] - flush_sum["gain_my"]) * 100.0, 2)
+            if (flush_sum and spaced_sum and flush_sum["gain_my"] is not None and spaced_sum["gain_my"] is not None) else None,
+        }
+
+        # Opposed-pair reversal diagnostics (true 6-vector opposite pairs only!)
+        eval_C = C_r2 if C_r2 is not None else (C_r1b if C_r1b is not None else C_r1a)
+        reversals = []
+        if eval_C is not None:
+            for id_a, id_b in [
+                ("R_pX_in", "R_mX_in"), ("R_pY_in", "R_mY_in"),
+                ("T_pX_ccw", "T_pX_cw"), ("T_mX_ccw", "T_mX_cw"),
+                ("T_pY_ccw", "T_pY_cw"), ("T_mY_ccw", "T_mY_cw"),
+            ]:
+                ra = [a for a in fit_rows if a.get("stationId") == id_a]
+                rb = [a for a in fit_rows if a.get("stationId") == id_b]
+                if not ra or not rb:
+                    continue
+                def _mean_unit(rs):
+                    us = []
+                    for a in rs:
+                        z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                        if z is not None and a.get("referenceForceN", 0) > 0:
+                            us.append((eval_C @ (np.array(a["capture"]["mean"], dtype=float) - z)) / float(a["referenceForceN"]))
+                    return np.mean(us, axis=0) if us else None
+                ua, ub = _mean_unit(ra), _mean_unit(rb)
+                if ua is not None and ub is not None:
+                    reversals.append({"pair": f"{id_a} vs {id_b}", **_reversal_metric(ua, ub)})
+
+        # Structural deconvolution G_struct = H_m2^-1 * K_beam^-1 * H_exp (when both Phase 0 and Route 2 exist!)
+        g_struct = None
+        if r1b_ready and C_r2 is not None:
+            # Since W = C_r2 * dx and Route 1b predicts W_r1b = C_r1b * dx, G_struct = D_L @ C_r2 @ inv(C_r1b) @ D_L^-1
+            # Or equivalently in scaled wrench coordinates: W_true = G_struct * W_r1b
+            G_mat = D_L @ C_r2 @ np.linalg.inv(C_r1b) @ D_L_INV
+            g_struct = {
+                "diag_true_over_r1b": np.round(np.diag(G_mat), 4).tolist(),
+                "matrix_scaled": np.round(G_mat, 4).tolist(),
+            }
+
+        policy_reports[policy] = {
+            "k_route1a_cnt_per_N": round(k_r1a, 2) if k_r1a else None,
+            "route2_fit_diagnostics": fit_diag,
+            "flush_vs_spaced_ab": flush_vs_spaced,
+            "scores": {
+                "flush_ab": {
+                    "route1a": _score_subset(flush_ab, C_r1a),
+                    "route1b": _score_subset(flush_ab, C_r1b),
+                    "route2": _score_subset(flush_ab, C_r2),
+                },
+                "dw_holdout": {
+                    "route1a": _score_subset(dw_holdout, C_r1a),
+                    "route1b": _score_subset(dw_holdout, C_r1b),
+                    "route2": _score_subset(dw_holdout, C_r2),
+                },
+                "unguided_diagonal_holdout": {
+                    "route1a": _score_subset(diag_holdout, C_r1a),
+                    "route1b": _score_subset(diag_holdout, C_r1b),
+                    "route2": _score_subset(diag_holdout, C_r2),
+                },
+                "spider_cardinal_fit": {
+                    "route1a": _score_subset(fit_rows, C_r1a),
+                    "route1b": _score_subset(fit_rows, C_r1b),
+                    "route2": _score_subset(fit_rows, C_r2),
+                },
+            },
+            "reversals": reversals,
+            "structural_deconvolution_G": g_struct,
+            "matrices": {
+                "route1a": C_r1a.tolist() if C_r1a is not None else None,
+                "route1b": C_r1b.tolist() if C_r1b is not None else None,
+                "route2": C_r2.tolist() if C_r2 is not None else None,
+            },
+        }
+
+    return {
+        "schema": sess["schema"],
+        "run_id": sess.get("runId"),
+        "session_file": str(session_path),
+        "firmware_polarity_mask": polarity_mask,
+        "hardware_metadata": {
+            "unit_id": cfg.get("unit_id"),
+            "hours_since_assembly": cfg.get("hours_since_assembly"),
+            "masses_g": cfg.get("masses_g"),
+            "w1_g": cfg.get("w1_g"),
+            "w2_g": cfg.get("w2_g"),
+            "r_arm_mm": cfg.get("r_arm_mm"),
+            "spider_spacer_mm": cfg.get("spider_spacer_mm", 0.0),
+        },
+        "attempt_counts": {"total": len(attempts), "accepted": len(accepted), "rejected": len(rejected)},
+        "raw_csv_audit": raw_audit,
+        "phase0_beam_precal": {
+            "all_6_ready": r1b_ready,
+            "gains_cnt_per_N": [round(g, 2) for g in beam_gains] if r1b_ready else None,
+            "p2p_spread_pct": round((max(beam_gains) - min(beam_gains)) / float(np.mean(beam_gains)) * 100.0, 2) if r1b_ready else None,
+            "beams": beam_details,
+        },
+        "policies": policy_reports,
+    }
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Reproducible M2 bench analysis (Paper v1.3).")
+    ap = argparse.ArgumentParser(description="Reproducible M2 bench analysis (Paper v1.3 + Guided v2 sessions).")
+    ap.add_argument("--session", default=None, help="Path to belki-t-guided-bench-v2 JSON export (new single-session mode)")
+    ap.add_argument("--raw", default=None, help="Optional paired raw 86 Hz CSV exported by guided-bench.html")
     ap.add_argument("--out", default=str(ROOT / "bench/data/m2_bench_summary.json"))
     args = ap.parse_args()
 
@@ -531,6 +889,27 @@ def main() -> int:
     H_2w = np.array(m2_mod["models"]["pla_2w15_mid"]["H"], dtype=float)
     C_m2_SI = D_L_INV @ np.linalg.inv(H_m2)
     C_2w_SI = D_L_INV @ np.linalg.inv(H_2w)
+
+    if args.session:
+        rep = analyze_guided_v2_session(
+            Path(args.session), Path(args.raw) if args.raw else None, C_m2_SI, H_m2
+        )
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(rep, indent=2) + "\n")
+        pc = rep["policies"]["causal"]
+        print(f"=== GUIDED V2 SESSION REPORT ({rep['run_id']}) ===")
+        print(f"Attempts: {rep['attempt_counts']['accepted']} accepted / {rep['attempt_counts']['total']} total")
+        if rep["raw_csv_audit"]:
+            ra = rep["raw_csv_audit"]
+            print(f"Raw CSV: {ra['total_frames']} frames | pre-mask -1: {ra['pre_mask_neg1_glitches']} | seq gaps: {ra['accepted_attempt_seq_gaps']} | max JSON-CSV diff: {ra['max_json_vs_csv_mean_diff_cnt']}")
+        if rep["phase0_beam_precal"]["all_6_ready"]:
+            print(f"Phase 0 Beam Gains: {rep['phase0_beam_precal']['gains_cnt_per_N']} (p2p {rep['phase0_beam_precal']['p2p_spread_pct']}%)")
+        for bname, bdict in pc["scores"].items():
+            vals = {r: (f"{v['rms_pct']:.2f}%" if v else "--") for r, v in bdict.items()}
+            print(f"  {bname:28s} [causal]: R1a={vals['route1a']}  R1b={vals['route1b']}  R2={vals['route2']}")
+        print(f"Wrote: {out_path}")
+        return 0
 
     raw_audit = audit_raw_csvs([
         ROOT / "bench/data/m2_spider_a2/raw_recordings",
@@ -560,9 +939,14 @@ def main() -> int:
         ROOT / "bench/data/m2_fixture_a6/m2_c0_loop_2x486g.json", C_a3, C_m2_SI, k_dw
     )
 
-    fb_json = ROOT / "bench/data/m2_fixture_a6/fixture_bench.json"
-    fb_csv = ROOT / "bench/data/m2_fixture_a6/fixture_bench_raw.csv"
-    fb_res = analyze_fixture_bench(fb_json, fb_csv, C_a3, C_m2_SI, k_dw) if fb_json.exists() else None
+    fb_dirs = sorted((ROOT / "results/recordings").glob("fixture_bench_*"))
+    fb_res = None
+    if fb_dirs:
+        latest_fb = fb_dirs[-1]
+        fb_json = latest_fb / "fixture_bench.json"
+        fb_csv = latest_fb / "fixture_bench_raw.csv"
+        if fb_json.exists():
+            fb_res = analyze_fixture_bench(fb_json, fb_csv, C_a3, C_m2_SI, k_dw)
 
     summary = {
         "raw_spider_csv_audit": {k: v for k, v in raw_audit.items() if k != "files"},

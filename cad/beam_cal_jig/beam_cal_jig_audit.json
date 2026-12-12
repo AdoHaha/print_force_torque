@@ -1,0 +1,100 @@
+{
+  "overlaps": [],
+  "clearances_mm": {
+    "beam_bottom_above_bench_mm": 22.0,
+    "potting_bot_above_stand_front_leg_mm": 9.0,
+    "potting_top_below_pan_cone_at_x22_mm": 8.0,
+    "pan_foot_horizontal_gap_to_potting_mm": 2.0,
+    "stand_step_horizontal_gap_to_potting_mm": 2.0,
+    "m5_head_clearance_above_bench_mm": 4.0,
+    "m4_head_clearance_below_cylA_floor_mm": 7.5,
+    "m4_head_clearance_below_cylB_floor_mm": 9.5,
+    "cable_bottom_above_stand_step_mm": 3.85,
+    "cylB_diametral_fit_mm": 0.39,
+    "cylA_diametral_fit_mm": 0.43
+  },
+  "parts": {
+    "beam_cal_stand": {
+      "vertices": 14468,
+      "triangles": 14234,
+      "volume_cm3": 32.106,
+      "mass_100pct_g": 39.81,
+      "print_box_mm": [
+        80.0,
+        22.0,
+        36.0
+      ],
+      "watertight": true,
+      "slic3r": {
+        "layers": 180,
+        "filament_m": 13.64,
+        "supports": false
+      }
+    },
+    "beam_cal_pan": {
+      "vertices": 11789,
+      "triangles": 13698,
+      "volume_cm3": 20.599,
+      "mass_100pct_g": 25.54,
+      "print_box_mm": [
+        50.0,
+        49.99,
+        29.0
+      ],
+      "watertight": true,
+      "slic3r": {
+        "layers": 145,
+        "filament_m": 8.75,
+        "supports": false
+      }
+    }
+  },
+  "bambu_3mf": {
+    "file": "R4H_beam_cal_jig_X1C.3mf",
+    "title": "R4H_beam_cal_jig_X1C",
+    "plate_name": "R4H_beam_cal_jig",
+    "settings": {
+      "wall_loops": 4,
+      "sparse_infill_density": "100%",
+      "sparse_infill_pattern": "zig-zag",
+      "enable_support": 0
+    },
+    "floating_region_warnings": [],
+    "total_weight_g": 68.66,
+    "total_time_min": 97.7,
+    "plates": [
+      {
+        "index": 1,
+        "prediction_s": 5862.0,
+        "weight_g": 68.66,
+        "filaments": [
+          {
+            "id": "1",
+            "tray_info_idx": "GFA01",
+            "type": "PLA",
+            "color": "#000000",
+            "used_m": "21.62",
+            "used_g": "68.66",
+            "group_id": "0",
+            "nozzle_diameter": "0.40",
+            "volume_type": "Standard",
+            "used_for_object": "true",
+            "used_for_support": "false"
+          }
+        ],
+        "objects": [
+          {
+            "identify_id": "401",
+            "name": "R4H_beam_cal_stand",
+            "skipped": "false"
+          },
+          {
+            "identify_id": "402",
+            "name": "R4H_beam_cal_pan",
+            "skipped": "false"
+          }
+        ]
+      }
+    ]
+  }
+}

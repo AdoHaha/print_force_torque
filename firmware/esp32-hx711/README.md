@@ -46,7 +46,7 @@ seq,t_us,read_us,T1_1,T1_2,T1_3,T2_1,T2_2,T2_3
 - `seq` starts at zero and advances for every acquired frame. A gap indicates a full output queue. The timestamp gap gives the time lost when a converter stalls or the group resets.
 - `t_us` is the ESP32 boot-relative time just before the shared read burst. `read_us` measures the burst and its short software guards. Compute the delivered frame rate from consecutive `t_us` values or over a longer window.
 - The six counts are signed 24-bit values. Fault lines start with `# t_us=` and use GPIO-numbered bit masks. A `ready_timeout` identifies inputs that stayed high. A `protocol_error` identifies inputs that stayed low after pulse 25. The driver waits without clocking on a timeout. After a protocol error it resets the group and discards the first conversion to reselect A/128.
-- The stream periodically reports `# bridge_polarity=0x00` with the configured mask. CSV consumers can skip comment lines.
+- The firmware prints `# bridge_polarity=0x00` once right after the boot CSV header, and on demand whenever the host sends `?` (or `p`/`P`) over USB serial. During normal streaming, only pure CSV sample rows (and fault comment lines, if any) are emitted.
 
 ## Bridge polarity
 

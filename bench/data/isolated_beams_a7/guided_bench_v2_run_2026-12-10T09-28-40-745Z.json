@@ -1,0 +1,2104 @@
+{
+  "schema": "belki-t-guided-bench-v2",
+  "runId": "run_2026-12-10T09-28-40-745Z",
+  "createdAt": "2026-12-10T09:28:40.745Z",
+  "exportedAt": "2026-12-10T09:57:45.594Z",
+  "firmwarePolarityMask": 0,
+  "config": {
+    "modelKey": "pla_m2",
+    "w1_g": 486.1,
+    "w2_g": 486.1,
+    "r_arm_mm": 68,
+    "center_cradle_g": 11.5,
+    "arm_cradle_g": 13.3,
+    "defaultSigns": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "deadweightCaptureS": 2.5,
+    "zeroCaptureS": 2,
+    "sf50CaptureS": 1.5,
+    "noiseCaptureS": 10,
+    "masses_g": {
+      "base_plate": null,
+      "mid_plate": null,
+      "deck_plate": null,
+      "assembled_no_spider": null,
+      "spider": null,
+      "assembled_with_spider": null,
+      "clip_center_v2": null,
+      "clip_top_z_v2": null,
+      "clip_radial_v2": null,
+      "clip_tangential_v2": null
+    },
+    "hours_since_assembly": null,
+    "operator": "",
+    "unit_id": "M2-nominal-01",
+    "notes": ""
+  },
+  "scorecard": {
+    "causal": {
+      "zeroPolicy": "causal",
+      "beamPrecal": {
+        "allReady": true,
+        "beams": [
+          {
+            "channel": 0,
+            "name": "T1_1",
+            "ready": true,
+            "gainCntPerN": 22503.54,
+            "rawSign": 1,
+            "nonlinPct": 0.0081,
+            "hystPct": 0.0101,
+            "zeroRetPct": 0.0202
+          },
+          {
+            "channel": 1,
+            "name": "T1_2",
+            "ready": true,
+            "gainCntPerN": 23168.79,
+            "rawSign": 1,
+            "nonlinPct": 0.0051,
+            "hystPct": 0.0328,
+            "zeroRetPct": 0.1931
+          },
+          {
+            "channel": 2,
+            "name": "T1_3",
+            "ready": true,
+            "gainCntPerN": 22797.06,
+            "rawSign": 1,
+            "nonlinPct": 0.0063,
+            "hystPct": 0.0276,
+            "zeroRetPct": 0.0584
+          },
+          {
+            "channel": 3,
+            "name": "T2_1",
+            "ready": true,
+            "gainCntPerN": 23159.08,
+            "rawSign": 1,
+            "nonlinPct": 0.0202,
+            "hystPct": 0.0459,
+            "zeroRetPct": 0.0479
+          },
+          {
+            "channel": 4,
+            "name": "T2_2",
+            "ready": true,
+            "gainCntPerN": 23078.83,
+            "rawSign": 1,
+            "nonlinPct": 0.0078,
+            "hystPct": 0.0027,
+            "zeroRetPct": 0.0198
+          },
+          {
+            "channel": 5,
+            "name": "T2_3",
+            "ready": true,
+            "gainCntPerN": 22609.46,
+            "rawSign": 1,
+            "nonlinPct": 0.0311,
+            "hystPct": 0.0557,
+            "zeroRetPct": 0.0136
+          }
+        ],
+        "gains": [
+          22503.54,
+          23168.79,
+          22797.06,
+          23159.08,
+          23078.83,
+          22609.46
+        ],
+        "signs": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "meanGain": 22886.13,
+        "p2pSpreadPct": 2.91
+      },
+      "kRoute1a": null,
+      "counts": {
+        "fitTrials": 0,
+        "dwHoldout": 0,
+        "diagHoldout": 0
+      },
+      "route2Condition": null,
+      "route2Error": null,
+      "scores": {
+        "dwHoldout": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        },
+        "diagHoldout": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        },
+        "spiderFit": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        }
+      },
+      "reversals": []
+    },
+    "bracketed": {
+      "zeroPolicy": "bracketed",
+      "beamPrecal": {
+        "allReady": true,
+        "beams": [
+          {
+            "channel": 0,
+            "name": "T1_1",
+            "ready": true,
+            "gainCntPerN": 22503.54,
+            "rawSign": 1,
+            "nonlinPct": 0.0081,
+            "hystPct": 0.0101,
+            "zeroRetPct": 0.0202
+          },
+          {
+            "channel": 1,
+            "name": "T1_2",
+            "ready": true,
+            "gainCntPerN": 23168.79,
+            "rawSign": 1,
+            "nonlinPct": 0.0051,
+            "hystPct": 0.0328,
+            "zeroRetPct": 0.1931
+          },
+          {
+            "channel": 2,
+            "name": "T1_3",
+            "ready": true,
+            "gainCntPerN": 22797.06,
+            "rawSign": 1,
+            "nonlinPct": 0.0063,
+            "hystPct": 0.0276,
+            "zeroRetPct": 0.0584
+          },
+          {
+            "channel": 3,
+            "name": "T2_1",
+            "ready": true,
+            "gainCntPerN": 23159.08,
+            "rawSign": 1,
+            "nonlinPct": 0.0202,
+            "hystPct": 0.0459,
+            "zeroRetPct": 0.0479
+          },
+          {
+            "channel": 4,
+            "name": "T2_2",
+            "ready": true,
+            "gainCntPerN": 23078.83,
+            "rawSign": 1,
+            "nonlinPct": 0.0078,
+            "hystPct": 0.0027,
+            "zeroRetPct": 0.0198
+          },
+          {
+            "channel": 5,
+            "name": "T2_3",
+            "ready": true,
+            "gainCntPerN": 22609.46,
+            "rawSign": 1,
+            "nonlinPct": 0.0311,
+            "hystPct": 0.0557,
+            "zeroRetPct": 0.0136
+          }
+        ],
+        "gains": [
+          22503.54,
+          23168.79,
+          22797.06,
+          23159.08,
+          23078.83,
+          22609.46
+        ],
+        "signs": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "meanGain": 22886.13,
+        "p2pSpreadPct": 2.91
+      },
+      "kRoute1a": null,
+      "counts": {
+        "fitTrials": 0,
+        "dwHoldout": 0,
+        "diagHoldout": 0
+      },
+      "route2Condition": null,
+      "route2Error": null,
+      "scores": {
+        "dwHoldout": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        },
+        "diagHoldout": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        },
+        "spiderFit": {
+          "route1a": null,
+          "route1b": null,
+          "route2": null
+        }
+      },
+      "reversals": []
+    }
+  },
+  "matrices": {
+    "route1a": null,
+    "route1b": [
+      [
+        6.180004245669298e-7,
+        -0.0000029830767135503215,
+        0.0000023926702903481115,
+        -4.559045908218194e-7,
+        4.223913737355135e-7,
+        2.9644649667031156e-8
+      ],
+      [
+        0.0000031644932332008665,
+        -9.94112068451727e-7,
+        -0.0000021154697038098713,
+        -2.2077626306573322e-7,
+        -2.730729863838544e-7,
+        5.16111646769898e-7
+      ],
+      [
+        -2.9367642859894843e-9,
+        -1.751829763733411e-9,
+        -9.838011929486254e-11,
+        -0.000003025312838502324,
+        -0.0000030321535922311317,
+        -0.000003094324372704724
+      ],
+      [
+        4.7189300660460473e-7,
+        -2.391918713628489e-7,
+        -2.136930314656525e-7,
+        0.00004255538101758589,
+        0.0000013643252655576457,
+        -0.00004497244305696825
+      ],
+      [
+        -5.168463574424784e-9,
+        3.734729664653486e-7,
+        -3.944630857155429e-7,
+        -0.00002618283394347238,
+        0.000050058303238172515,
+        -0.000024346387334995722
+      ],
+      [
+        -0.00004427196235279115,
+        -0.00004300291998975198,
+        -0.00004370818434081013,
+        -1.6156242579164462e-7,
+        -1.6435545936927353e-7,
+        -1.6735871683055833e-7
+      ]
+    ],
+    "route2": null
+  },
+  "attempts": [
+    {
+      "attemptId": "att_0001",
+      "timestamp": "2026-12-10T09:29:18.351Z",
+      "bootEpoch": 0,
+      "deviceMidMs": 200955.34,
+      "stepId": "P0_T1_1_z_pre",
+      "blockId": "P0_T1_1",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 0,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -57757.554913294814,
+          -110115.65895953754,
+          -104097.0578034682,
+          95701.53179190755,
+          313874.50867052015,
+          -64699.35838150287
+        ],
+        "sd": [
+          84.54546023176867,
+          88.48313508400058,
+          85.10460825725173,
+          90.34113495841785,
+          86.60011203567275,
+          85.62722611246664
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.997,
+          "hz": 86.62,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -9.9,
+            -18.5,
+            0.6,
+            -0.9,
+            5.8,
+            14.9
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0002",
+      "timestamp": "2026-12-10T09:30:06.604Z",
+      "bootEpoch": 0,
+      "deviceMidMs": 248963.8,
+      "stepId": "P0_T1_1_1w_up",
+      "blockId": "P0_T1_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 0,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          49499.520930232546,
+          -110014.59069767449,
+          -104077.88372093021,
+          95716.54418604652,
+          313799.70232558117,
+          -64641.08837209303
+        ],
+        "sd": [
+          93.93821957440346,
+          81.2010992420541,
+          89.24739832109493,
+          89.18674763982396,
+          89.42797410615985,
+          90.68061306432588
+        ],
+        "samples": 215,
+        "stats": {
+          "durationS": 2.49,
+          "hz": 86.34,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -11.1,
+            1.4,
+            26.7,
+            12.2,
+            -18.9,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0003",
+      "timestamp": "2026-12-10T09:30:51.100Z",
+      "bootEpoch": 0,
+      "deviceMidMs": 293461.34,
+      "stepId": "P0_T1_1_2w",
+      "blockId": "P0_T1_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 0,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          156797.58139534894,
+          -110015.81395348835,
+          -104086.06511627902,
+          95726.87441860468,
+          313745.8511627908,
+          -64677.134883720966
+        ],
+        "sd": [
+          148.43832523325506,
+          89.10617022822719,
+          96.23298009281814,
+          81.50347714945924,
+          96.50760271796423,
+          83.95577707374422
+        ],
+        "samples": 215,
+        "stats": {
+          "durationS": 2.491,
+          "hz": 86.3,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -6.7,
+            23.7,
+            2.8,
+            -7.5,
+            -17.2,
+            -4.1
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0004",
+      "timestamp": "2026-12-10T09:30:57.777Z",
+      "bootEpoch": 0,
+      "deviceMidMs": 300135.29,
+      "stepId": "P0_T1_1_1w_dn",
+      "blockId": "P0_T1_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 0,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          49521.26388888891,
+          -110017.18055555556,
+          -104076.48611111108,
+          95749.58796296296,
+          313768.52314814803,
+          -64707.291666666664
+        ],
+        "sd": [
+          104.35711386631105,
+          99.9736529720694,
+          88.06363330457418,
+          95.17971132390885,
+          90.68718835001509,
+          82.28329071297217
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.498,
+          "hz": 86.45,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -2,
+            -3,
+            1.7,
+            -0.2,
+            10.2,
+            -4.9
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0005",
+      "timestamp": "2026-12-10T09:31:04.577Z",
+      "bootEpoch": 0,
+      "deviceMidMs": 307184.25,
+      "stepId": "P0_T1_1_z_post",
+      "blockId": "P0_T1_1",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 0,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -57714.21387283239,
+          -110010.20809248555,
+          -104090.94219653177,
+          95744.21965317921,
+          313764.5317919075,
+          -64706.508670520234
+        ],
+        "sd": [
+          98.53279395127947,
+          86.11198880871878,
+          85.65360477738756,
+          73.08699595628731,
+          78.4488005465527,
+          92.03929912695867
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 2,
+          "hz": 86.51,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            24.4,
+            -5.2,
+            -22.8,
+            0.3,
+            12.5,
+            20.9
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0006",
+      "timestamp": "2026-12-10T09:36:15.154Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 186026.87,
+      "stepId": "P0_T1_2_z_pre",
+      "blockId": "P0_T1_2",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 1,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68943.37572254335,
+          -93992.01156069354,
+          -104025.46242774569,
+          95857.11560693644,
+          313841.9017341038,
+          -64655.17341040463
+        ],
+        "sd": [
+          84.74035754427776,
+          86.83357202437264,
+          83.66071742669162,
+          90.70442653706422,
+          83.94421935018357,
+          79.92325790572727
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.995,
+          "hz": 86.7,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            26.1,
+            -4.8,
+            -7.1,
+            -2.5,
+            -18.3,
+            23
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0007",
+      "timestamp": "2026-12-10T09:36:27.484Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 198112.1,
+      "stepId": "P0_T1_2_1w_up",
+      "blockId": "P0_T1_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 1,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68927.7534883721,
+          16464.786046511643,
+          -104018.59999999992,
+          95855.97674418603,
+          313823.6372093024,
+          -64647.69767441858
+        ],
+        "sd": [
+          88.30939097481632,
+          103.99615731137708,
+          85.27164800500573,
+          95.65711254317098,
+          85.26166843217827,
+          92.17948490012424
+        ],
+        "samples": 215,
+        "stats": {
+          "durationS": 2.487,
+          "hz": 86.46,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            6.2,
+            -8.5,
+            -19.7,
+            -22.1,
+            13.9,
+            1.7
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0008",
+      "timestamp": "2026-12-10T09:36:36.011Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 206635.5,
+      "stepId": "P0_T1_2_2w",
+      "blockId": "P0_T1_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 1,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68932.28703703704,
+          126924.31944444445,
+          -104032.92129629626,
+          95876.9398148148,
+          313818.77314814785,
+          -64652.18981481483
+        ],
+        "sd": [
+          72.71055643540649,
+          131.2673085295049,
+          79.49527303781272,
+          77.91900524097905,
+          87.59100781101867,
+          86.98763262438682
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.495,
+          "hz": 86.58,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            4.7,
+            2.8,
+            -23.7,
+            -6.5,
+            19.5,
+            0.6
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0009",
+      "timestamp": "2026-12-10T09:36:42.333Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 212955.69,
+      "stepId": "P0_T1_2_1w_dn",
+      "blockId": "P0_T1_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 1,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68912.44444444442,
+          16392.310185185182,
+          -104008.33796296295,
+          95859.50462962964,
+          313816.01388888893,
+          -64640.11111111112
+        ],
+        "sd": [
+          82.58691643009581,
+          100.5448172042319,
+          94.73716879559984,
+          89.67983162779011,
+          92.01396226412477,
+          85.02655721654699
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.499,
+          "hz": 86.42,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            19.5,
+            -21.5,
+            4.6,
+            5.6,
+            -8,
+            7.3
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0010",
+      "timestamp": "2026-12-10T09:36:48.793Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 219667.13,
+      "stepId": "P0_T1_2_z_post",
+      "blockId": "P0_T1_2",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 1,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68909.01156069372,
+          -94418.62427745665,
+          -104037.75722543354,
+          95857.19075144512,
+          313821.30057803454,
+          -64617.43352601156
+        ],
+        "sd": [
+          92.71804411493679,
+          107.70159422702726,
+          91.029938652237,
+          84.16034466354148,
+          82.80293375127151,
+          98.87805549597688
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.996,
+          "hz": 86.67,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -25.1,
+            -116.3,
+            4.2,
+            -24.2,
+            11.3,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0011",
+      "timestamp": "2026-12-10T09:39:16.536Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 367415.69,
+      "stepId": "P0_T1_3_z_pre",
+      "blockId": "P0_T1_3",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 2,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -69122.54913294801,
+          -111396.7052023122,
+          -84514.42196531786,
+          95907.54913294801,
+          314203.9999999999,
+          -65343.572254335246
+        ],
+        "sd": [
+          89.47841256011131,
+          83.34134715942282,
+          86.5556787801154,
+          92.61115278753022,
+          84.30731014185254,
+          78.98702413449523
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.997,
+          "hz": 86.63,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            5.5,
+            28.8,
+            -15.1,
+            0.7,
+            17.4,
+            7.9
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0012",
+      "timestamp": "2026-12-10T09:39:28.293Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 378921.73,
+      "stepId": "P0_T1_3_1w_up",
+      "blockId": "P0_T1_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 2,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -69116.56944444447,
+          -111462.49537037036,
+          24172.921296296277,
+          95915.67129629629,
+          314170.01851851837,
+          -65359.013888888876
+        ],
+        "sd": [
+          84.1972155323131,
+          87.15912425862382,
+          107.09479320514538,
+          97.16213211348634,
+          93.14201437722089,
+          85.98435899792597
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.499,
+          "hz": 86.43,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -3.3,
+            -21.3,
+            -7.6,
+            16.3,
+            -26.3,
+            -10.2
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0013",
+      "timestamp": "2026-12-10T09:39:35.333Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 385963.59,
+      "stepId": "P0_T1_3_2w",
+      "blockId": "P0_T1_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 2,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -69087.63425925926,
+          -111444.18055555559,
+          132848.9027777778,
+          95930.12962962959,
+          314174.20833333343,
+          -65354.70370370371
+        ],
+        "sd": [
+          81.86602951936538,
+          95.1877763689334,
+          146.98303880376127,
+          90.85591896499581,
+          83.31998851482959,
+          90.45028911560999
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.496,
+          "hz": 86.53,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -2.4,
+            -2.4,
+            -4.7,
+            5.4,
+            -4.9,
+            6.7
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0014",
+      "timestamp": "2026-12-10T09:39:40.995Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 391630.3,
+      "stepId": "P0_T1_3_1w_dn",
+      "blockId": "P0_T1_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 2,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -69087.88372093024,
+          -111441.73488372091,
+          24112.95813953488,
+          95926.98604651167,
+          314174.42325581383,
+          -65370.99534883719
+        ],
+        "sd": [
+          83.3562289081156,
+          85.0302241305066,
+          113.35654028085722,
+          81.19545634382163,
+          89.21801058449725,
+          91.7786263649472
+        ],
+        "samples": 215,
+        "stats": {
+          "durationS": 2.49,
+          "hz": 86.36,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -2.2,
+            -11.1,
+            -6.4,
+            10.6,
+            -21.9,
+            -5.1
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0015",
+      "timestamp": "2026-12-10T09:39:46.428Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 397310.88,
+      "stepId": "P0_T1_3_z_post",
+      "blockId": "P0_T1_3",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 2,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -69085.48554913295,
+          -111443.84971098269,
+          -84641.45086705199,
+          95911.54335260115,
+          314171.61271676293,
+          -65361.66473988442
+        ],
+        "sd": [
+          95.17732807560387,
+          92.80341870339625,
+          98.89495894065197,
+          88.14501073934788,
+          102.42643072527213,
+          81.95672603084576
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.995,
+          "hz": 86.73,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -5.3,
+            25,
+            -36.1,
+            -3.8,
+            2.4,
+            -16.8
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0016",
+      "timestamp": "2026-12-10T09:46:46.940Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 817841.64,
+      "stepId": "P0_T2_1_z_pre",
+      "blockId": "P0_T2_1",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 3,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68841.1453488372,
+          -110250.65116279075,
+          -103707.3488372093,
+          111759.76162790699,
+          314354.9941860463,
+          -64786.6046511628
+        ],
+        "sd": [
+          88.79056119564027,
+          94.91535610336794,
+          98.9619691389425,
+          86.31113360045637,
+          95.37566465329773,
+          86.44130675348693
+        ],
+        "samples": 172,
+        "stats": {
+          "durationS": 1.99,
+          "hz": 86.44,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            10.4,
+            7.3,
+            2.2,
+            12,
+            -10.3,
+            11.1
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0017",
+      "timestamp": "2026-12-10T09:46:56.930Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 827578.92,
+      "stepId": "P0_T2_1_1w_up",
+      "blockId": "P0_T2_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 3,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68776.47222222216,
+          -110250.9027777778,
+          -103656.51851851851,
+          222203.79166666666,
+          314371.95370370365,
+          -64806.34259259256
+        ],
+        "sd": [
+          79.07368321092667,
+          86.54486522022843,
+          92.44372477165106,
+          119.12582099130083,
+          97.65802808394895,
+          90.61739490817904
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.495,
+          "hz": 86.58,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            13.8,
+            5.8,
+            -1.6,
+            2.5,
+            0.4,
+            12.8
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0018",
+      "timestamp": "2026-12-10T09:47:06.482Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 837130.5,
+      "stepId": "P0_T2_1_2w",
+      "blockId": "P0_T2_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 3,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68779.80555555562,
+          -110224.99999999999,
+          -103674.38425925926,
+          332564.37499999965,
+          314358.7175925925,
+          -64803.46759259262
+        ],
+        "sd": [
+          96.20040408914159,
+          87.5336443254176,
+          86.80328725431436,
+          125.96826145308232,
+          85.10075110508448,
+          82.17336498356778
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.497,
+          "hz": 86.51,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            14.4,
+            1.5,
+            -7.7,
+            -23.2,
+            -17.3,
+            0.2
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0019",
+      "timestamp": "2026-12-10T09:47:12.199Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 842852.17,
+      "stepId": "P0_T2_1_1w_dn",
+      "blockId": "P0_T2_1",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 3,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68779.16744186047,
+          -110223.52558139536,
+          -103668.21395348833,
+          222102.50697674428,
+          314382.9906976744,
+          -64808.088372093014
+        ],
+        "sd": [
+          77.81020355439969,
+          82.97120849195393,
+          87.42034668543995,
+          96.50207226441015,
+          80.77577294500027,
+          85.24796446946586
+        ],
+        "samples": 215,
+        "stats": {
+          "durationS": 2.489,
+          "hz": 86.39,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -0.9,
+            7.9,
+            0.5,
+            -5.1,
+            14.4,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0020",
+      "timestamp": "2026-12-10T09:47:18.681Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 849579.61,
+      "stepId": "P0_T2_1_z_post",
+      "blockId": "P0_T2_1",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 3,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68758.35838150294,
+          -110226.739884393,
+          -103649.00578034685,
+          111653.93641618494,
+          314380.4219653179,
+          -64814.22543352599
+        ],
+        "sd": [
+          87.00009236413956,
+          81.3975221817422,
+          106.95428752400915,
+          84.10488568001746,
+          93.73367130342781,
+          82.86336019594094
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.998,
+          "hz": 86.57,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            3.2,
+            2.8,
+            34.1,
+            3.5,
+            -10,
+            18.4
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0021",
+      "timestamp": "2026-12-10T09:50:31.661Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1042567.84,
+      "stepId": "P0_T2_2_z_pre",
+      "blockId": "P0_T2_2",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 4,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68695.39306358382,
+          -110078.52023121387,
+          -104090.61271676302,
+          97606.19075144507,
+          326986.72832369956,
+          -64924.965317919094
+        ],
+        "sd": [
+          89.31878582369454,
+          90.55235700678097,
+          91.19562445210184,
+          86.04410433808296,
+          88.83570049991705,
+          85.57631188322377
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 1.997,
+          "hz": 86.62,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            17.8,
+            -19.4,
+            -3.6,
+            -3,
+            -31,
+            -2
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0022",
+      "timestamp": "2026-12-10T09:50:40.946Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1051601.62,
+      "stepId": "P0_T2_2_1w_up",
+      "blockId": "P0_T2_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 4,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68678.72222222219,
+          -110088.26388888886,
+          -104078.93518518515,
+          97565.0740740741,
+          436986.39351851866,
+          -64932.68981481484
+        ],
+        "sd": [
+          93.24721556098211,
+          89.17113068610907,
+          87.10761470606431,
+          78.55202377378802,
+          95.72113119886389,
+          78.51463114394257
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.499,
+          "hz": 86.42,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            16.6,
+            -0.2,
+            -11.1,
+            -9.9,
+            -7.1,
+            -5.8
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0023",
+      "timestamp": "2026-12-10T09:50:47.614Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1058270.42,
+      "stepId": "P0_T2_2_2w",
+      "blockId": "P0_T2_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 4,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68674.33796296296,
+          -110083.21759259251,
+          -104088.3981481481,
+          97554.23148148152,
+          547034.4444444444,
+          -64920.52314814815
+        ],
+        "sd": [
+          86.5229665695683,
+          90.48533677885148,
+          99.35182898415262,
+          87.5722036993938,
+          134.2738931999064,
+          97.72390918872486
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.498,
+          "hz": 86.46,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            19.3,
+            4.2,
+            1.6,
+            -10.1,
+            -7.7,
+            -26.2
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0024",
+      "timestamp": "2026-12-10T09:50:53.706Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1064362.35,
+      "stepId": "P0_T2_2_1w_dn",
+      "blockId": "P0_T2_2",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 4,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68683.71296296293,
+          -110065.12962962962,
+          -104071.81481481477,
+          97482.71759259255,
+          436992.2916666667,
+          -64932.62037037037
+        ],
+        "sd": [
+          85.58216226894638,
+          93.96099393548299,
+          79.91513417000843,
+          92.0715244602089,
+          100.57410721287484,
+          94.9010417919438
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.498,
+          "hz": 86.46,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -13.7,
+            17.3,
+            -1,
+            -9.1,
+            -12.9,
+            0.9
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0025",
+      "timestamp": "2026-12-10T09:51:00.477Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1071383.58,
+      "stepId": "P0_T2_2_z_post",
+      "blockId": "P0_T2_2",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 4,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68699.61849710981,
+          -110065.38150289013,
+          -104071.52023121387,
+          97460.54913294797,
+          326943.2601156072,
+          -64946.95375722542
+        ],
+        "sd": [
+          88.00475620388497,
+          86.6594164274415,
+          92.23478395402127,
+          100.43612505474071,
+          90.88057636635848,
+          75.44027343419141
+        ],
+        "samples": 173,
+        "stats": {
+          "durationS": 2.001,
+          "hz": 86.47,
+          "coverage": 1.006,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            14.3,
+            4.1,
+            -25.3,
+            -8.2,
+            -1,
+            -0.3
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0026",
+      "timestamp": "2026-12-10T09:55:16.249Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1327169.37,
+      "stepId": "P0_T2_3_z_pre",
+      "blockId": "P0_T2_3",
+      "phase": 0,
+      "kind": "zero_pre",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 5,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68751.47093023256,
+          -110372.83720930234,
+          -104327.72674418605,
+          97210.57558139537,
+          313067.25000000006,
+          -55433.4593023256
+        ],
+        "sd": [
+          92.59353707703548,
+          89.59350844231186,
+          95.61162224334326,
+          88.35203165041067,
+          88.18691334913265,
+          91.17172383705528
+        ],
+        "samples": 172,
+        "stats": {
+          "durationS": 1.991,
+          "hz": 86.39,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -14.5,
+            -20,
+            19.2,
+            -5.9,
+            -20.3,
+            8.5
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0027",
+      "timestamp": "2026-12-10T09:55:29.259Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1339926.51,
+      "stepId": "P0_T2_3_1w_up",
+      "blockId": "P0_T2_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "up",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 5,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68732.73148148149,
+          -110409.4722222222,
+          -104323.39351851851,
+          97192.98148148149,
+          313164.8796296296,
+          52412.90740740743
+        ],
+        "sd": [
+          96.0429694036969,
+          82.47838755443925,
+          84.24577005883035,
+          79.48083643727345,
+          86.75430585882806,
+          85.07192349625733
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.498,
+          "hz": 86.48,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            3.4,
+            -3.9,
+            9.5,
+            16.2,
+            5.1,
+            -31.8
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0028",
+      "timestamp": "2026-12-10T09:55:36.978Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1347644.8,
+      "stepId": "P0_T2_3_2w",
+      "blockId": "P0_T2_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "peak",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 5,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 9.534,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68731.25462962959,
+          -110411.77314814813,
+          -104299.45833333334,
+          97194.78703703702,
+          313151.76851851866,
+          160118.09259259255
+        ],
+        "sd": [
+          92.84383033038928,
+          85.94647031995963,
+          88.75349823569717,
+          89.69021282395241,
+          83.5013979126122,
+          135.51401027998818
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.499,
+          "hz": 86.44,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            3.4,
+            -3.6,
+            2.9,
+            10.8,
+            -3.5,
+            -47.4
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0029",
+      "timestamp": "2026-12-10T09:55:43.108Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1353776.1,
+      "stepId": "P0_T2_3_1w_dn",
+      "blockId": "P0_T2_3",
+      "phase": 0,
+      "kind": "beam_load",
+      "role": "beam_precal",
+      "branch": "down",
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 5,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 4.767,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68742.53703703708,
+          -110399.01851851854,
+          -104299.4953703704,
+          97173.07870370364,
+          313156.33796296315,
+          52292.86574074072
+        ],
+        "sd": [
+          80.15285465745406,
+          97.92201937913242,
+          94.53893954174468,
+          86.50090082053916,
+          88.6579028851955,
+          115.04232527240126
+        ],
+        "samples": 216,
+        "stats": {
+          "durationS": 2.497,
+          "hz": 86.5,
+          "coverage": 1.005,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            -11.4,
+            6,
+            4,
+            19,
+            6.8,
+            8.2
+          ]
+        }
+      }
+    },
+    {
+      "attemptId": "att_0030",
+      "timestamp": "2026-12-10T09:55:51.439Z",
+      "bootEpoch": 2,
+      "deviceMidMs": 1362362.26,
+      "stepId": "P0_T2_3_z_post",
+      "blockId": "P0_T2_3",
+      "phase": 0,
+      "kind": "zero_post",
+      "role": "beam_precal",
+      "branch": null,
+      "fixture": "beam_cal_jig",
+      "guideType": "beam_cal_jig",
+      "stationId": null,
+      "channelIndex": 5,
+      "referenceMethod": "deadweight",
+      "referenceForceN": 0,
+      "wrench": null,
+      "accepted": true,
+      "rejectReasons": [],
+      "warnings": [],
+      "capture": {
+        "mean": [
+          -68730.9593023255,
+          -110403.20348837209,
+          -104295.84883720928,
+          97142.14534883724,
+          313164.7790697674,
+          -55462.70348837208
+        ],
+        "sd": [
+          84.51285560376886,
+          95.85083729987554,
+          85.6531020687329,
+          98.90597385604367,
+          79.95935030665837,
+          81.71233852302477
+        ],
+        "samples": 172,
+        "stats": {
+          "durationS": 1.988,
+          "hz": 86.5,
+          "coverage": 1,
+          "preMaskMinusOne": 0,
+          "satCount": 0,
+          "seqGaps": 0,
+          "maxReadUs": 70,
+          "slopePerSec": [
+            19.7,
+            24.9,
+            -5.2,
+            16.7,
+            21.8,
+            -30
+          ]
+        }
+      }
+    }
+  ],
+  "session": {
+    "zero": {
+      "mean": [
+        -57757.554913294814,
+        -110115.65895953754,
+        -104097.0578034682,
+        95701.53179190755,
+        313874.50867052015,
+        -64699.35838150287
+      ],
+      "sd": [
+        84.54546023176867,
+        88.48313508400058,
+        85.10460825725173,
+        90.34113495841785,
+        86.60011203567275,
+        85.62722611246664
+      ],
+      "samples": 173,
+      "stats": {
+        "durationS": 1.997,
+        "hz": 86.62,
+        "coverage": 1.006,
+        "preMaskMinusOne": 0,
+        "satCount": 0,
+        "seqGaps": 0,
+        "maxReadUs": 70,
+        "slopePerSec": [
+          -9.9,
+          -18.5,
+          0.6,
+          -0.9,
+          5.8,
+          14.9
+        ]
+      }
+    },
+    "trials": []
+  }
+}

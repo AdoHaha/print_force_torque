@@ -2,29 +2,32 @@
 
 **A 3D-Printable, Open-Hardware Six-Axis Force–Torque Sensor Using Commercial Bending-Beam Load Cells**
 
-![Assembled M2 six-axis F/T sensor with Dimple Calibration Spider and ESP32/HX711 DAQ](docs/images/m2_hardware_setup.jpg)
+![Fabricated three-plate PLA six-axis F/T sensor and locally reinforced slicing cross-section](docs/images/hardware_and_slicing.png)
 
-A compact ($\varnothing 180 \times 104.7\,\mathrm{mm}$), support-free 3D-printable six-axis force–torque (F/T) sensor built from **three flat FFF/FDM PLA plates**, **six commodity 10 kg aluminum parallel-beam load cells** ($80 \times 12.7 \times 12.7\,\mathrm{mm}$, TAL220 / YZC-131 footprint), metric socket-cap fasteners, six `XFW-HX711` 24-bit ADC boards, and an ESP32 microcontroller.
+An open-hardware, support-free 3D-printable six-axis force–torque (F/T) sensor ($\varnothing 180 \times 104.7\,\mathrm{mm}$, $\sim\$49$ component BOM) built from **three flat FFF/FDM PLA plates**, **six commercial $10\,\mathrm{kg}$ aluminum parallel-beam load cells** ($80 \times 12.7 \times 12.7\,\mathrm{mm}$, TAL220 / YZC-131 footprint), metric socket-cap fasteners, six rate-modified `HX711` 24-bit $\Sigma$-$\Delta$ ADC modules (`>80 Hz` mode; `86.0 Hz` measured), and a dual-core ESP32 microcontroller.
 
-A serial **3+3 load-path architecture** routes $(F_z, M_x, M_y)$ through three upper horizontal load cells and $(F_x, F_y, M_z)$ through three inverted lower vertical load cells suspended on **monolithic 3D-printed PLA parallel leaf flexures**—providing frictionless radial release without CNC machining, spherical bearings, or manual strain-gauge bonding.
+Designed for stationary benchtop characterization of soft robotic actuators, continuum manipulators, compliant mechanisms, and teaching laboratories, a serial **3+3 load-path architecture** routes $(F_z, M_x, M_y)$ through three upper horizontal load cells and $(F_x, F_y, M_z)$ through three inverted lower vertical load cells suspended on **monolithic 3D-printed PLA parallel leaf flexures**—eliminating CNC machining, discrete spherical bearings, and manual strain-gauge bonding.
 
 ---
 
-## Key Bench & Simulation Performance (`M2` Recommended Build)
+## Modeled vs. Measured Performance (`610 g` Seat-Reinforced PLA Sensor)
 
-| Parameter | Modeled (`M2` 430k-tet FEM) | Fabricated `M2` Bench Measurement |
+| Characteristic | Modeled Continuum Prediction | Experimental Bench Measurement |
 |---|---|---|
-| Envelope & Mass | $\varnothing 180 \times 104.7\,\mathrm{mm}$; `609.5 g` sliced PLA (`12.18 h`) | $\varnothing 180 \times 104.7\,\mathrm{mm}$; `734 g` assembled w/ Dimple Spider |
-| Observability / Conditioning | $\sigma_{\min}(H) = 0.5794$, $\kappa_2(H) = 1.58$ | Full rank 6; calibrated $\kappa_2(D_s^{-1} C_{\mathrm{fit}}) = 1.48$ |
-| DAQ Reliability (`3.3 V` ESP32) | 80 SPS (`~86 Hz`), TLC-verified deadline gate | **`5,200,788` frames (`16.79 h`) @ `86.024 Hz`, `0` glitches, `0` gaps** |
-| Unloaded Noise (per-frame SD) | `1.69 mN` / `0.12 mN·m` (ideal 5 V, 10 SPS) | **`11.07 mN`** (`6.1–6.7 mN`/axis), **`0.804 mN·m`** (`3.3 V`, `86 Hz`) |
-| 6×6 Calibration & Holdout RMS | `0.48–1.53%` (Spider MC), `2.69%` (Route 1) | `7.61%` fit, `12.36%` untouched `V_Q` Spider, **`8.68–9.32%`** gravity DW (`11.8%` Route 1) |
-| Linearity & Hysteresis (`9.53 N` / `0.65 N·m`) | Linear elastic FEM (`0.61%` corotational check) | **`0.02–0.04%`** ($F_z$ on `C0`/`+X`), **`0.45–0.47%`** ($M_y$ on `+X`) |
-| 4× Re-seat Repeatability (`972.2 g` on `+X`) | — | **`0.04%`** (`4.2 mN` $F_z$), **`0.64%`** (`4.2 mN·m` $M_y$) |
-| Static Creep (`1367.1 g` on `C0`) | — | **`0.17%`** (30 min), `0.77%` (`16.66 h`), **`0.04%` load-step invariance** |
+| **Envelope & Mass** | $\varnothing 180 \times 104.7\,\mathrm{mm}$; `601–602 g` FEM PLA (`53%` of solid mass) | $\varnothing 180 \times 104.7\,\mathrm{mm}$; `609.5 g` sliced PLA (`12.2 h` print) + `13.2 g` (`2.09 mm`) hub spacer (`~855 g` bare assembly) |
+| **Wrench Envelope** | Modeled box: $\pm 40\,\mathrm{N}$ ($F_{x,y}$), $\pm 80\,\mathrm{N}$ ($F_z$), $\pm 3\,\mathrm{N\cdot m}$ ($M_{x,y}$), $\pm 5\,\mathrm{N\cdot m}$ ($M_z$) at `66.7%` rated-load cell stress | Tested quasi-static bench maxima: `31.3 N` ($|F_x|$), `42.4 N` ($|F_y|$), `38.7 N` ($|F_z|$), `2.48 N·m` ($|M_x|$), `3.09 N·m` ($|M_y|$), `2.50 N·m` ($|M_z|$) |
+| **Observability & Conditioning** | $\sigma_{\min}(H_{\mathrm{FEM}}) = 0.579$, $\kappa_2(H_{\mathrm{FEM}}) = 1.58$ ($L_* = 80\,\mathrm{mm}$) | Six-beam deadweight batch spread `2.91%` peak-to-peak (`CV = 1.27%`); fitted $\kappa_2(D_s^{-1}C_{\mathrm{fit}}) = 1.96$ |
+| **Stiffness & Resonance** | `0.53 MN/m` lateral, `1.27 MN/m` vertical; `176.8 µm` max box travel (`81–84%` of solid PLA); $f_1 = 62.6\,\mathrm{Hz}$ (`2.49 kg` load) | Elastic load redistribution verified via two-housing twist cancellation (`-19.52° -> -0.47°` on `610 g`; `-25.23° -> -0.12°` on `373 g`) |
+| **Level-1 Accuracy (FEM + Deadweights)** | `2.69%` median 64-corner RMS (vs. `17.17%` analytical rigid decoder $D_s\bar A_d$) | **`6.27%`** upper 3-output ($F_z$ `17.2 mN`), **`15.02%`** 6-output on `610 g` build (`7.63%` 6-output on `373 g` sparse build) |
+| **Level-2 Accuracy ($6\times 6$ Gauge Fit)** | Matched 15-station MC DW median: `1.01%` (`1°` aim), `2.49%` (`3°`), `4.05%` (`5°`) + `2.89%` spider-hub transfer | Deadweights ($N=15$): **`7.10%`** 6-output (`5.91%` upper; $F_z$ `72.6 mN`, parasitic $M_z$ `11.3 mN·m`). Held-out $45^\circ$ diagonals ($N=16$, rank-5 total): **`9.18%`** vertical, **`17.80%`** radial (**`2.42%`** $\|F\|_2$ RMS) |
+| **Tested-Loop Hysteresis & Reseating** | `0.606%` max corotational vs. linear leaf-flexure difference | `9.53 N` / `0.65 N·m` loops: **`0.013%`** ($F_z$, `1.25 mN`) & **`0.097%`** ($M_y$, `0.63 mN·m`) midpoint hyst.; `4×` reseating CV **`0.013% / 0.20%`** |
+| **Noise & DAQ Endurance** | `1.7 mN` / `0.12 mN·m` ideal `5 V`, `10 SPS` ADC limit | **`13.2 mN`** (`6.8–8.0 mN`/axis) & **`0.73 mN·m`** (`0.33–0.56 mN·m`/axis) @ `86.0 Hz` (`3.3 V`); **`5,200,788` frames (`16.8 h`) with `0` spikes, `0` gaps** (`0.17%` 30-min drift, `0.039%` step invariance on `373 g` build) |
 
-![Experimental validation of the fabricated M2 sensor](docs/images/m2_bench_validation.png)
-![Overnight 16.79 h static creep and DAQ stability audit](docs/images/m2_creep_study.png)
+![Two-level calibration framework and print-informed 3D continuum FEM](docs/images/calibration_concept_diagram.png)
+
+![Print-informed FEM coordinate-twist cancellation and out-of-fit holdout error](docs/images/fem_twist_and_holdouts.png)
+
+![Empirical deadweight CoP, diagonal force-magnitude ratio, and tested-loop hysteresis](docs/images/empirical_cop_and_hysteresis.png)
 
 ---
 
@@ -33,72 +36,83 @@ A serial **3+3 load-path architecture** routes $(F_z, M_x, M_y)$ through three u
 ```text
 print_force_torque/
 ├── cad/
-│   ├── sensor_m2/              # Recommended M2 3-plate 3MF (X1C), 100% bolt-seat modifier STLs, base/mid_plate/deck STLs & STEPs
-│   ├── calibration_spider/     # Dimple Calibration Spider STL/STEP, SF-50 collimators, station CSVs, CAD scripts
-│   └── deadweight_fixture/     # Zero-support slip-on deadweight centering cradles (R_CoM = 68.00 mm) + stacking ring + audit
-├── firmware/esp32-hx711/       # PlatformIO ESP32 firmware (Core-0 deadline gate), KiCad 5V schematic, wiring & TLA+/TLC formal audit
-├── webapp/                     # Browser-local Web Serial DAQ, live 6-axis plots, Spider calibration, Docking Game & unit tests
-├── formal/lean4/               # Zero-sorry Lean 4 symbolic verification proofs (22 theorems: equilibrium, Gram, conditioning, reciprocity)
-├── simulation/                 # Coupled 3D continuum FEM & MuJoCo 4.0.0 verification scripts + M2 midpoint model JSON
+│   ├── sensor_m2/              # Recommended 610 g seat-reinforced 3-plate Bambu 3MF (R4H), plate STLs/STEPs, R=20 mm modifier STLs
+│   ├── sensor_sparse_373g/     # Secondary 373.3 g sparse-infill 3-plate Bambu 3MF used in two-housing FEM validation
+│   ├── calibration_spider/     # Bolt-on 176×176 mm calibration spider STL/STEP, compliant v2 guide sleeves (3MF/STL/STEP), station CSVs
+│   ├── spider_hub_spacer/      # 2.0 mm 100%-solid PLA central annular hub spacer (eliminates outer-lobe moment shunting; 3MF/STL/STEP)
+│   ├── beam_cal_jig/           # Support-free single-beam cantilever deadweight pre-calibration stand & pan (3MF/STL/STEP)
+│   └── deadweight_fixture/     # Slip-on self-centering deadweight cradles (R_dw = 68.00 mm) + stacking ring (STL/STEP)
+├── firmware/esp32-hx711/       # Dual-core ESP32 shared-clock firmware (Core-0 polling gate, one-shot '?' polarity), KiCad 5V schematic & TLA+/TLC spec
+├── webapp/                     # Zero-backend Web Serial browser app: live 6-axis dashboard, guided calibration + webcam OCR wizard, profiles & 32 unit tests
+├── formal/lean4/               # Zero-sorry Lean 4 symbolic proofs (SensorDerivations.lean: equilibrium, Gram orthogonality, singular values, reciprocity)
+├── simulation/                 # 64-subcell 3D continuum FEM, coupled unilateral-contact spider FEM, and MuJoCo models (610 g & 373 g housings)
 ├── bench/
-│   ├── scripts/                # Reproducible analysis (analyze_m2_bench.py, analyze_creep.py) & USB loggers (log_creep.py, run_fixture_bench.py)
-│   ├── data/                   # Clean M2 hardware datasets (Spider a2/a3, deadweights a4/a6, level-cord a5, 16.79 h 1 Hz creep, pilot baseline)
-│   └── guides/                 # Printable A4 bench protocol PDFs (deadweight, level-cord winch, centering fixture)
-└── docs/images/                # Hardware photos and experimental validation figures
+│   ├── scripts/                # Standalone verification & MC suite (verify_benchmark_metrics.py), session analyzer, creep & fixture loggers
+│   ├── data/                   # Raw & processed recordings: 6-beam batch (a7), 610 g multi-axis benchmark (a10), 373 g fixture & 16.8 h creep logs
+│   └── guides/                 # Printable A4 bench preparation & calibration protocol PDFs
+└── docs/images/                # System architecture diagrams, sliced G-code verifications, and validation figures
 ```
 
 ---
 
 ## Quick Start
 
-### 1. 3D Printing (`cad/sensor_m2/`)
-- Open `cad/sensor_m2/compact_ft_sensor_M2_3plates_X1C.3mf` in Bambu Studio / OrcaSlicer (`0.4 mm` nozzle, `0.20 mm` layers, **0 supports**, 4 walls, 15% grid bulk + 18× $\varnothing 40\,\mathrm{mm}$ 100% bolt-seat cylinders; `609.5 g` PLA, `12.18 h`).
-- Individual plate STLs/STEPs (`base`, `mid_plate`, `deck`) and modifier STLs are provided for any printer with a $\ge 185 \times 185\,\mathrm{mm}$ bed.
+### 1. 3D Printing (`cad/`)
+1. **Sensor housing (`609.5 g` PLA, `12.18 h`, zero supports):** Open [`cad/sensor_m2/R4H_compact_ft_sensor_M2_nominal_3plates_X1C.3mf`](cad/sensor_m2/R4H_compact_ft_sensor_M2_nominal_3plates_X1C.3mf) in Bambu Studio / OrcaSlicer (`0.4 mm` nozzle, `0.20 mm` layers, 4 perimeter wall loops solidifying the $2.3\,\mathrm{mm}$ leaf flexures, $15\%$ grid bulk core, and 18 locked $R = 20\,\mathrm{mm}$ $100\%$-rectilinear bolt-seat cylinders). Standalone plate STLs/STEPs are in `cad/sensor_m2/parts/` for any $\ge 185 \times 185\,\mathrm{mm}$ bed.
+2. **Calibration fixtures (optional, zero supports):**
+   - Single-beam deadweight jig: [`cad/beam_cal_jig/R4H_beam_cal_jig_X1C.3mf`](cad/beam_cal_jig/R4H_beam_cal_jig_X1C.3mf)
+   - Calibration spider (`cad/calibration_spider/stl/deck_cal_spider.stl`), `2.0 mm` central hub spacer ([`cad/spider_hub_spacer/R4H_spider_hub_spacer_X1C.3mf`](cad/spider_hub_spacer/R4H_spider_hub_spacer_X1C.3mf)), compliant v2 guide sleeves ([`cad/calibration_spider/collimators_v2/R4H_collimators_v2_X1C.3mf`](cad/calibration_spider/collimators_v2/R4H_collimators_v2_X1C.3mf)), and self-centering deadweight cradles (`cad/deadweight_fixture/`).
 
-### 2. Firmware & Wiring (`firmware/esp32-hx711/`)
-- Wire six 10 kg parallel-beam load cells through six `XFW-HX711` boards (`80 SPS` jumper bridged) to an ESP32 dev board (see `firmware/esp32-hx711/wiring.png` and `README.md`; optional 5 V buffered schematic in `kicad/`).
-- Flash with PlatformIO:
-  ```bash
-  cd firmware/esp32-hx711
-  pio run -t upload
-  ```
-- Firmware runs a **TLA+/TLC-verified** Core-0 $20\,\mu\mathrm{s}$ level-transition observer and fail-closed deadline gate (`firmware/esp32-hx711/formal/HX711SharedClock.tla`) to eliminate asynchronous shared-clock `0xFFFFFF` wrap glitches.
+### 2. Electronics & ESP32 Firmware (`firmware/esp32-hx711/`)
 
-### 3. Browser-Local Software (`webapp/`)
-- Serve `webapp/` locally (e.g. `python3 -m http.server 8000` in `webapp/`) and open `http://localhost:8000` in Chromium/Chrome (Web Serial API, 100% browser-local, zero cloud dependencies).
-- Supports **Route 1** (single known top deadweight + pre-computed `pla_m2` FEM matrix) and **Route 2** (full 6×6 Dimple Calibration Spider fit with optional webcam SF-50 OCR), plus an interactive 6-axis **Docking Game**.
-- Run unit tests (23/23 passing):
+![Shared-clock six-channel acquisition hardware and Web Serial browser architecture](docs/images/daq_system_concept.png)
+
+1. **Switch all six HX711 boards to `80 SPS` mode:** Move the on-board $0\,\Omega$ rate link from `10Hz` to `80Hz` (tying pin 15 `RATE` to `DVDD`) on **all six** modules; leaving even one board at `10Hz` paces shared-clock readout to $\approx 10\,\mathrm{Hz}$.
+2. **Wiring:** Connect the six parallel `DT` lines and one shared `SCK` line to an ESP32 DevKit (`3.3 V` minimal bench wiring in `firmware/esp32-hx711/wiring.png`; optional `5 V` push–pull buffered KiCad schematic in `firmware/esp32-hx711/kicad/` and `wiring_5v_esp32.pdf`).
+3. **Flash firmware (PlatformIO):**
+   ```bash
+   cd firmware/esp32-hx711
+   pio run -t upload
+   ```
+   Core 0 runs a TLA+/TLC-checked $20\,\mu\mathrm{s}$ polling deadline gate (`64 µs` median 25-pulse burst) streaming clean six-channel frames at `460,800 baud`, emitting `bridge_polarity` once at boot and on demand when queried with `'?'`.
+
+### 3. Browser-Local Web Serial App (`webapp/`)
+Serve the repository root (or `webapp/`) over `localhost` and open in Chrome / Edge / Chromium:
+```bash
+python3 -m http.server 8000
+```
+- **Live Readout & Profile Loader:** `http://localhost:8000/webapp/index.html` — stream integrity checks, unloaded baseline zeroing ($r_0$), Level-1 continuum-FEM decoders, `localStorage` auto-persistence, `.json` calibration profile import/export (load [`webapp/profiles/seat_reinforced_610g_calibration.json`](webapp/profiles/seat_reinforced_610g_calibration.json) to inspect or stream with the calibrated `610 g` matrix), `.csv` logging, and 6-DOF Docking Game.
+- **Guided Calibration & Webcam OCR Wizard:** `http://localhost:8000/webapp/guided-bench.html` — step-by-step illustrated wizard covering isolated 6-beam deadweight pre-calibration ($K_{\mathrm{beam}}$), hub-spaced multi-axis deadweight holdouts, and $6\times 6$ uniaxial force-gauge spider calibration ($C_{\mathrm{fit}}$) with live USB-webcam seven-segment LCD OCR.
+- **Run all 32 browser unit tests:**
   ```bash
   node --test webapp/tests/*.test.mjs
   ```
 
-### 4. Reproducing Bench Results & Formal Proofs
-- **Reproduce all M2 bench metrics** (`a2`/`a3` Spider fit/LOO/validation, `a4` deadweights, `a5` level-cord, `a6` centered fixture linearity/hysteresis/repeatability):
+### 4. Reproducing Benchmarks, Simulations & Formal Proofs
+- **Reproduce strictly causal `610 g` benchmark metrics, hysteresis/repeatability & 1,000-trial protocol-matched Monte Carlo sweep:**
   ```bash
+  python3 bench/scripts/verify_benchmark_metrics.py
+  ```
+- **Analyze a guided-bench session JSON (or secondary `373 g` datasets):**
+  ```bash
+  python3 bench/scripts/analyze_m2_bench.py --session bench/data/seat_reinforced_610g_a10/guided_bench_v2_M2_merged_a7_a10.json
   python3 bench/scripts/analyze_m2_bench.py
   ```
-- **Run zero-typing guided deadweight bench tests** (disconnect browser first):
+- **Verify symbolic equilibrium, subcell continuum FEM & HX711 shared-clock protocol:**
   ```bash
-  python3 bench/scripts/run_fixture_bench.py
-  ```
-- **Run long-duration creep logging**:
-  ```bash
-  python3 bench/scripts/log_creep.py --mass-g 1367.1
-  ```
-- **Verify HX711 shared-clock model**:
-  ```bash
+  python3 simulation/verify_m2_and_symbolic.py
   python3 firmware/esp32-hx711/formal/verify_hx711_model.py
   ```
-- **Verify Lean 4 proofs:** See `formal/lean4/lean4_verification_summary.md` (`SensorDerivations.lean`, 22 public theorems, 0 `sorry`).
+- **Lean 4 machine-checked symbolic derivations (`22` public theorems, `0` `sorry`):** See [`formal/lean4/SensorDerivations.lean`](formal/lean4/SensorDerivations.lean) and [`formal/lean4/lean4_verification_summary.md`](formal/lean4/lean4_verification_summary.md).
 
 ---
 
 ## Funding & Citation
 
-This work was partially sponsored by **The National Centre for Research and Development (NCBR)**, grant number **`LIDER/50/0203/L-11/19/NCBR/2020`**.
+Partially sponsored. Project funded by **The National Centre for Research and Development (NCBR)**, grant number **`LIDER/50/0203/L-11/19/NCBR/2020`**.
 
-If you use this hardware design, firmware, calibration software, or datasets, please cite:
-> I. Zubrycki, *"A 3D-Printable, Open-Hardware Six-Axis Force–Torque Sensor Using Commercial Bending-Beam Load Cells,"* Institute of Automatic Control, Lodz University of Technology (2026). Correspondence: `igor.zubrycki@p.lodz.pl`.
+If you use this hardware design, firmware, calibration software, simulation models, or datasets, please cite:
+> I. Zubrycki, *"A 3D-Printable, Open-Hardware Six-Axis Force–Torque Sensor Using Commercial Bending-Beam Load Cells,"* Institute of Automatic Control, Lodz University of Technology, 2026. Correspondence: `igor.zubrycki@p.lodz.pl`.
 
 ## License
 

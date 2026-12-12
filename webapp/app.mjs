@@ -1,4 +1,4 @@
-import { CHANNELS, RAW_HEADER, parseLine, readUSB, requestUSB, saturated } from "./acquisition.mjs";
+import { CHANNELS, RAW_HEADER, parseLine, queryPolarity, readUSB, requestUSB, saturated } from "./acquisition.mjs?v=4";
 import {
     AXES, applyCalibration, deadweight, emptyCalibration, fitCalibration, isVector, summarizeCounts,
 } from "./calibration.mjs";
@@ -924,6 +924,7 @@ byId("usb-button").onclick = async () => {
                 }
                 render();
             });
+            queryPolarity(port).catch(() => {});
         }
     } catch (error) {
         if (error.name !== "NotFoundError") {
