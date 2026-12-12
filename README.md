@@ -53,7 +53,7 @@ print_force_torque/
 ├── simulation/                 # 64-subcell 3D continuum FEM, coupled unilateral-contact spider FEM, and MuJoCo models (610 g & 373 g housings)
 ├── bench/
 │   ├── scripts/                # Standalone verification & MC suite (verify_benchmark_metrics.py), session analyzer, creep & fixture loggers
-│   ├── data/                   # Raw & processed recordings: 6-beam batch (a7), 610 g multi-axis benchmark (a10), 373 g fixture & 16.8 h creep logs
+│   ├── data/                   # Raw 86 Hz benchmark recordings (a7 beams, a10 610 g, a6 373 g) & 16.8 h 1 Hz + boundary-slice creep archive
 │   └── guides/                 # Printable A4 bench preparation & calibration protocol PDFs
 └── docs/images/                # System architecture diagrams, sliced G-code verifications, and validation figures
 ```
@@ -79,7 +79,7 @@ print_force_torque/
    cd firmware/esp32-hx711
    pio run -t upload
    ```
-   Core 0 runs a TLA+/TLC-checked $20\,\mu\mathrm{s}$ polling deadline gate (`64 µs` median 25-pulse burst) streaming clean six-channel frames at `460,800 baud`, emitting `bridge_polarity` once at boot and on demand when queried with `'?'`.
+   Core 0 runs a $20\,\mu\mathrm{s}$ polling deadline gate (`64 µs` median 25-pulse burst; abstract shared-clock protocol model-checked in TLA+/TLC) streaming clean six-channel frames at `460,800 baud`, emitting `bridge_polarity` once at boot and on demand when queried with `'?'`.
 
 ### 3. Zero-Install Web Serial App (`webapp/` & GitHub Pages)
 Because the app is 100% static client-side JavaScript using the Web Serial and WebRTC APIs, you can open it **directly from GitHub Pages over HTTPS** in Chrome, Edge, or Chromium—no local server or installation required:
@@ -95,7 +95,7 @@ To run offline instead, serve the repository locally (`python3 -m http.server 80
 ### 4. Reproducing Benchmarks, Simulations & Formal Proofs
 - **Reproduce complete multi-metric metrology (`% FS`, `% Tested`, MAE/RMSE/Max, cross-talk, 15-station & 3-arm yaw LOO, unloaded noise, CAD-dimple Monte Carlo, and hysteresis/repeatability):**
   ```bash
-  python3 bench/scripts/compute_v15_metrology.py
+  python3 bench/scripts/compute_v16_metrology.py
   python3 bench/scripts/verify_benchmark_metrics.py
   ```
 - **Analyze a guided-bench session JSON, secondary `373 g` datasets, or the `16.8 h` creep log:**

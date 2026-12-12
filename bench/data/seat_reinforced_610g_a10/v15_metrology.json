@@ -6819,7 +6819,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (Codex C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
     },
     "synthesized_differential_My_deadweight_N2": {
       "n_trials": 2,
@@ -7006,7 +7006,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (Codex C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
     },
     "cardinal_vertical_tipping_Mx_pushes_N6": {
       "n_trials": 6,
@@ -11365,7 +11365,7 @@
       "accepted_frames": 20326,
       "rejected_or_superseded_frames": 2592,
       "anomalous_jump_criterion_cnt": 1000.0,
-      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames (Codex M-03).",
+      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames (audit M-03).",
       "by_category": {
         "pre_mask_minus_one_trigger": [
           {
@@ -12195,7 +12195,7 @@
         "Fy (mN)",
         "Fz (mN)"
       ],
-      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (Codex M-12).",
+      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12).",
       "level2_strict_causal_Cfit": {
         "short_zero_windows_47x2s": {
           "n_windows": 47,

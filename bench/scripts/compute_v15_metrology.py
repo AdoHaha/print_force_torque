@@ -22,20 +22,20 @@ Covers:
        ([3, 3, 5 N*m, 40, 40, 80 N]) and % of Tested Maximum
        ([2.4752, 3.092, 2.50352 N*m, 31.294, 42.4, 38.65 N]) + 6-axis arithmetic means/max;
        scalar normalized wrench RMS error E_RMS (%) (L* = 0.080 m); and exact
-       strict-causal vs legacy block-ID reconciliation (PaperJury I-02 & Codex C-06/M-07).
+       strict-causal vs legacy block-ID reconciliation (strict-causal audit).
   2. Standard 6x6 cross-axis interference / cross-talk analysis on the 610 g build
      under Level-1 and Level-2 (reporting both RMSE and single-trial Max Abs Error,
      synthesized opposed-arm differential tipping responses, and consistent FS-scaled
-     vs L*-normalized Yuan Eq. 28 interference indices; Codex C-05).
+     vs L*-normalized Yuan Eq. 28 interference indices; audit C-05).
   3. 15-station grouped Leave-One-Station-Out (LOO) cross-validation, 3-arm
      Tangential-Arm Holdout for nonzero Mz (with exact reference-matrix unloaded-axis
      detection `max(|W_te|) < 1e-10`, per-arm & pooled Mz ranges, identity R^2_id and
-     ordinary OLS R^2 + intercept; Codex C-03 & C-04), Radial 45 deg squared-error
+     ordinary OLS R^2 + intercept; audit C-03 & C-04), Radial 45 deg squared-error
      variance decomposition, and 1,000-trial 15-station, 45-push Monte Carlo aiming
      sensitivity perturbing force direction about the actual CAD dimple coordinates
      `r_cad` (+2.09 mm hub spacer) alongside the reference `r_perp` line-of-action
-     model (Codex M-11).
-  4. Forensic audits & unloaded noise characterization (Codex M-01..M-08, M-12):
+     model (audit M-11).
+  4. Forensic audits & unloaded noise characterization (audit M-01..M-08, M-12):
      - Exact `a10` frame accounting (`22,918` total = `20,326` accepted + `2,592`
        rejected/superseded across 142 attempts; `86.1563 Hz` within-attempt mean rate),
      - Neighboring-sample audit of the 5 all-ones (`-1` / `0xFFFFFF`) rejections
@@ -389,7 +389,7 @@ def compute_multi_metrics(
 
 
 def regression_1d(y_pred: np.ndarray, y_true: np.ndarray) -> dict[str, Any]:
-    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2 (Codex C-04)."""
+    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2 (audit C-04)."""
     slope_ols, intercept_ols = np.polyfit(y_true, y_pred, 1)
     y_ols_fit = slope_ols * y_true + intercept_ols
     slope_through_zero = float(np.dot(y_pred, y_true) / np.dot(y_true, y_true))
@@ -551,7 +551,7 @@ def main() -> None:
     X_dv_sc, W_dv = build_XY(diag_vert_rows, "strict_causal")
     X_dr_sc, W_dr = build_XY(diag_rad_rows, "strict_causal")
 
-    # Verify reference subspace ranks explicitly (Codex M-05)!
+    # Verify reference subspace ranks explicitly (audit M-05)!
     assert matrix_rank_scaled(W_dw) == 3
     assert matrix_rank_scaled(W_dv) == 3
     assert matrix_rank_scaled(W_dr) == 2
@@ -562,7 +562,7 @@ def main() -> None:
     # C_Delta_r maps raw count difference (r - r_0) -> W; C_fit_q maps sign-aligned q = P_s (r - r_0) -> W
     C_fit_sc = np.linalg.lstsq(X_fit_sc, W_fit, rcond=None)[0].T
 
-    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`, Codex M-07!)
+    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`, audit M-07!)
     kcal_rows = [a for a in atts if a.get("role") == "route1a_gain" and a.get("kind") == "dw_load"]
     assert len(kcal_rows) == 1 and kcal_rows[0]["stepId"] == "P1_0_kcal_C0_2w_gain"
     X_kcal, W_kcal = build_XY(kcal_rows, "strict_causal")
@@ -575,7 +575,7 @@ def main() -> None:
     fz_unit_c0 = C_reinf[5, :] @ (signs[None, :] * X_c0_dw).T
     k0_1wt_c0_holdout_ref = float(np.dot(fz_unit_c0, W_c0_dw[:, 5]) / np.dot(W_c0_dw[:, 5], W_c0_dw[:, 5]))
 
-    # Legacy block-ID fit & diagonal predictions (PaperJury I-02 & Codex C-06)
+    # Legacy block-ID fit & diagonal predictions (strict-causal audit)
     X_fit_blk, _ = build_XY(fit_rows, "block_id")
     X_dw_blk, _ = build_XY(dw_rows, "block_id")
     X_diag_blk, _ = build_XY(diag_rows, "block_id")
@@ -708,7 +708,7 @@ def main() -> None:
 
     # =========================================================================
     # SECTION 3: 15-Station Grouped LOO, 3-Arm Yaw Holdout, Radial 45 Var Decomp,
-    #            and CAD-Dimple vs Line-of-Action Monte Carlo (Codex C-03/04, M-11)
+    #            and CAD-Dimple vs Line-of-Action Monte Carlo (audit C-03/04, M-11)
     # =========================================================================
     fit_station_order = []
     for a in fit_rows:
@@ -765,7 +765,7 @@ def main() -> None:
     ]
     loo_pooled_metrics = compute_multi_metrics(P_fit_loo, W_fit, FS_MODELED, fs_tested)
 
-    # 3-Arm Tangential Holdout for nonzero Mz (Codex C-03 & C-04 fixed!)
+    # 3-Arm Tangential Holdout for nonzero Mz (audit C-03 & C-04 fixed!)
     tangential_arms = [
         ("plus_x_arm", ["T_pX_ccw", "T_pX_cw"]),
         ("minus_x_arm", ["T_mX_ccw", "T_mX_cw"]),
@@ -802,7 +802,7 @@ def main() -> None:
         pooled_P_arm_ho.append(P_te)
         pooled_W_arm_ho.append(W_te)
 
-        # Codex C-04: Determine genuinely unloaded axes directly from W_te!
+        # audit C-04: Determine genuinely unloaded axes directly from W_te!
         # (Tangential pushes at z_h = 8.09 mm excite Mx = -z_h * Fy on +-x arms, or My = z_h * Fx on -y arm!)
         unloaded_mask = np.max(np.abs(W_te), axis=0) < 1e-10
         excited_axes = [AX_NAMES[i] for i in range(6) if not unloaded_mask[i]]
@@ -876,7 +876,7 @@ def main() -> None:
     pooled_mz_reg_lvl1 = regression_1d(P_tang_lvl1_18[:, 2], W_tang_18[:, 2])
     pooled_all6_ho = compute_multi_metrics(P_tang_ho_18, W_tang_ho_18, FS_MODELED, fs_tested)
 
-    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials (Codex C-04)
+    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials (audit C-04)
     pooled_unloaded_by_axis = {}
     for ax_i, ax_n in enumerate(AX_NAMES):
         z_rows_mask = np.abs(W_tang_ho_18[:, ax_i]) < 1e-10
@@ -890,7 +890,7 @@ def main() -> None:
                 "rmse_pct_modeled_fs": float(rmse_u / FS_MODELED[ax_i] * 100.0),
             }
 
-    # Codex M-11: CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
+    # audit M-11: CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
     cad_points: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     spacer_m = float(a10["config"]["spider_spacer_mm"]) / 1000.0
     assert abs(spacer_m - 0.00209) < 1e-9
@@ -1162,7 +1162,7 @@ def main() -> None:
 
     synth_note = (
         "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm "
-        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (Codex C-05)."
+        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
     )
     ct_synth_mx_dw = analyze_axis_excitation(X_diff_mx_dw, W_diff_mx_dw, 0, base_decs, note=synth_note)
     ct_synth_my_dw = analyze_axis_excitation(X_diff_my_dw, W_diff_my_dw, 1, base_decs, note=synth_note)
@@ -1206,7 +1206,7 @@ def main() -> None:
             for j in range(6):
                 G_fs_pct[i, j] = (G_phys[i, j] * FS_MODELED[j] / FS_MODELED[i]) * 100.0
         # Explicitly separate FS-normalized interference I_i^(FS) = 100 * sum_{j!=i} |G_ij| W_FS,j / (|G_ii| W_FS,i)
-        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii| (Codex C-05!)
+        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii| (audit C-05!)
         fs_row_coupling_pct = [
             float(sum(abs(G_fs_pct[i, j]) for j in range(6) if j != i) / abs(G_fs_pct[i, i]) * 100.0)
             for i in range(6)
@@ -1303,7 +1303,7 @@ def main() -> None:
         "minus_one_representation_note": (
             "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. "
             "Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump "
-            "from the mean of its immediate predecessor and successor frames (Codex M-03)."
+            "from the mean of its immediate predecessor and successor frames (audit M-03)."
         ),
         "by_category": {
             "pre_mask_minus_one_trigger": [],
@@ -1398,7 +1398,7 @@ def main() -> None:
     assert anomalous_jumps_over_1000cnt == 0
     assert minus_one_zero_captures == 4 and minus_one_push_captures == 1
 
-    # 4.2 Unloaded Noise Statistics with Explicit Estimators (Codex M-12)
+    # 4.2 Unloaded Noise Statistics with Explicit Estimators (audit M-12)
     def compute_unloaded_noise_pack(decoder: np.ndarray) -> dict[str, Any]:
         zeros_47 = [a for a in atts if str(a.get("kind", "")).startswith("zero_")]
         assert len(zeros_47) == 47
@@ -1484,13 +1484,13 @@ def main() -> None:
             "computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes "
             "the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median "
             "across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation "
-            "results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (Codex M-12)."
+            "results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12)."
         ),
         "level2_strict_causal_Cfit": compute_unloaded_noise_pack(C_fit_sc),
         "level1_fem_kbeam": compute_unloaded_noise_pack(D_reinf),
     }
 
-    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes (Codex M-04)
+    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes (audit M-04)
     sf50_accepted = fit_rows + diag_rows
     assert len(sf50_accepted) == 61
 
@@ -1580,7 +1580,7 @@ def main() -> None:
         "abs_mean_minus_median_N_all61": quantiles_dict(ocr_mean_minus_med),
     }
 
-    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures (Codex M-01)
+    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures (audit M-01)
     step_diffs_252_vs_253 = []
     for sid, st_t in fb_audit_tus["per_step_audit"].items():
         st_s = fb_audit_seq["per_step_audit"][sid]
@@ -1625,7 +1625,7 @@ def main() -> None:
         ),
     }
 
-    # 4.5 Firmware Timing & Experiment Crosswalk Manifest (Codex C-07, M-01, M-02)
+    # 4.5 Firmware Timing & Experiment Crosswalk Manifest (audit C-07, M-01, M-02)
     dt_arr = np.array(all_dt_us, dtype=float)
     ru_arr = np.array(all_read_us, dtype=float)
     within_attempt_mean_hz = float(1e6 / np.mean(dt_arr))
@@ -1704,7 +1704,7 @@ def main() -> None:
         ],
     }
 
-    # 4.6 Verified Literature Sampling-Rate & Metric Survey (updated per Codex M-08)
+    # 4.6 Verified Literature Sampling-Rate & Metric Survey (updated per audit M-08)
     literature_survey = [
         {
             "key": "this_work_2026",
