@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """
 Rigorous analysis of the overnight multi-hour M2 static creep recording:
-  results/recordings/creep_2026-12-08T20-46-27/
+  bench/data/m2_creep_16h/
 
 Produces:
-  - paper/v1.3/creep_study/creep_metrics.json
-  - paper/v1.3/creep_study/m2_creep_study.{pdf,png}
-  - paper/v1.3/figures/m2_creep_study.pdf
-  - paper/v1.3/creep_study/m2_creep_diagnostics.{pdf,png}
+  - bench/data/m2_creep_16h/creep_metrics.json
+  - (optional --figures) m2_creep_study.{pdf,png} and m2_creep_diagnostics.{pdf,png}
 
 Usage:
-  python3 analyze_creep.py              # full streaming audit of 5.20M-row creep_raw.csv (~30 s)
-  python3 analyze_creep.py --use-cache  # reuse raw_slices_cache.npz for fast figure iteration (~3 s)
+  python3 bench/scripts/analyze_creep.py              # uses cached start/end 86 Hz slices + 1 Hz log (~3 s)
+  python3 bench/scripts/analyze_creep.py --raw-csv /path/to/creep_raw.csv  # full 5.20M-row streaming audit (~30 s)
 """
 from __future__ import annotations
 
@@ -35,14 +33,14 @@ from scipy.optimize import curve_fit
 # ---------------------------------------------------------------------------
 # Paths & constants
 # ---------------------------------------------------------------------------
-ROOT = Path(".")
-REC_DIR = ROOT / "results/recordings/creep_2026-12-08T20-46-27"
-CAL_A3_PATH = ROOT / "results/recordings/a3/tal220-hardware-2026-12-08T19-03-33.141Z.json"
-CAL_A4_PATH = ROOT / "results/recordings/a4/tal220-hardware-2026-12-08T19-38-18.696Z.json"
-FEM_PATH = ROOT / "paper/v1.1/data/current_print_2w15_model.json"
-OUT_DIR = ROOT / "paper/v1.3/creep_study"
-PAPER_FIG_DIR = ROOT / "paper/v1.3/figures"
-CACHE_PATH = OUT_DIR / "raw_slices_cache.npz"
+ROOT = Path(__file__).resolve().parents[2]
+REC_DIR = ROOT / "bench/data/m2_creep_16h"
+CAL_A3_PATH = ROOT / "bench/data/m2_spider_a3/m2_spider_a3_frozen.json"
+CAL_A4_PATH = ROOT / "bench/data/m2_deadweight_a4/m2_deadweight_1367g.json"
+FEM_PATH = ROOT / "simulation/data/m2_midpoint_model.json"
+OUT_DIR = ROOT / "bench/data/m2_creep_16h"
+PAPER_FIG_DIR = ROOT / "docs/images"
+CACHE_PATH = REC_DIR / "raw_slices_cache.npz"
 
 G0 = 9.80665
 CH_NAMES = ["T1_1", "T1_2", "T1_3", "T2_1", "T2_2", "T2_3"]
@@ -87,9 +85,14 @@ plt.rcParams.update({
 # 1. Streaming audit of creep_raw.csv (constant memory)
 # ---------------------------------------------------------------------------
 def stream_raw_audit(raw_path: Path, cache_path: Path, use_cache: bool = False):
-    if use_cache and cache_path.exists():
+    if (use_cache or not raw_path.exists()) and cache_path.exists():
         npz = np.load(cache_path, allow_pickle=True)
         return npz["start"], npz["end"], json.loads(str(npz["audit"]))
+    if not raw_path.exists():
+        raise FileNotFoundError(
+            f"Neither raw CSV ({raw_path}) nor slice cache ({cache_path}) exists; "
+            "pass --raw-csv /path/to/creep_raw.csv"
+        )
 
     n_rows = 0
     n_neg1 = 0
@@ -260,12 +263,19 @@ def fit_creep_models(t_sec: np.ndarray, y_mN: np.ndarray, zero_anchored: bool = 
 # 3. Main analysis
 # ---------------------------------------------------------------------------
 def main():
+    global OUT_DIR
     ap = argparse.ArgumentParser()
     ap.add_argument("--use-cache", action="store_true", help="Reuse cached raw slices & audit JSON")
+    ap.add_argument("--raw-csv", type=Path, default=None, help="Optional path to full 5.20M-row creep_raw.csv")
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR, help="Output directory for creep_metrics.json and figures")
+    ap.add_argument("--figures", action="store_true", help="Also render m2_creep_study and m2_creep_diagnostics PDFs/PNGs")
+    ap.add_argument("--update-docs-image", action="store_true", help="Copy rendered m2_creep_study.png into docs/images/")
     args = ap.parse_args()
+    OUT_DIR = args.out_dir
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    PAPER_FIG_DIR.mkdir(parents=True, exist_ok=True)
+    if args.update_docs_image:
+        PAPER_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
     # Load metadata, calibration matrices, FEM model, 1 Hz data
     meta = json.loads((REC_DIR / "metadata.json").read_text())
@@ -286,8 +296,9 @@ def main():
     expected_fz = float(meta["expected_Fz_N"])  # -13.40667 N
     k_r1_a4 = abs(fz_m2_a4_cnt) / abs(expected_fz)  # 22818.58 counts/N
 
-    # Full 5.20M-row streaming audit + 86 Hz start/end slices
-    start_raw, end_raw, raw_audit = stream_raw_audit(REC_DIR / "creep_raw.csv", CACHE_PATH, args.use_cache)
+    # Full 5.20M-row streaming audit (or cached 86 Hz start/end slices when creep_raw.csv is external)
+    raw_csv_path = args.raw_csv if args.raw_csv is not None else (REC_DIR / "creep_raw.csv")
+    start_raw, end_raw, raw_audit = stream_raw_audit(raw_csv_path, CACHE_PATH, args.use_cache)
 
     # Load 1 Hz summary CSV
     df1 = pd.read_csv(REC_DIR / "creep_1hz.csv")
@@ -671,17 +682,19 @@ def main():
     (OUT_DIR / "creep_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     print(f"Wrote {OUT_DIR / 'creep_metrics.json'}")
 
-    # -----------------------------------------------------------------------
-    # 5. Primary Publication Figure: m2_creep_study.{pdf,png}
-    # -----------------------------------------------------------------------
-    make_primary_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
-                        t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1_a4, signs, metrics)
+    if args.figures:
+        # -------------------------------------------------------------------
+        # 5. Primary Publication Figure: m2_creep_study.{pdf,png}
+        # -------------------------------------------------------------------
+        make_primary_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
+                            t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1_a4, signs, metrics,
+                            update_docs_image=args.update_docs_image)
 
-    # -----------------------------------------------------------------------
-    # 6. Detailed Diagnostic Figure: m2_creep_diagnostics.{pdf,png}
-    # -----------------------------------------------------------------------
-    make_diagnostic_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
-                           t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1_a4, signs, metrics)
+        # -------------------------------------------------------------------
+        # 6. Detailed Diagnostic Figure: m2_creep_diagnostics.{pdf,png}
+        # -------------------------------------------------------------------
+        make_diagnostic_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
+                               t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1_a4, signs, metrics)
 
     print("Done.")
 
@@ -690,7 +703,8 @@ def main():
 # Plotting helpers
 # ---------------------------------------------------------------------------
 def make_primary_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
-                        t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1, signs, metrics):
+                        t_start_local, t_load_settled, w_ref_a3, q_ref, k_r1, signs, metrics,
+                        update_docs_image: bool = False):
     ch_mean_cols = [f"{c}_mean" for c in CH_NAMES]
     hold = df1[(df1["elapsed_s"] >= 28.0) & (df1["elapsed_s"] <= 59995.0)].copy()
     t_h = (hold["elapsed_s"].values - t_load_settled) / 3600.0
@@ -955,9 +969,10 @@ def make_primary_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,
     png_out = OUT_DIR / "m2_creep_study.png"
     fig.savefig(pdf_out)
     fig.savefig(png_out, dpi=300)
-    shutil.copy2(pdf_out, PAPER_FIG_DIR / "m2_creep_study.pdf")
+    if update_docs_image:
+        shutil.copy2(png_out, PAPER_FIG_DIR / "m2_creep_study.png")
     plt.close(fig)
-    print(f"Wrote {pdf_out}, {png_out}, and {PAPER_FIG_DIR / 'm2_creep_study.pdf'}")
+    print(f"Wrote {pdf_out} and {png_out}")
 
 
 def make_diagnostic_figure(df1, start_raw, end_raw, W_start_a3, W_end_a3,

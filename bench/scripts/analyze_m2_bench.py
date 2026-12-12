@@ -525,22 +525,62 @@ def _decode_pre_mask(counts: list[int], polarity_mask: int) -> list[int]:
 
 
 def _resolve_v2_block_zero(
-    accepted: list[dict[str, Any]], block_id: str, capture_mid_ms: float, policy: str
+    all_attempts: list[dict[str, Any]],
+    block_id: str,
+    capture_mid_ms: float | None,
+    policy: str,
+    boot_epoch: int | None = None,
 ) -> np.ndarray | None:
-    blk = [a for a in accepted if a.get("blockId") == block_id]
-    pre = [a for a in blk if a.get("kind") == "zero_pre"]
-    post = [a for a in blk if a.get("kind") == "zero_post"]
+    def _same_ep(a: dict[str, Any]) -> bool:
+        return boot_epoch is None or int(a.get("bootEpoch", 0)) == boot_epoch
+
+    def _causal_ok(a: dict[str, Any]) -> bool:
+        return capture_mid_ms is None or float(a.get("deviceMidMs", 0.0)) <= capture_mid_ms
+
+    blk_acc = [a for a in all_attempts if a.get("accepted") and a.get("blockId") == block_id]
+    post = [a for a in blk_acc if a.get("kind") == "zero_post" and _same_ep(a)] or [
+        a for a in blk_acc if a.get("kind") == "zero_post"
+    ]
+
+    if policy == "causal":
+        cands = [a for a in blk_acc if a.get("kind") == "zero_pre" and _same_ep(a) and _causal_ok(a)]
+        if cands:
+            return np.array(cands[-1]["capture"]["mean"], dtype=float)
+        sup_cands = [
+            a for a in all_attempts
+            if a.get("blockId") == block_id
+            and a.get("kind") == "zero_pre"
+            and _same_ep(a)
+            and _causal_ok(a)
+            and all("Superseded" in str(r) for r in (a.get("rejectReasons") or ["other"]))
+        ]
+        if sup_cands:
+            return np.array(sup_cands[-1]["capture"]["mean"], dtype=float)
+        any_prev = [
+            a for a in all_attempts
+            if a.get("accepted")
+            and str(a.get("kind", "")).startswith("zero_")
+            and _same_ep(a)
+            and _causal_ok(a)
+        ]
+        if any_prev:
+            any_prev.sort(key=lambda x: float(x.get("deviceMidMs", 0.0)))
+            return np.array(any_prev[-1]["capture"]["mean"], dtype=float)
+        return None
+
+    pre = [a for a in blk_acc if a.get("kind") == "zero_pre"]
     if not pre:
         return None
     z_pre = np.array(pre[-1]["capture"]["mean"], dtype=float)
-    if policy == "causal" or not post:
+    if not post:
         return z_pre
     if int(pre[-1].get("bootEpoch", 0)) != int(post[-1].get("bootEpoch", 0)):
         return z_pre
     z_post = np.array(post[-1]["capture"]["mean"], dtype=float)
     t0 = float(pre[-1].get("deviceMidMs", 0.0))
     t1 = float(post[-1].get("deviceMidMs", 0.0))
-    alpha = float(np.clip((capture_mid_ms - t0) / (t1 - t0), 0.0, 1.0)) if t1 > t0 else 0.0
+    cm = float(capture_mid_ms) if capture_mid_ms is not None else t0
+    alpha = float(np.clip((cm - t0) / (t1 - t0), 0.0, 1.0)) if t1 > t0 else 0.0
     return (1.0 - alpha) * z_pre + alpha * z_post
 
 
@@ -623,9 +663,11 @@ def analyze_guided_v2_session(
     beam_details: list[dict[str, Any]] = []
     for ch, name in enumerate(ch_names):
         bid = f"P0_{name}"
-        z_pre = _resolve_v2_block_zero(accepted, bid, 0.0, "causal")
-        z_post_rows = [a for a in accepted if a.get("blockId") == bid and a.get("kind") == "zero_post"]
         loads = [a for a in accepted if a.get("blockId") == bid and a.get("kind") == "beam_load"]
+        t_first = float(loads[0].get("deviceMidMs", 0.0)) if loads else None
+        ep_first = int(loads[0].get("bootEpoch", 0)) if loads else None
+        z_pre = _resolve_v2_block_zero(attempts, bid, t_first, "causal", ep_first)
+        z_post_rows = [a for a in accepted if a.get("blockId") == bid and a.get("kind") == "zero_post"]
         if z_pre is None or not loads:
             beam_details.append({"channel": ch, "name": name, "ready": False})
             continue
@@ -664,7 +706,9 @@ def analyze_guided_v2_session(
         k_r1a = None
         if kcal_rows:
             a_k = kcal_rows[-1]
-            z_k = _resolve_v2_block_zero(accepted, a_k["blockId"], float(a_k.get("deviceMidMs", 0.0)), policy)
+            z_k = _resolve_v2_block_zero(
+                attempts, a_k["blockId"], float(a_k.get("deviceMidMs", 0.0)), policy, int(a_k.get("bootEpoch", 0))
+            )
             if z_k is not None:
                 dx = np.array(a_k["capture"]["mean"], dtype=float) - z_k
                 w_unit = C_m2_SI @ (signs * dx)
@@ -677,7 +721,9 @@ def analyze_guided_v2_session(
         fit_rows = [a for a in accepted if a.get("phase") == 2 and a.get("role") == "fit" and a.get("kind") == "sf50_push"]
         X_fit_list, W_fit_list, st_fit_list = [], [], []
         for a in fit_rows:
-            z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+            z = _resolve_v2_block_zero(
+                attempts, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy, int(a.get("bootEpoch", 0))
+            )
             if z is None or not a.get("wrench"):
                 continue
             X_fit_list.append(np.array(a["capture"]["mean"], dtype=float) - z)
@@ -721,7 +767,9 @@ def analyze_guided_v2_session(
                 return None
             preds, trues = [], []
             for a in rows:
-                z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                z = _resolve_v2_block_zero(
+                attempts, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy, int(a.get("bootEpoch", 0))
+            )
                 if z is None or not a.get("wrench"):
                     continue
                 dx = np.array(a["capture"]["mean"], dtype=float) - z
@@ -741,7 +789,9 @@ def analyze_guided_v2_session(
                 return None
             preds, trues = [], []
             for a in rows:
-                z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                z = _resolve_v2_block_zero(
+                attempts, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy, int(a.get("bootEpoch", 0))
+            )
                 if z is None or a.get("wrench") is None:
                     continue
                 preds.append(C_mat @ (np.array(a["capture"]["mean"], dtype=float) - z))
@@ -796,7 +846,9 @@ def analyze_guided_v2_session(
                 def _mean_unit(rs):
                     us = []
                     for a in rs:
-                        z = _resolve_v2_block_zero(accepted, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy)
+                        z = _resolve_v2_block_zero(
+                attempts, a["blockId"], float(a.get("deviceMidMs", 0.0)), policy, int(a.get("bootEpoch", 0))
+            )
                         if z is not None and a.get("referenceForceN", 0) > 0:
                             us.append((eval_C @ (np.array(a["capture"]["mean"], dtype=float) - z)) / float(a["referenceForceN"]))
                     return np.mean(us, axis=0) if us else None

@@ -254,7 +254,7 @@ test("full 3-phase synthetic session beats Route 1a with Route 1b & Route 2 and 
     }
 });
 
-test("resolveBlockZero refuses to interpolate across ESP32 reboot epochs and direction QC reports dominant axis", () => {
+test("resolveBlockZero enforces strict temporal causality in same bootEpoch and refuses cross-epoch bracketing", () => {
     const attempts = [
         { attemptId: "a1", blockId: "B1", kind: "zero_pre", accepted: true, bootEpoch: 0, deviceMidMs: 500000, capture: { mean: [100, 0, 0, 0, 0, 0] } },
         { attemptId: "a2", blockId: "B1", kind: "zero_post", accepted: true, bootEpoch: 1, deviceMidMs: 12000, capture: { mean: [900, 0, 0, 0, 0, 0] } },
@@ -262,6 +262,20 @@ test("resolveBlockZero refuses to interpolate across ESP32 reboot epochs and dir
     const z = resolveBlockZero(attempts, "B1", 6000, "bracketed");
     assert.equal(z.alpha, 0);
     assert.equal(z.mean[0], 100);
+
+    // Post-push redo zero_pre (att_0127 at t=2000) must NOT retroactively replace preceding superseded zero_pre (att_0072 at t=1000) for push at t=1200!
+    const causalAtts = [
+        { attemptId: "z_sup", blockId: "P2B_R_mY_in", kind: "zero_pre", accepted: false, rejectReasons: ["Superseded by newer accepted redo"], bootEpoch: 0, deviceMidMs: 1000, capture: { mean: [222, 0, 0, 0, 0, 0] } },
+        { attemptId: "push1", blockId: "P2B_R_mY_in", kind: "sf50_push", accepted: true, bootEpoch: 0, deviceMidMs: 1200, capture: { mean: [500, 0, 0, 0, 0, 0] } },
+        { attemptId: "z_redo", blockId: "P2B_R_mY_in", kind: "zero_pre", accepted: true, rejectReasons: [], bootEpoch: 0, deviceMidMs: 2000, capture: { mean: [888, 0, 0, 0, 0, 0] } },
+    ];
+    const zPush = resolveBlockZero(causalAtts, "P2B_R_mY_in", causalAtts[1], "causal");
+    assert.equal(zPush.preId, "z_sup");
+    assert.equal(zPush.mean[0], 222);
+    // And a later capture at t=2500 in the same epoch uses z_redo, while a different bootEpoch rejects stale epoch zeros
+    const zAfter = resolveBlockZero(causalAtts, "P2B_R_mY_in", 2500, "causal", 0);
+    assert.equal(zAfter.preId, "z_redo");
+    assert.equal(resolveBlockZero(causalAtts, "P2B_R_mY_in", 2500, "causal", 1), null);
 
     // Push opposite to expected direction -> rejected with dominant axis info
     const step = { durationS: 0.25, inputMode: "sf50", kind: "sf50_push" };

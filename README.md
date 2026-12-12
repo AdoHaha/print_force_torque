@@ -24,9 +24,9 @@ Designed for stationary benchtop characterization of soft robotic actuators, con
 | **Observability & Conditioning** | $\sigma_{\min}(H_{\mathrm{FEM}}) = 0.579$, $\kappa_2(H_{\mathrm{FEM}}) = 1.58$ ($L_* = 80\,\mathrm{mm}$) | Six-beam deadweight batch spread `2.91%` peak-to-peak (`CV = 1.27%`); fitted $\kappa_2(D_s^{-1}C_{\mathrm{fit}}) = 1.96$ |
 | **Stiffness & Resonance** | `0.53 MN/m` lateral, `1.27 MN/m` vertical; `176.8 µm` max box travel (`81–84%` of solid PLA); $f_1 = 62.6\,\mathrm{Hz}$ (`2.49 kg` load) | Elastic load redistribution verified via two-housing twist cancellation (`-19.52° -> -0.47°` on `610 g`; `-25.23° -> -0.12°` on `373 g`) |
 | **Level-1 Accuracy (FEM + Deadweights)** | `2.69%` median 64-corner RMS (vs. `17.17%` analytical rigid decoder $D_s\bar A_d$) | **`6.27%`** upper 3-output ($F_z$ `17.2 mN`), **`15.02%`** 6-output on `610 g` build (`7.63%` 6-output on `373 g` sparse build) |
-| **Level-2 Accuracy ($6\times 6$ Gauge Fit)** | Matched 15-station MC DW median: `1.01%` (`1°` aim), `2.49%` (`3°`), `4.05%` (`5°`) + `2.89%` spider-hub transfer | Deadweights ($N=15$): **`7.10%`** 6-output (`5.91%` upper; $F_z$ `72.6 mN`, parasitic $M_z$ `11.3 mN·m`). Held-out $45^\circ$ diagonals ($N=16$, rank-5 total): **`9.18%`** vertical, **`17.80%`** radial (**`2.42%`** $\|F\|_2$ RMS) |
+| **Level-2 Accuracy ($6\times 6$ Gauge Fit)** | CAD-dimple 15-station MC DW median: `1.02%` (`1°` aim), `2.52%` (`3°`), `4.13%` (`5°`; `7.43%` 95th pct); `2.89%` spider-to-flange 64-corner transfer | Deadweights ($N=15$, rank 3): **`7.10%`** 6-output (`5.91%` upper; $F_z$ `72.6 mN`, parasitic $M_z$ `11.3 mN·m`). Held-out $45^\circ$ diagonals ($N=16$; combined external holdout rank 5): **`9.18%`** vertical, **`17.80%`** radial (**`2.42%`** $\|F\|_2$ RMS) |
 | **Tested-Loop Hysteresis & Reseating** | `0.606%` max corotational vs. linear leaf-flexure difference | `9.53 N` / `0.65 N·m` loops: **`0.013%`** ($F_z$, `1.25 mN`) & **`0.097%`** ($M_y$, `0.63 mN·m`) midpoint hyst.; `4×` reseating CV **`0.013% / 0.20%`** |
-| **Noise & DAQ Endurance** | `1.7 mN` / `0.12 mN·m` ideal `5 V`, `10 SPS` ADC limit | **`13.2 mN`** (`6.8–8.0 mN`/axis) & **`0.73 mN·m`** (`0.33–0.56 mN·m`/axis) @ `86.0 Hz` (`3.3 V`); **`5,200,788` frames (`16.8 h`) with `0` spikes, `0` gaps** (`0.17%` 30-min drift, `0.039%` step invariance on `373 g` build) |
+| **Noise & DAQ Endurance** | `1.7 mN` / `0.12 mN·m` ideal `5 V`, `10 SPS` ADC limit | **`13.1 mN`** (`6.8–8.0 mN`/axis) & **`0.73 mN·m`** (`0.33–0.56 mN·m`/axis) median `2.0 s` zero windows (`29.7 mN` / `2.48 mN·m` on `10 s` noise floor) @ `86.16 Hz` (`3.3 V`); **`5,200,788` frames (`16.8 h`) with `0` spikes, `0` gaps** (`0.17%` 30-min drift, `0.039%` step invariance on `373 g` build) |
 
 ![Two-level calibration framework and print-informed 3D continuum FEM](docs/images/calibration_concept_diagram.png)
 
@@ -93,14 +93,16 @@ To run offline instead, serve the repository locally (`python3 -m http.server 80
   ```
 
 ### 4. Reproducing Benchmarks, Simulations & Formal Proofs
-- **Reproduce strictly causal `610 g` benchmark metrics, hysteresis/repeatability & 1,000-trial protocol-matched Monte Carlo sweep:**
+- **Reproduce complete multi-metric metrology (`% FS`, `% Tested`, MAE/RMSE/Max, cross-talk, 15-station & 3-arm yaw LOO, unloaded noise, CAD-dimple Monte Carlo, and hysteresis/repeatability):**
   ```bash
+  python3 bench/scripts/compute_v15_metrology.py
   python3 bench/scripts/verify_benchmark_metrics.py
   ```
-- **Analyze a guided-bench session JSON (or secondary `373 g` datasets):**
+- **Analyze a guided-bench session JSON, secondary `373 g` datasets, or the `16.8 h` creep log:**
   ```bash
   python3 bench/scripts/analyze_m2_bench.py --session bench/data/seat_reinforced_610g_a10/guided_bench_v2_M2_merged_a7_a10.json
   python3 bench/scripts/analyze_m2_bench.py
+  python3 bench/scripts/analyze_creep.py
   ```
 - **Verify symbolic equilibrium, subcell continuum FEM & HX711 shared-clock protocol:**
   ```bash

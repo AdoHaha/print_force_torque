@@ -252,7 +252,8 @@ function handleDeviceReboot(reason) {
         cancelCapture(`ESP32 rebooted mid-capture (${reason}) — capture cancelled cleanly; retry step.`);
     }
     const step = state.steps[state.stepIdx];
-    const hasBlockZero = resolveBlockZero(state.attempts, step.blockId, performance.now(), "causal");
+    const liveDevMs = state.latestFrame ? (state.latestFrame.timeUs / 1000) : null;
+    const hasBlockZero = resolveBlockZero(state.attempts, step.blockId, liveDevMs, "causal", state.bootEpoch);
     if (hasBlockZero && step.kind !== "zero_pre") {
         setQc("warn", `ESP32 reboot detected (${reason})! Recommend redoing ${step.blockId}_z_pre if HX711 power-cycle shifted zero.`);
     }
@@ -430,7 +431,8 @@ function startCapture() {
     if (state.capture) return;
 
     const step = state.steps[state.stepIdx];
-    const zBlock = resolveBlockZero(state.attempts, step.blockId, performance.now(), "causal");
+    const liveDevMs = state.latestFrame ? (state.latestFrame.timeUs / 1000) : null;
+    const zBlock = resolveBlockZero(state.attempts, step.blockId, liveDevMs, "causal", state.bootEpoch);
     if ((step.kind === "beam_load" || step.kind === "dw_load" || step.kind === "sf50_push") && !zBlock) {
         setQc("bad", `Capture this block's Pre-Zero (${step.blockId}_z_pre) first!`);
         return;
@@ -660,7 +662,7 @@ function renderLiveTelemetry() {
     updateConnectionPills();
     const step = state.steps[state.stepIdx];
     const f = state.latestFrame;
-    const zBlock = resolveBlockZero(state.attempts, step.blockId, performance.now(), "causal");
+    const zBlock = resolveBlockZero(state.attempts, step.blockId, f ? (f.timeUs / 1000) : null, "causal", state.bootEpoch);
     const tare = zBlock?.mean ?? null;
 
     el.chGrid.innerHTML = CHANNELS.map((ch, i) => {

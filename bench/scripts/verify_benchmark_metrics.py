@@ -15,12 +15,15 @@ using strictly causal unloaded zeroing (t_zero <= t_load within the same bootEpo
 
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_JSON = ROOT / "bench/data/seat_reinforced_610g_a10/benchmark_verification.json"
+CAD_PTS_CSV = ROOT / "cad/calibration_spider/sf50_calibration_points.csv"
+SPIDER_SPACER_M = 0.00209
 
 L_STAR = 0.08
 S_VEC = np.array([1.0 / L_STAR, 1.0 / L_STAR, 1.0 / L_STAR, 1.0, 1.0, 1.0])
@@ -178,45 +181,64 @@ def main() -> None:
     hyst_lvl1 = eval_loop_and_rep(D_reinf)
     hyst_lvl2 = eval_loop_and_rep(C_fit_sc)
 
-    rng = np.random.default_rng(20261212)
     corners = np.array(np.meshgrid(*[[-1.0, 1.0]] * 6)).T.reshape(-1, 6) * np.array([3.0, 3.0, 5.0, 40.0, 40.0, 80.0])
     H_SI = H_reinf @ np.diag(S_VEC)
 
-    fit_geom = []
+    cad_pts: dict[str, np.ndarray] = {}
+    with open(CAD_PTS_CSV, newline="") as f_csv:
+        for row_csv in csv.DictReader(f_csv):
+            cad_pts[row_csv["point_id"]] = np.array([
+                float(row_csv["x_mm"]) / 1000.0,
+                float(row_csv["y_mm"]) / 1000.0,
+                float(row_csv["dz_mm"]) / 1000.0 + SPIDER_SPACER_M,
+            ], dtype=float)
+
+    fit_geom_cad = []
+    fit_geom_rperp = []
     for a in fit_rows:
         w = np.array(a["wrench"], dtype=float)
         f_mag = float(np.linalg.norm(w[3:]))
         u_nom = w[3:] / f_mag
         r_perp = np.cross(u_nom, w[:3] / f_mag)
-        fit_geom.append((r_perp, u_nom, f_mag))
+        r_cad = cad_pts[a["stationId"]]
+        if not np.allclose(np.cross(r_cad, f_mag * u_nom), w[:3], atol=1e-3):
+            raise AssertionError(f"CAD dimple cross-product mismatch on {a['stepId']}")
+        fit_geom_cad.append((r_cad, u_nom, f_mag))
+        fit_geom_rperp.append((r_perp, u_nom, f_mag))
 
-    mc_results = {}
-    for aim_deg in (0.5, 1.0, 1.5, 3.0, 5.0):
-        aim_rad = np.radians(aim_deg)
-        errs_64, errs_dw = [], []
-        for _ in range(1000):
-            k_true = gains_p0 * rng.uniform(0.985, 1.015, size=6)
-            Q_sim = np.zeros((45, 6))
-            for idx_p, (r_p, u_n, f_m) in enumerate(fit_geom):
-                rand_vec = rng.normal(0.0, 1.0, size=3)
-                perp = rand_vec - np.dot(rand_vec, u_n) * u_n
-                perp /= np.linalg.norm(perp)
-                dtheta = rng.normal(0.0, aim_rad)
-                u_true = u_n * np.cos(dtheta) + perp * np.sin(dtheta)
-                r_true = r_p + rng.normal(0.0, 0.00025, size=3)
-                f_true = max(1.0, f_m + rng.normal(0.0, 0.30))
-                w_true = np.concatenate([np.cross(r_true, f_true * u_true), f_true * u_true])
-                Q_sim[idx_p] = k_true * (H_SI @ w_true + rng.normal(0.0, 0.004, size=6))
-            C_est = np.linalg.lstsq(Q_sim, W_fit, rcond=None)[0].T
-            errs_64.append(scaled_rms((C_est @ ((H_SI @ corners.T).T * k_true[None, :]).T).T, corners))
-            errs_dw.append(scaled_rms((C_est @ ((H_SI @ T_dw.T).T * k_true[None, :]).T).T, T_dw))
+    def run_mc_sweep(geom_list: list[tuple[np.ndarray, np.ndarray, float]], seed: int = 20261212) -> dict:
+        rng_loc = np.random.default_rng(seed)
+        res = {}
+        for aim_deg in (0.5, 1.0, 1.5, 3.0, 5.0):
+            aim_rad = np.radians(aim_deg)
+            errs_64, errs_dw = [], []
+            for _ in range(1000):
+                k_true = gains_p0 * rng_loc.uniform(0.985, 1.015, size=6)
+                Q_sim = np.zeros((45, 6))
+                for idx_p, (r_0, u_n, f_m) in enumerate(geom_list):
+                    rand_vec = rng_loc.normal(0.0, 1.0, size=3)
+                    perp = rand_vec - np.dot(rand_vec, u_n) * u_n
+                    perp /= np.linalg.norm(perp)
+                    dtheta = rng_loc.normal(0.0, aim_rad)
+                    u_true = u_n * np.cos(dtheta) + perp * np.sin(dtheta)
+                    r_true = r_0 + rng_loc.normal(0.0, 0.00025, size=3)
+                    f_true = max(1.0, f_m + rng_loc.normal(0.0, 0.30))
+                    w_true = np.concatenate([np.cross(r_true, f_true * u_true), f_true * u_true])
+                    Q_sim[idx_p] = k_true * (H_SI @ w_true + rng_loc.normal(0.0, 0.004, size=6))
+                C_est = np.linalg.lstsq(Q_sim, W_fit, rcond=None)[0].T
+                errs_64.append(scaled_rms((C_est @ ((H_SI @ corners.T).T * k_true[None, :]).T).T, corners))
+                errs_dw.append(scaled_rms((C_est @ ((H_SI @ T_dw.T).T * k_true[None, :]).T).T, T_dw))
 
-        mc_results[f"{aim_deg:.1f}_deg"] = {
-            "box64_median_pct": float(np.median(errs_64)),
-            "box64_p95_pct": float(np.percentile(errs_64, 95)),
-            "dw15_median_pct": float(np.median(errs_dw)),
-            "dw15_p95_pct": float(np.percentile(errs_dw, 95)),
-        }
+            res[f"{aim_deg:.1f}_deg"] = {
+                "box64_median_pct": float(np.median(errs_64)),
+                "box64_p95_pct": float(np.percentile(errs_64, 95)),
+                "dw15_median_pct": float(np.median(errs_dw)),
+                "dw15_p95_pct": float(np.percentile(errs_dw, 95)),
+            }
+        return res
+
+    mc_cad_results = run_mc_sweep(fit_geom_cad, seed=20261212)
+    mc_rperp_results = run_mc_sweep(fit_geom_rperp, seed=20261212)
 
     out = {
         "strict_causal_zero_sources": sources,
@@ -239,7 +261,9 @@ def main() -> None:
             "level1_fem": hyst_lvl1,
             "level2_fit": hyst_lvl2,
         },
-        "matched_15station_45push_monte_carlo": mc_results,
+        "matched_15station_45push_monte_carlo": mc_cad_results,
+        "cad_dimple_monte_carlo": mc_cad_results,
+        "line_of_action_r_perp_monte_carlo": mc_rperp_results,
     }
     OUT_JSON.write_text(json.dumps(out, indent=2) + "\n")
     print("=== Seat-Reinforced (610 g) Strictly Causal Benchmark Verification ===")

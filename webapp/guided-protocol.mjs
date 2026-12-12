@@ -816,12 +816,52 @@ export function evaluateCaptureWindow(frames, step, opts = {}) {
     };
 }
 
-export function resolveBlockZero(attempts, blockId, captureTimeMs, policy = "causal") {
-    const accepted = attempts.filter(a => a.accepted && a.blockId === blockId);
-    const pre = accepted.filter(a => a.kind === "zero_pre").at(-1) ?? null;
-    const post = accepted.filter(a => a.kind === "zero_post").at(-1) ?? null;
+export function resolveBlockZero(attempts, blockId, captureTimeOrAttempt = null, policy = "causal", targetBootEpoch = null) {
+    const isObj = captureTimeOrAttempt !== null && typeof captureTimeOrAttempt === "object";
+    const captureTimeMs = isObj ? Number(captureTimeOrAttempt.deviceMidMs) : captureTimeOrAttempt;
+    const epoch = isObj ? (captureTimeOrAttempt.bootEpoch ?? 0) : targetBootEpoch;
+    const hasTime = Number.isFinite(captureTimeMs);
+    const sameEpoch = (a) => (epoch === null || epoch === undefined) || ((a.bootEpoch ?? 0) === epoch);
+    const causalOk = (a) => !hasTime || !Number.isFinite(Number(a.deviceMidMs)) || Number(a.deviceMidMs) <= captureTimeMs;
+
+    const blockAccepted = attempts.filter(a => a.accepted && a.blockId === blockId);
+    const post = blockAccepted.filter(a => a.kind === "zero_post" && sameEpoch(a)).at(-1)
+        ?? blockAccepted.filter(a => a.kind === "zero_post").at(-1)
+        ?? null;
+
+    if (policy === "causal") {
+        // 1. Accepted zero_pre in the same block occurring <= target capture in same bootEpoch
+        const pre = blockAccepted.filter(a => a.kind === "zero_pre" && sameEpoch(a) && causalOk(a)).at(-1);
+        if (pre) {
+            return { mean: pre.capture.mean, preId: pre.attemptId, postId: post?.attemptId ?? null, alpha: 0, source: "accepted_block_zero_pre" };
+        }
+        // 2. Clean preceding zero_pre in the same block & bootEpoch that was only superseded by a later redo after the capture
+        const sup = attempts.filter(a =>
+            a.blockId === blockId
+            && a.kind === "zero_pre"
+            && sameEpoch(a)
+            && causalOk(a)
+            && Array.isArray(a.rejectReasons)
+            && a.rejectReasons.length > 0
+            && a.rejectReasons.every(r => String(r).includes("Superseded"))
+        ).at(-1);
+        if (sup) {
+            return { mean: sup.capture.mean, preId: sup.attemptId, postId: post?.attemptId ?? null, alpha: 0, source: "preceding_superseded_block_zero_pre" };
+        }
+        // 3. Latest preceding accepted zero_* of any block in the same bootEpoch
+        const prevAny = attempts
+            .filter(a => a.accepted && String(a.kind ?? "").startsWith("zero_") && sameEpoch(a) && causalOk(a))
+            .sort((x, y) => Number(x.deviceMidMs) - Number(y.deviceMidMs))
+            .at(-1);
+        if (prevAny) {
+            return { mean: prevAny.capture.mean, preId: prevAny.attemptId, postId: null, alpha: 0, source: "latest_preceding_accepted_zero" };
+        }
+        return null;
+    }
+
+    const pre = blockAccepted.filter(a => a.kind === "zero_pre").at(-1) ?? null;
     if (!pre) return null;
-    if (policy === "causal" || !post || !Number.isFinite(captureTimeMs)) {
+    if (!post || !hasTime) {
         return { mean: pre.capture.mean, preId: pre.attemptId, postId: post?.attemptId ?? null, alpha: 0 };
     }
     // Never bracket across an ESP32 reboot where deviceMidMs reset to 0!
@@ -914,11 +954,11 @@ export function computeBeamPrecalSummary(attempts) {
     };
 }
 
-export function summarizeDwSet(rows, accepted, C, zeroPolicy = "causal") {
+export function summarizeDwSet(rows, allAttempts, C, zeroPolicy = "causal") {
     if (!C || !rows.length) return null;
     const preds = [], truths = [], byStation = {};
     for (const a of rows) {
-        const z = resolveBlockZero(accepted, a.blockId, a.deviceMidMs, zeroPolicy);
+        const z = resolveBlockZero(allAttempts, a.blockId, a, zeroPolicy);
         if (!z || !a.wrench) continue;
         const p = applyCalibration(a.capture.mean, z.mean, C);
         preds.push(p);
@@ -997,7 +1037,7 @@ export function computeLiveScorecard(attempts, config = DEFAULT_CONFIG, zeroPoli
     const kcal = accepted.filter(a => a.role === "route1a_gain" && a.kind === "dw_load").at(-1);
     let kRoute1a = null;
     if (kcal) {
-        const z = resolveBlockZero(accepted, kcal.blockId, kcal.deviceMidMs, zeroPolicy);
+        const z = resolveBlockZero(attempts, kcal.blockId, kcal, zeroPolicy);
         if (z) {
             const wUnit = geometryEstimatePerBeam(kcal.capture.mean, z.mean, signs, Array(6).fill(1), modelKey);
             kRoute1a = Math.abs(wUnit[5] / kcal.wrench[5]);
@@ -1012,9 +1052,9 @@ export function computeLiveScorecard(attempts, config = DEFAULT_CONFIG, zeroPoli
     let route2 = null;
     if (fitTrials.length >= 6) {
         try {
-            // Convert each fit trial to delta counts using its own block zero, then pass synthetic zero=0 to fitCalibration
+            // Convert each fit trial to delta counts using its own strictly causal block zero, then pass synthetic zero=0 to fitCalibration
             const deltaTrials = fitTrials.map(a => {
-                const z = resolveBlockZero(accepted, a.blockId, a.deviceMidMs, zeroPolicy);
+                const z = resolveBlockZero(attempts, a.blockId, a, zeroPolicy);
                 if (!z) throw new Error(`Missing pre-zero for block ${a.blockId}`);
                 return {
                     role: "fit",
@@ -1034,7 +1074,7 @@ export function computeLiveScorecard(attempts, config = DEFAULT_CONFIG, zeroPoli
         if (!C || !rows.length) return null;
         const preds = [], truths = [];
         for (const a of rows) {
-            const z = resolveBlockZero(accepted, a.blockId, a.deviceMidMs, zeroPolicy);
+            const z = resolveBlockZero(attempts, a.blockId, a, zeroPolicy);
             if (!z) continue;
             preds.push(applyCalibration(a.capture.mean, z.mean, C));
             truths.push(a.wrench);
@@ -1058,8 +1098,8 @@ export function computeLiveScorecard(attempts, config = DEFAULT_CONFIG, zeroPoli
     const evalC = C_r2 ?? C_r1b ?? C_r1a ?? matrixRoute1a(signs, 22800, modelKey);
     // For Flush-vs-Spaced A/B, always evaluate with fixed FEM decoder (R1b preferred, else R1a/nominal)
     const abC = C_r1b ?? C_r1a ?? matrixRoute1a(signs, 22886.1, modelKey);
-    const flushSum = summarizeDwSet(flushAb, accepted, abC, zeroPolicy);
-    const spacedSum = summarizeDwSet(dwHoldout, accepted, abC, zeroPolicy);
+    const flushSum = summarizeDwSet(flushAb, attempts, abC, zeroPolicy);
+    const spacedSum = summarizeDwSet(dwHoldout, attempts, abC, zeroPolicy);
     const flushVsSpaced = {
         decoder: C_r1b ? "Route 1b (Phase 0 + M2 FEM)" : (C_r1a ? "Route 1a (k_DW + M2 FEM)" : "Nominal M2 FEM"),
         flush: flushSum,
@@ -1081,7 +1121,7 @@ export function computeLiveScorecard(attempts, config = DEFAULT_CONFIG, zeroPoli
             const accW = Array(6).fill(0);
             let n = 0;
             for (const a of rows) {
-                const z = resolveBlockZero(accepted, a.blockId, a.deviceMidMs, zeroPolicy);
+                const z = resolveBlockZero(attempts, a.blockId, a, zeroPolicy);
                 if (!z || !a.referenceForceN) continue;
                 const w = applyCalibration(a.capture.mean, z.mean, evalC);
                 for (let i = 0; i < 6; i++) accW[i] += w[i] / a.referenceForceN;
