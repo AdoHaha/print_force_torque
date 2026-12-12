@@ -1,5 +1,5 @@
 // Unified 3-Tier Guided Bench & Calibration Protocol Core (DOM-free, unit-tested).
-// Implements the Codex-audited procedure from notes/m2-nominal-calibration-protocol.md
+// Implements the three-stage guided calibration & quality-control protocol
 // and notes/beam-precalibration-guide.md:
 //   Phase 0: Pre-assembly 6-beam deadweight pre-calibration (Route 1b: K = diag(k_1..k_6))
 //   Phase 1: Dedicated C0 Route-1a gain + 22-step centered deadweight benchmark (zero typing)
@@ -488,7 +488,7 @@ export function buildProtocolSteps(config = DEFAULT_CONFIG) {
     // =========================================================================
     // PHASE 2: Human-Friendly V2-Collimated 6-Axis Spider Sweep + Untouched V_Q
     // =========================================================================
-    // Every clip placement has its own z_pre and z_post (Codex P0 clip-weight tare!).
+    // Every clip placement has its own z_pre and z_post (causal per-clip weight tare).
     // Bands are broad and human-friendly (no exact target N required!).
     const addSpiderBlock = (blockId, stationId, clipType, orientation, bands, role = "fit", extraNote = "") => {
         const pt = DIMPLE_BY_ID[stationId];
