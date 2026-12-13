@@ -51,30 +51,40 @@ if os.path.isfile("python3"):
     os.environ.setdefault("PYPARDISO_MKL_RT", "python3")
 
 SCRIPT = Path(__file__).resolve()
-V13_DIR = SCRIPT.parents[1]
-ROOT = V13_DIR.parents[1]
-DATA_OUT = V13_DIR / "data" / "spider_effect_study.json"
-FIG_PNG = V13_DIR / "figures" / "spider_mechanics_effect.png"
-FIG_PDF = V13_DIR / "figures" / "spider_mechanics_effect.pdf"
+SIM_DIR = SCRIPT.parent
+ROOT = SIM_DIR.parent
+V13_DIR = SIM_DIR
+DATA_OUT = SIM_DIR / "data" / "spider_contact_study.json"
+FIG_PNG = ROOT / "docs" / "images" / "spider_mechanics_effect.png"
+FIG_PDF = SIM_DIR / "data" / "spider_mechanics_effect.pdf"
+DECK_STEP_PATH = ROOT / "cad" / "sensor_m2" / "parts" / "deck.step"
+SPIDER_STEP_PATH = ROOT / "cad" / "calibration_spider" / "step" / "deck_cal_spider.step"
 
-sys.path[:0] = [
-    str(ROOT / "v2"),
-    str(ROOT / "paper/v1/scripts"),
-    str(ROOT / "paper/v1.1/scripts"),
-]
+sys.path[:0] = [str(SIM_DIR)]
 
-import gmsh
+import itertools
 import numpy as np
-import open3d as o3d
 from scipy.linalg import block_diag
 from scipy.sparse import bmat, coo_matrix, csc_matrix, csr_matrix, triu
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 
-import nested_2tier_compact as c
-from compact_sofa_anisotropy import tensor as pla_tensor_MPa
-import infill_15pct_study as fem15
-import infill_pareto_study as pareto
+try:
+    import gmsh
+    import open3d as o3d
+    import nested_2tier_compact as c
+    from compact_sofa_anisotropy import tensor as pla_tensor_MPa
+    import infill_15pct_study as fem15
+    import infill_pareto_study as pareto
+    HAS_FEM_REBUILD_DEPS = True
+except Exception:
+    gmsh = None
+    o3d = None
+    c = None
+    pla_tensor_MPa = None
+    fem15 = None
+    pareto = None
+    HAS_FEM_REBUILD_DEPS = False
 
 try:
     from pypardiso import PyPardisoSolver
@@ -83,12 +93,12 @@ except Exception:
     HAS_PARDISO = False
 
 # --- Dimensional & Material Constants ---
-Z_DECK_TOP = c.DECK_Z1            # 104.7 mm
+Z_DECK_TOP = 104.7                # mm
 Z_SPIDER_MID = Z_DECK_TOP + 6.0   # 110.7 mm
 Z_SPIDER_TOP = Z_DECK_TOP + 12.0  # 116.7 mm
 HUB_R_SPIDER = 47.0               # mm
 HUB_R_DECK_FEM = 52.0             # mm (existing deck_support cutoff)
-BOLT_R_CIRCLE = c.CENTER_BOLT     # 40.0 mm
+BOLT_R_CIRCLE = 40.0              # mm (Ø80 mm M6 flange bolt circle)
 BOLT_ANGLES_DEG = (0.0, 60.0, 120.0, 180.0, 240.0, 300.0)
 BOLT_PAD_R = 7.5                  # mm around M6 hole center (Ø15 mm washer/head clamp zone)
 BOLT_HOLE_R = 3.3                 # mm (Ø6.6 mm clearance bore)
@@ -106,7 +116,8 @@ ORTHO_RATIO = 0.80                # Ez / Exy transverse-isotropic ratio from com
 # Deadweight stack (A = 881.0 g, Ø40.27 mm; B = 486.1 g, Ø43.86 mm; steel rho ~ 7.85 g/cm3)
 DW_MASS_A_G = 881.0
 DW_MASS_B_G = 486.1
-DW_FORCE_AB_N = (DW_MASS_A_G + DW_MASS_B_G) * 1e-3 * c.G  # 13.40667 N
+G_STD = c.G if c is not None else 9.80665
+DW_FORCE_AB_N = (DW_MASS_A_G + DW_MASS_B_G) * 1e-3 * G_STD  # 13.40667 N
 DW_R_MM = 68.0
 # Cylinder heights from steel density (7.85 g/cm3):
 #   h_A = 881 / (7.85 * pi * 2.0135^2) = 8.81 cm = 88.1 mm? Wait: check photo & steel density:
@@ -1977,15 +1988,95 @@ def make_figure(data: dict):
     print(f"\nSaved figures: {FIG_PNG} and {FIG_PDF}", flush=True)
 
 
+def verify_standalone_spider_contact_release() -> None:
+    """Standalone clean-checkout verification of CAD STEP digests, 7 Spider contact
+    mounting options, 15- vs 17-station 64-corner transfer, and explicit 2.09 mm gap invariance.
+    """
+    assert DATA_OUT.is_file(), f"Missing persisted spider contact study JSON: {DATA_OUT}"
+    assert DECK_STEP_PATH.is_file(), f"Missing Deck STEP: {DECK_STEP_PATH}"
+    assert SPIDER_STEP_PATH.is_file(), f"Missing Spider STEP: {SPIDER_STEP_PATH}"
+
+    data = json.loads(DATA_OUT.read_text())
+    src_sha = data["metadata"]["sources_sha256"]
+    assert sha256_file(DECK_STEP_PATH) == src_sha["deck.step"], "deck.step SHA-256 mismatch!"
+    assert sha256_file(SPIDER_STEP_PATH) == src_sha["deck_cal_spider.step"], "deck_cal_spider.step SHA-256 mismatch!"
+
+    md = data["mechanism_d"]
+    opt2 = md["opt2_4w20_flush_unilat"]
+    opt4 = md["opt4_4w20_hub_spacer"]
+    assert abs(float(opt2["spider_invols_to_rigid_flange_rms_pct"]) - 8.108) < 0.01
+    assert abs(float(opt4["spider_invols_to_rigid_flange_rms_pct"]) - 2.893) < 0.01
+
+    print("=== Coupled Top Deck + Calibration Spider Contact FEM Standalone Verification ===")
+    print(f"  CAD STEP SHA-256 Verified: deck.step ({src_sha['deck.step'][:16]}...), deck_cal_spider.step ({src_sha['deck_cal_spider.step'][:16]}...)")
+    for k in (
+        "opt1_2w15_flush_unilat", "opt2_4w20_flush_unilat", "opt3_100_flush_unilat",
+        "opt4_4w20_hub_spacer", "opt5_100_hub_spacer", "opt6_4w20_al_hub_spacer", "opt7_al_spider_hub_only",
+    ):
+        v = md[k]
+        print(
+            f"  {k:25s}: Nom={v['nominal_64corner_rms_pct']:5.2f}% | "
+            f"Fwd-Inv={v['spider_cal_to_rigid_flange_rms_pct']:5.2f}% | "
+            f"Inv-OLS={v['spider_invols_to_rigid_flange_rms_pct']:5.2f}% | "
+            f"DW_rot={v['dw_mx_my_azimuth_rot_deg']:+6.3f} deg"
+        )
+
+    supp = data.get("station_response_and_explicit_gap_supplement")
+    if supp:
+        box = np.array(
+            [np.array([3.0 / 0.08, 3.0 / 0.08, 5.0 / 0.08, 40.0, 40.0, 80.0]) * np.array(s)
+             for s in itertools.product((-1.0, 1.0), repeat=6)]
+        ).T  # (6, 64)
+        H_r52 = np.array(supp["H_rigid_r52"], dtype=float)
+        sts = supp["stations"]
+        B_fl = np.array(supp["B_opt2_4w20_flush_unilat_N"], dtype=float)
+        B_hb = np.array(supp["B_opt4_4w20_hub_r47_unilat_N"], dtype=float)
+        B_g0 = np.array(supp["B_opt4_4w20_explicit_g0_2p09mm_unilat_N"], dtype=float)
+        max_g0_diff = float(np.max(np.abs(B_hb - B_g0)))
+        max_outer_f = max(float(v) for v in supp["explicit_g0_2p09mm_outer_lobe_forces_by_station_N"].values())
+        assert max_g0_diff < 1e-13 and max_outer_f == 0.0
+
+        idx_17 = [i for i, s in enumerate(sts) if s["kind"] in ("sf50_z", "sf50_r", "sf50_t")]
+        idx_15 = [i for i in idx_17 if sts[i]["id"] not in ("T_pY_ccw", "T_pY_cw")]
+
+        def _transfer_64c(B_m, idx_l):
+            W_s = np.column_stack([np.array(sts[i]["w_scaled"], dtype=float) for i in idx_l])
+            C_inv = W_s @ np.linalg.pinv(B_m[:, idx_l])
+            C_fwd = np.linalg.inv(B_m[:, idx_l] @ np.linalg.pinv(W_s))
+            err_inv = float(100.0 * np.linalg.norm((C_inv @ H_r52 - np.eye(6)) @ box) / np.linalg.norm(box))
+            err_fwd = float(100.0 * np.linalg.norm((C_fwd @ H_r52 - np.eye(6)) @ box) / np.linalg.norm(box))
+            return err_inv, err_fwd
+
+        (fl_17, fl_17_fw), (fl_15, fl_15_fw) = _transfer_64c(B_fl, idx_17), _transfer_64c(B_fl, idx_15)
+        (hb_17, hb_17_fw), (hb_15, hb_15_fw) = _transfer_64c(B_hb, idx_17), _transfer_64c(B_hb, idx_15)
+        max_shift_pp = max(abs(fl_15 - fl_17), abs(fl_15_fw - fl_17_fw), abs(hb_15 - hb_17), abs(hb_15_fw - hb_17_fw))
+        assert max_shift_pp < 0.006
+        print(
+            f"  Same-Mesh 17-st vs 15-st : Flush Inv-OLS {fl_17:.4f}% -> {fl_15:.4f}% (Fwd-Inv {fl_17_fw:.4f}% -> {fl_15_fw:.4f}%) | "
+            f"Hub Inv-OLS {hb_17:.4f}% -> {hb_15:.4f}% (Fwd-Inv {hb_17_fw:.4f}% -> {hb_15_fw:.4f}%; max shift {max_shift_pp:.4f} pp < 0.006 pp)"
+        )
+        print(
+            f"  Explicit g0=2.09 mm Check: max |B_r47 - B_g0| = {max_g0_diff:.2e} N, outer-lobe force = {max_outer_f:.1f} N"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plot-only", action="store_true", help="Redraw figures from existing JSON")
+    parser.add_argument("--rebuild-fem", action="store_true", help="Re-run full 3D conforming Gmsh + Signorini contact solves from scratch")
     args = parser.parse_args()
+
+    if not (args.plot_only or args.rebuild_fem):
+        verify_standalone_spider_contact_release()
+        return
 
     if args.plot_only:
         data = json.loads(DATA_OUT.read_text())
         make_figure(data)
         return
+
+    if not HAS_FEM_REBUILD_DEPS:
+        raise RuntimeError("Full 3D mesh rebuild (--rebuild-fem) requires gmsh, open3d, and FEM mesher helpers.")
 
     t_start = time.time()
     print_373g_path = V13_DIR / "data" / "print_373g_fem_model.json"

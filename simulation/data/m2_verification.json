@@ -28,6 +28,24 @@
     "sigma_max_ideal": 0.9403633590147733,
     "kappa_ideal": 1.6287571153897202
   },
+  "infill_pareto_29solve_check": {
+    "n_fem_solves": 29,
+    "n_unique_configs": 15,
+    "sweep_mesh_tetrahedra": 152557,
+    "solid_travel_um": 137.66662561176304,
+    "m2_mass_fem_g": 602.2388415461496,
+    "m2_travel_linear_power_um": [
+      163.536424916899,
+      170.50255617229772
+    ],
+    "m2_eta_u_recovery_pct_range": [
+      80.74,
+      84.18
+    ],
+    "m2_mass_saved_vs_4w60_g": 198.77,
+    "m2_coarse_ligament_pct_rated_gamma133": 66.6607,
+    "m2_coarse_base_shell_P1_MPa_gamma133": 9.9155
+  },
   "m2_monte_carlo_500": {
     "m2_model_430k": {
       "filament_g_fem": 601.0405846227155,

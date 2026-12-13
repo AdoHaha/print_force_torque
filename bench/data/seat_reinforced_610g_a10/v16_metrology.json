@@ -43,7 +43,7 @@
       "accepted_block_zero_pre": 73,
       "preceding_superseded_block_zero_pre": 3
     },
-    "calibration_profiles_C06": {
+    "calibration_profiles": {
       "C_fit_raw_delta_r_SI_per_cnt": [
         [
           5.990765502575544e-07,
@@ -205,7 +205,10 @@
       "strict_causal_profile_relpath": "webapp/profiles/seat_reinforced_610g_calibration.json",
       "legacy_block_id_profile_relpath": "webapp/profiles/seat_reinforced_610g_blockid_legacy.json",
       "expected_strict_causal_sha256": "634bfa1aa3eb41ed5cbd190eec1a4032ebe43ffe57a812cf513a11e2ab63ba6e",
-      "expected_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc"
+      "expected_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc",
+      "verified_strict_causal_sha256": "634bfa1aa3eb41ed5cbd190eec1a4032ebe43ffe57a812cf513a11e2ab63ba6e",
+      "max_profile_vs_C_fit_diff": 3.1519154758516583e-18,
+      "verified_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc"
     }
   },
   "section1_literature_synchronized_performance": {
@@ -4927,7 +4930,7 @@
               "lower3_share_pct": 45.78083520220725
             }
           },
-          "level1a_fem_1wt_dedicated": {
+          "level1a_fem_1wt_insample_centered": {
             "n_trials": 15,
             "per_axis_physical": {
               "axes": [
@@ -5530,10 +5533,11 @@
               "lower3_share_pct": 21.619851664313636
             }
           }
-        }
+        },
+        "single_weight_gain_note": "The 373.3 g fixture_bench session did not record a separate dedicated gain-only trial; level1a_fem_1wt_insample_centered fits scalar k0 on its 3 centered C0 deadweight trials (unlike the 610 g build, which uses dedicated non-holdout P1_0_kcal_C0_2w_gain)."
       }
     },
-    "paperjury_i02_reconciliation": {
+    "strict_causal_vs_block_id_reconciliation": {
       "k0_1wt_dedicated_P1_0_cnt_per_N": 22769.549159733422,
       "k0_1wt_c0_holdout_ref_cnt_per_N": 22772.617249689705,
       "dw_holdout_lvl1a_dedicated_e_rms_pct": 15.023375390031275,
@@ -6819,7 +6823,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     },
     "synthesized_differential_My_deadweight_N2": {
       "n_trials": 2,
@@ -7006,7 +7010,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     },
     "cardinal_vertical_tipping_Mx_pushes_N6": {
       "n_trials": 6,
@@ -11251,7 +11255,7 @@
         "upper3_share_pct": 4.838580150072215,
         "lower3_share_pct": 95.1614198499278
       },
-      "paperjury_rounded_table_s5_check": {
+      "rounded_table_s5_check": {
         "rounded_rmse_SI": [
           0.0446,
           0.0348,
@@ -11282,7 +11286,8 @@
         "position_jitter_sd_mm": 0.25,
         "ocr_force_sd_N": 0.3,
         "bridge_noise_sd_N_equiv": 0.004,
-        "hub_spacer_mm": 2.09
+        "hub_spacer_mm": 2.09,
+        "static_gain_cancellation_note": "In full-rank Level-2 direct OLS calibration, static diagonal channel gain scaling K = diag(k_true) applies identically to calibration and test measurements (Q = B K), canceling algebraically (W^T (K B^T)^+ K B_test^T = W^T (B^T)^+ B_test^T); residual error is governed by aiming, dimple position, reference-force, and bridge-readout perturbations."
       },
       "cad_dimple_monte_carlo": {
         "geometry_model": "Perturbs force direction u_true about actual CAD dimple coordinate r_cad (from sf50_calibration_points.csv + 2.09 mm spacer).",
@@ -11353,6 +11358,16 @@
             "dw15_p95_pct": 7.419309576738458
           }
         }
+      },
+      "route1_500trial_64corner_single_weight_provenance": {
+        "source_script": "simulation/verify_m2_and_symbolic.py",
+        "seed": 20261208,
+        "n_trials": 500,
+        "assumptions": "\u00b15% uniform load-cell gain scatter, single 0.5 kg (4.903 N) centered deadweight gain calibration, 0.02 N channel readout noise across the 64 full-scale load-box corners",
+        "analytical_rigid_decoder_median_pct": 17.169015397807147,
+        "analytical_rigid_decoder_p95_pct": 18.43435738838116,
+        "print_informed_fem_1wt_decoder_median_pct": 2.694750950497623,
+        "print_informed_fem_1wt_decoder_p95_pct": 3.7198593519277847
       }
     }
   },
@@ -11365,7 +11380,7 @@
       "accepted_frames": 20326,
       "rejected_or_superseded_frames": 2592,
       "anomalous_jump_criterion_cnt": 1000.0,
-      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames (audit M-03).",
+      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames.",
       "by_category": {
         "pre_mask_minus_one_trigger": [
           {
@@ -12195,10 +12210,15 @@
         "Fy (mN)",
         "Fz (mN)"
       ],
-      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12).",
+      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures (23 zero_pre + 23 zero_post + 1 zero_mid). Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside.",
       "level2_strict_causal_Cfit": {
         "short_zero_windows_47x2s": {
           "n_windows": 47,
+          "window_counts_by_kind": {
+            "zero_pre": 23,
+            "zero_post": 23,
+            "zero_mid": 1
+          },
           "median_frames_per_window": 173.0,
           "median_duration_s": 1.9955809999992198,
           "frame_decoded_undetrended_ddof1": {
@@ -12328,6 +12348,11 @@
       "level1_fem_kbeam": {
         "short_zero_windows_47x2s": {
           "n_windows": 47,
+          "window_counts_by_kind": {
+            "zero_pre": 23,
+            "zero_post": 23,
+            "zero_mid": 1
+          },
           "median_frames_per_window": 173.0,
           "median_duration_s": 1.9955809999992198,
           "frame_decoded_undetrended_ddof1": {
@@ -12980,7 +13005,7 @@
         "daq_hardware": "2x HX711 24-bit ADCs + Arduino Nano -> PC offline MLP neural network",
         "sampling_rate_hz": null,
         "sampling_rate_detail": "HX711 sampling rate unreported in paper (~2,000 raw samples logged per static hanging-weight condition)",
-        "range_force_N": "2D force only (0 to 38.2 N hanging weights across \u00b190 deg)",
+        "range_force_N": "2D force only (0 to 3,895 g [~38.2 N] principal hanging-weight schedule across \u00b190 deg)",
         "range_moment_Nm": "None (2-DOF force only)",
         "reported_error_conventions": [
           "Per-axis Absolute RMSE (N) under full 73-condition training; % FS max RMSE under 9-condition subset training"
@@ -13053,9 +13078,9 @@
         "range_force_N": "\u00b111 to \u00b120",
         "range_moment_Nm": "\u00b10.25 to \u00b10.50",
         "reported_error_conventions": [
-          "Error histograms normalized to maximum reference load (% of full range) vs Sunrise M3207"
+          "Error histograms normalized to maximum reference load (% of full reference range) vs Sunrise M3207"
         ],
-        "headline_accuracy": "Most samples <2% of full range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%"
+        "headline_accuracy": "Most samples <2% of full reference range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%"
       },
       {
         "key": "yuan2015serial",
@@ -13101,22 +13126,38 @@
       },
       {
         "key": "ouyangHowe2020fiducial",
-        "citation": "Ouyang & Howe (2020), IEEE ICRA, pp. 2677\u20132683",
+        "citation": "Rui Ouyang & Robert D. Howe (2020), IEEE ICRA, pp. 2677\u20132683",
         "category": "Low-cost (<$50) 3D-printed platform on 4 metal springs with USB webcam fiducial tracking",
         "daq_hardware": "Low-cost USB webcam (640x480) tracking 2 fiducial targets",
         "sampling_rate_hz": 25.0,
-        "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15\u201333 fps across 3 tested webcams vs 125 Hz OptoForce reference)",
+        "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15\u201333 fps across 3 tested webcams vs 125 Hz OptoForce HEX-58-RE-400N 6-axis reference)",
         "range_force_N": "Demonstrated low-force prototype (~\u00b11 N range)",
         "range_moment_Nm": "Demonstrated low-moment compliant spring prototype",
         "reported_error_conventions": [
-          "Compound-loading R^2 against OptoForce reference"
+          "Compound-loading R^2 against OptoForce HEX-58-RE-400N 6-axis reference sensor"
         ],
-        "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz; camera frame rate limits bandwidth to 25 Hz"
+        "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz under compound loading; camera frame rate limits bandwidth to 25 Hz"
       }
     ]
   },
-  "section5_paperjury_round2_v16_verification": {
-    "I01_15station_loo_table2": {
+  "section5_v16_extended_verifications": {
+    "loo_15station_and_cardinal_fit_mae": {
+      "cardinal_fit_45push_lvl2_mae_SI": [
+        0.06090210247249922,
+        0.0690946529087926,
+        0.0343824889832669,
+        0.3742059755671984,
+        0.6205816394258246,
+        0.545875691231879
+      ],
+      "cardinal_fit_45push_lvl2_mae_rounded_3dp": [
+        0.061,
+        0.069,
+        0.034,
+        0.374,
+        0.621,
+        0.546
+      ],
       "strict_causal_pooled_45push_rmse_SI": [
         0.2270323603111436,
         0.24563015629364585,
@@ -13143,7 +13184,7 @@
       ],
       "strict_causal_mean_pct_modeled_fs": 3.9517096907704072,
       "strict_causal_mean_pct_tested_unrounded_a10": 4.714881735402542,
-      "strict_causal_mean_pct_tested_paperjury_alt": 4.711729617906003,
+      "strict_causal_mean_pct_tested_alt_raw_max": 4.711729617906003,
       "strict_causal_mean_pct_tested_caption_3sig": 4.712745779923034,
       "strict_causal_e_rms_6axis_pct": 16.035460410607644,
       "legacy_block_id_pooled_45push_rmse_SI": [
@@ -13155,10 +13196,9 @@
         1.0627873450114378
       ],
       "legacy_block_id_mean_pct_modeled_fs": 3.9516018272026177,
-      "legacy_block_id_e_rms_6axis_pct": 16.033637575670383,
-      "root_cause_note": "compute_v15_metrology.py already produced the exact strict-causal pooled 45-push LOO values [0.227, 0.246, 0.069, 0.847, 1.249, 1.068], 3.95% FS, 4.71% Tested, and 16.03546% E_RMS; v1.5 Table 2 line 330 retained stale pre-regeneration per-axis components while updating only the 3.95% FS mean."
+      "legacy_block_id_e_rms_6axis_pct": 16.033637575670383
     },
-    "I02_3arm_tangential_yaw_loo": {
+    "tangential_3arm_yaw_loo_table_s6": {
       "table2_row_pooled_18push_6axis_rmse_rounded_3dp": [
         0.101,
         0.072,
@@ -13245,7 +13285,7 @@
         }
       ]
     },
-    "I03_I04_coordinate_twist_and_cross_housing": {
+    "coordinate_twist_and_cross_housing": {
       "primary_estimator_definition": "Joint ordinary-least-squares regression of predicted tipping moments [M_hat_x, M_hat_y] on reference [M_x, M_y, F_z] without intercept across all N=15 deadweight trials (B = ([M_hat_x, M_hat_y]^T [M_x, M_y, F_z]) ([M_x, M_y, F_z]^T [M_x, M_y, F_z])^-1 in R^{2x3}), followed by the 2D polar-decomposition rotation angle theta_twist = atan2(B_21 - B_12, B_11 + B_22) of the leading 2x2 tipping block.",
       "pure_fem_to_fem_leading_2x2_polar_rotation_deg": {
         "sparse_plant_decoded_by_reinf_fem_deg": -6.407966877052157,
@@ -13464,6 +13504,8 @@
             0.12335275480416044
           ]
         },
+        "matched_sparse_fem_rounded_3dp_deg": -0.122,
+        "matched_sparse_fem_rounded_2dp_deg": -0.12,
         "crossed_reinf_fem": {
           "3pred_Mx_My_Fz_no_intercept_deg": -6.451023840552757,
           "2pred_Mx_My_no_intercept_deg": -6.66100667861996,
@@ -13595,7 +13637,7 @@
           3.900442417013296
         ]
       },
-      "fixture_and_registration_confounders_I03": {
+      "fixture_and_registration_confounders": {
         "fem_modeled_flush_spider_dw_azimuth_rot_deg": 2.426,
         "fem_modeled_hub_spacer_dw_azimuth_rot_deg": 2.698,
         "fem_modeled_spacer_only_twist_shift_deg": 0.2719999999999998,
@@ -13636,40 +13678,43 @@
         "scope_note": "The two physical builds differed simultaneously in internal slicer geometry, spider interface (flush on 373.3 g vs 2.09 mm central hub spacer on 610 g, modeled spacer-only twist difference +0.272 deg), beam remounting, and unpinned M6 clearance holes (+/-0.43 deg centered to +/-0.86 deg opposed play)."
       }
     },
-    "I06_spider_contact_fem_audit": {
-      "protocol_summary": "Coupled 60,136-tet Top Deck + Calibration Spider Signorini contact solves are evaluated at the modeled cardinal spider calibration stations (17 modeled stations: C0 + 4 vertical + 4 radial + 8 tangential), fitted via direct inverse OLS C_inv = W @ pinv(B) (and forward inverse H_eff^-1), and evaluated across the 64 full-scale load-box corners against the bare rigid-flange sensor reference H_rigid(r < 52 mm).",
-      "flush_4w20_opt2_17station": {
+    "spider_contact_fem_17_vs_15_and_gap_audit": {
+      "protocol_summary": "Coupled ~60,136-tet Top Deck + Calibration Spider Signorini contact solves are evaluated at the modeled cardinal spider calibration stations (17 modeled stations: C0 + 4 vertical + 4 radial + 8 tangential), fitted via direct inverse OLS C_inv = W @ pinv(B) (and forward inverse H_eff^-1), and evaluated across the 64 full-scale load-box corners against the bare rigid-flange sensor reference H_rigid(r < 52 mm).",
+      "flush_4w20_opt2_17station_principal": {
         "route2_invols_64corner_rms_pct": 8.108,
         "fwd_inv_64corner_rms_pct": 8.612,
         "nominal_64corner_rms_pct": 7.255
       },
-      "hub_spacer_4w20_opt4_17station": {
+      "hub_spacer_4w20_opt4_17station_principal": {
         "route2_invols_64corner_rms_pct": 2.893,
         "fwd_inv_64corner_rms_pct": 2.642,
         "nominal_64corner_rms_pct": 2.733
       },
-      "bench_15station_vs_17station_fem_check": {
+      "bench_15station_vs_17station_same_mesh_dynamic_check": {
         "omitted_bench_stations": [
           "T_pY_ccw",
           "T_pY_cw"
         ],
         "flush_4w20_17st_vs_15st_invols_pct": [
-          8.115,
-          8.1161
+          8.112402206165834,
+          8.113468569032701
         ],
         "flush_4w20_17st_vs_15st_fwd_inv_pct": [
-          8.6181,
-          8.6188
+          8.616868710017824,
+          8.617424683716937
         ],
         "hub_spacer_4w20_17st_vs_15st_invols_pct": [
-          2.8874,
-          2.8926
+          2.892988645953748,
+          2.8980240486400364
         ],
         "hub_spacer_4w20_17st_vs_15st_fwd_inv_pct": [
-          2.6355,
-          2.6404
+          2.6415929243149,
+          2.646325509832794
         ],
-        "max_15st_vs_17st_shift_pp": 0.0052
+        "flush_invols_shift_pp": 0.00106636286686701,
+        "hub_spacer_invols_shift_pp": 0.005035402686288215,
+        "max_15st_vs_17st_shift_pp": 0.005035402686288215,
+        "gmsh_multithreaded_remesh_note": "Multi-threaded Gmsh 3D Delaunay meshing (General.NumThreads=4) introduces ~0.004-0.006 pp realization variation between independent mesh builds (e.g., archived mechanism_d 8.108% / 2.893% vs persisted 22-station supplement mesh 8.1124% / 2.8930%); evaluating 17-station and 15-station refits dynamically on the identical persisted 22-station mesh isolates the exact station-omission effect to 0.0050 pp (< 0.006 pp)."
       },
       "hub_spacer_contact_radius_and_gap_audit": {
         "modeled_active_contact_restriction": "6 M6 bolt pads (r_bolt <= 7.5 mm, 216 tied pairs) + unilateral Signorini non-penetration within central hub r <= 47.05 mm (458 pairs); outer lobe pairs (r > 47.05 mm, 436 pairs) unconstrained",
@@ -13677,13 +13722,13 @@
         "worst_closure_station": "Z_pY_dn",
         "physical_spacer_thickness_um": 2090.0,
         "explicit_g0_2p09mm_signorini_outer_lobe_force_N": 0.0,
-        "explicit_g0_2p09mm_vs_r47_max_bridge_diff_N": 2.7756e-16,
+        "explicit_g0_2p09mm_vs_r47_max_bridge_diff_N": 3.552713678800501e-15,
         "flat_cad_min_loaded_clearance_mm": 2.0503,
         "physical_caveat": "Positive loaded clearance (2.050 mm on flat CAD under 25 N station loads) is a nominal continuum prediction; physical outer-lobe air gap under load was not feeler-gauged against FFF warpage."
       }
     },
-    "I08_I14_coarse_stress_and_modal_62p6Hz": {
-      "infill_sweep_coarse_mesh_I08": {
+    "coarse_stress_and_modal_62p6Hz": {
+      "infill_sweep_coarse_mesh": {
         "total_nodes": 42284,
         "total_tetrahedra": 152557,
         "part_meshes": {
@@ -13726,7 +13771,7 @@
         },
         "mesh_refinement_scope_note": "66.7% rated neck stress (27.10 / 40.65 MPa at gamma=1.33) and 9.9 MPa peak unsmoothed Base shell first-principal tension are coarse-mesh (152,557-tet) homogenized subcell predictions across the 64 corners + 2.49 kg preload; the 152,557 -> 263,674 -> 430,241-tet refinement study verified flange travel and decoder convergence (shifting seat-reinforced midpoint travel from 167.0 to 176.8 um) rather than local stress-singularity convergence."
       },
-      "modal_62p6Hz_assumptions_I14": {
+      "modal_62p6Hz_assumptions": {
         "refined_midpoint_mesh_tetrahedra": 430241,
         "refined_midpoint_mesh_nodes": 107532,
         "f1_Hz": 62.644371892378395,
@@ -13746,7 +13791,7 @@
           0.0
         ],
         "payload_com_world_z_mm": 104.7,
-        "payload_ principal_inertias_about_O_kg_m2": [
+        "payload_principal_inertias_about_O_kg_m2": [
           0.009966932061435795,
           0.009966932061435795,
           0.01744213110751264
@@ -13766,24 +13811,22 @@
           2.4917330153589488
         ],
         "boundary_restraints": {
-          "base_bottom_z0": "Fully clamped (u=0) on z = 0 within central circle r < 52 mm and six r < 8.5 mm M6 rim bolt pads at R_rim = 82 mm (2,226 fixed DOFs on 152,557-tet mesh)",
-          "intermediate_plate": "Unconstrained floating 6-DOF body condensed isostatically between 3 lower and 3 upper bolted cell seats",
-          "top_deck_flange": "Nodes on z = 104.7 mm within r < 52 mm kinematically tied to the 6-DOF rigid payload reference point O"
+          "base_bottom_z0": "All mesh nodes on z = 0 within the central mounting circle r < 52 mm and the six r < 8.5 mm M6 rim bolt pads at R_rim = 82 mm are clamped in 3D displacement (u = 0; 2,226 fixed DOFs on the 152,557-tet mesh), matching the bench clamp footprint.",
+          "intermediate_plate": "Unconstrained floating 6-DOF body condensed isostatically between 3 lower and 3 upper bolted cell seats.",
+          "top_deck_flange": "Nodes on z = 104.7 mm within r < 52 mm kinematically tied to the 6-DOF rigid payload reference point O."
         }
       }
     },
-    "I09_I10_firmware_timing_and_endurance_archive": {
-      "firmware_timing_and_revision_I09": {
+    "firmware_timing_and_endurance_archive": {
+      "firmware_source_timing_verification": {
+        "verified_source_file": "firmware/esp32-hx711/src/main.cpp",
         "fast_80sps_inter_fall_band_us": "[8000, 60000) us ([8, 60) ms) -> minPeriodUs = 10500 us (10.5 ms)",
         "slow_10sps_inter_fall_band_us": "[60000, 150000] us ([60, 150] ms) -> minPeriodUs = 85000 us (85.0 ms)",
         "outside_bands_behavior": "Hysteresis hold: minPeriodUs retains its previous setting (initialized to 10.5 ms on reset).",
         "timestamp_vs_gpio_read_order": "In waitForQualifiedWindow (main.cpp:236-238), nowUs = esp_timer_get_time() is sampled immediately before levels = readDataLevels(). Consequently, on the poll iteration that first observes DOUT low, readyUpperUs equals nowUs and the test nowUs >= readyUpperUs + 1 evaluates false, forcing at least one subsequent poll iteration (>= 20 us delay) before admission; inside captureBits (main.cpp:293-304), Core 0 then enters portENTER_CRITICAL(&clockLock), executes an explicit physical esp_rom_delay_us(1) (>= 1 us vs 0.1 us HX711 T1 min), and re-reads readDataLevels() before pulse 1.",
-        "deployed_revisions": {
-          "creep_16p8h_2026_12_08": "Commit f0b7093 (Core 0 acquire/observer/gate/captureBits lines 1-444 identical to release; Core 1 emitted 1 Hz # bridge_polarity=0x00 comment lines)",
-          "a7_and_a10_2026_12_10": "Commit f538203 / release commit f52f27e (Core 0 identical; Core 1 emits # bridge_polarity=0x00 once at boot and on '?' query)"
-        }
+        "recorded_stream_evidence": "Both the 16.79 h endurance log (5,200,788 frames at 86.02 Hz, 64 us median read_us, polarity 0x00) and the a10 guided bench run (22,918 frames at 86.16 Hz, 64 us median read_us, polarity 0x00) match the released Core 0 shared-clock acquisition parameters; binary firmware images from individual bench sessions were not separately hash-logged."
       },
-      "endurance_archive_contents_and_checks_I10": {
+      "endurance_archive_contents_and_checks": {
         "released_files_in_bench_data_m2_creep_16h": [
           "creep_1hz.csv (60,446 1-Hz summary rows over 16.79 h)",
           "raw_slices_cache.npz (86 Hz raw boundary slices covering initial loading [0..180 s] and final unloading [59,940..60,450 s] plus stored 5,200,788-frame streaming audit)",
@@ -13799,12 +13842,17 @@
         }
       }
     },
-    "I11_acceptance_warnings_and_ocr_statistics": {
+    "acceptance_warnings_and_ocr_statistics": {
       "accepted_pushes_total": 61,
       "warned_accepted_pushes_total": 17,
       "warned_fit_pushes": 15,
+      "warned_fit_pushes_by_force_band": {
+        "b1_light": 0,
+        "b2_med": 5,
+        "b3_firm": 10
+      },
       "warned_check_pushes": 2,
-      "warning_rule": "Non-fatal tremor advisory emitted when 8,000 <= max_i SD(r_i) <= 18,000 counts during 1.5 s hold (distinct from the >18,000-count rejection gate and distinct from the 17 rejected/superseded session attempts).",
+      "warning_rule": "Non-fatal tremor advisory emitted when 8,000 < max_i SD(r_i) <= 18,000 counts during the 1.5 s hold (strict lower inequality matching webapp/guided-protocol.mjs:755-756; distinct from the >18,000-count rejection gate and distinct from the 17 rejected/superseded session attempts).",
       "signed_ocr_mean_minus_median_N": {
         "min": -0.24899999999999878,
         "q25": -0.05700000000000216,
@@ -13827,7 +13875,63 @@
         "mean": 0.07383606557377054,
         "sd": 0.0630709072731819
       },
-      "note_on_v15_text_discrepancy": "compute_v15_metrology.py / v15_metrology.json already recorded count=17 warned pushes (15 fit, 2 check) and median(|meanN - medianN|) = 0.049 N (with q25 = 0.024 N and signed median = +0.002 N); Note S7 text in v1.5 had erroneously cited 8 and 0.025 N.",
+      "referenceForceN_vs_ocrMeanN_audit": {
+        "exact_match_count": 55,
+        "differing_push_count": 6,
+        "max_abs_diff_N": 0.004,
+        "differing_pushes": [
+          {
+            "attemptId": "att_0037",
+            "stepId": "P2A_Z_pX_dn_b1_light",
+            "role": "fit",
+            "referenceForceN": 3.66,
+            "ocrSummary_meanN": 3.661,
+            "signed_diff_N": -0.001
+          },
+          {
+            "attemptId": "att_0043",
+            "stepId": "P2A_Z_mX_dn_b1_light",
+            "role": "fit",
+            "referenceForceN": 4.42,
+            "ocrSummary_meanN": 4.421,
+            "signed_diff_N": -0.001
+          },
+          {
+            "attemptId": "att_0075",
+            "stepId": "P2B_R_mY_in_b3_firm",
+            "role": "fit",
+            "referenceForceN": 42.4,
+            "ocrSummary_meanN": 42.397,
+            "signed_diff_N": 0.003
+          },
+          {
+            "attemptId": "att_0102",
+            "stepId": "P2D_V_Q1_dn_b1",
+            "role": "check",
+            "referenceForceN": 4.79,
+            "ocrSummary_meanN": 4.791,
+            "signed_diff_N": -0.001
+          },
+          {
+            "attemptId": "att_0104",
+            "stepId": "P2D_V_Q2_dn_b1",
+            "role": "check",
+            "referenceForceN": 4.58,
+            "ocrSummary_meanN": 4.581,
+            "signed_diff_N": -0.001
+          },
+          {
+            "attemptId": "att_0107",
+            "stepId": "P2D_V_Q3_dn_b1",
+            "role": "check",
+            "referenceForceN": 4.79,
+            "ocrSummary_meanN": 4.794,
+            "signed_diff_N": -0.004
+          }
+        ],
+        "explanation": "On 55 of 61 accepted pushes, referenceForceN equals the 3-d.p. MAD-filtered ocrSummary.meanN identically; on 6 pushes, the operator-confirmed 2-d.p. SF-50 LCD reading (0.01 N display resolution) differs by 0.001-0.004 N from the 3-d.p. OCR mean."
+      },
+      "diagonal_16push_same_gauge_force_magnitude_rel_rms_pct": 2.418307898841219,
       "sensitivity_excluding_15_warned_fit_pushes": {
         "n_retained_fit_pushes": 30,
         "n_retained_fit_stations": 15,
@@ -13836,21 +13940,22 @@
         "dw_holdout_e_rms_unwarned30_pct": 9.554417977946772,
         "diag_pooled_e_rms_all45_pct": 13.554251281231187,
         "diag_pooled_e_rms_unwarned30_pct": 14.536439514280723,
-        "interpretation": "Excluding the 15 warned (predominantly firm-band) fit pushes reduces high-force leverage and sample size, increasing deadweight E_RMS from 7.10% to 9.55% and pooled diagonal E_RMS from 13.55% to 14.54%; it does not isolate hand tremor or justify discarding accepted holds."
+        "interpretation": "Excluding the 15 warned fit pushes (10 firm-band + 5 medium-band, 0 light-band) removes 10 of 15 high-force calibration holds, reducing leverage and sample size and increasing deadweight E_RMS from 7.10% to 9.55% and pooled diagonal E_RMS from 13.55% to 14.54%."
       }
     },
-    "I12_I13_I15_I18_I19_minor_revisions": {
-      "I12_ideal_equilibrium_and_signs": {
+    "mechanics_coupling_and_phase0_audit": {
+      "ideal_equilibrium_and_raw_polarity": {
         "equivalent_plane_offset_d_mm": 10.0,
         "cad_geometric_origin_of_10mm": "Physical Top Deck thickness DECK_Z1 - T1_Z1 = 104.7 - 94.7 = 10.0 mm separating the upper Tier-1 live clamping plane (z = 94.7 mm) from the flange reference origin O (z = 104.7 mm); in the pin-joint idealization A_bar_d, placing the effective tangential lower reaction transfer at z = -d below O captures the nominal Deck tipping lever arm while keeping the symbolic baseline closed-form.",
-        "passive_constraint_load_path": "In the pin-joint baseline, each upper horizontal cell carries vertical shear (+z) while passive in-plane bolted stiffness carries horizontal shear onto the intermediate plate; between the intermediate and base plates, each paired radial leaf flexure (k_tan / k_rad ~ 170) releases radial force while guiding tangential force (+u_j) into its lower vertical cell, whose axial (+z) bending/tension stiffness passively transfers vertical load F_z and overturning moments M_x, M_y into the base lugs.",
-        "inverted_lower_beam_sign_convention": "Lower beams are mounted vertically and inverted (M4 live end clamped to Base lug at z = 0..26.5 mm, t = 0; M5 dead end + cable exit at top clamped to Mid-Plate leaf shuttle at z = 55..80 mm, t = +12.7 mm), orienting local sensing axis +z_2 = -e_t so positive external tangential wrench (+e_t on Deck/Mid-Plate) pulls the M5 dead shuttle along +e_t relative to the Base lug, matching unreversed firmware polarity 0x00 with uniform software sign P_s = diag(-1,-1,-1,-1,-1,-1)."
+        "passive_constraint_load_path": "In the pin-joint baseline, each upper horizontal cell senses vertical shear (+z) while passive in-plane bolted stiffness of the three upper cells transfers horizontal forces (F_x, F_y) and yaw torque M_z from the Top Deck onto the Intermediate Plate; between the Intermediate Plate and Base, each paired radial leaf flexure (k_tan / k_rad ~ 170) releases radial force while guiding tangential/yaw force (+u_j) into its lower vertical cell, whose axial (+z) stiffness passively transfers vertical load F_z and overturning moments M_x, M_y into the Base lugs.",
+        "inverted_lower_beam_and_raw_count_polarity": "Lower beams are mounted vertically and inverted (M4 live end clamped to Base lug at z = 0..26.5 mm; M5 dead end + cable exit at top clamped to Mid-Plate leaf shuttle at z = 55..80 mm). With unreversed firmware polarity 0x00 and uniform software sign P_s = diag(-1,-1,-1,-1,-1,-1) (q = -Delta r, b_i = q_i / k_i), downward vertical load (F_z < 0) produces negative upper-beam reaction coordinates b_1..3 < 0 and positive raw count changes Delta r_1..3 > 0, whereas positive external yaw/tangential load along +u_j produces positive lower-beam reaction coordinates b_4..6 > 0 and negative raw count changes Delta r_4..6 < 0."
       },
-      "I13_centered_deadweight_b6_coupling": {
-        "measured_db6_dFz_N_per_N": -0.07089,
-        "note": "Retain measured empirical coupling -0.0709 N/N and omit the single-beam arcsin(0.0709) = 4.06 deg tilt interpretation because vertical load is shared across three upper and three lower load paths."
+      "centered_deadweight_b6_coupling": {
+        "measured_db6_dFz_strict_causal_N_per_N": -0.07103356573892544,
+        "measured_db6_dFz_time_bracketed_N_per_N": -0.07090858055256331,
+        "note": "Computed dynamically on centered deadweight holdout C0_dn (N=3: -4.77, -9.53, -4.77 N); strict-causal pre-zeroing gives -0.07103 N/N and pre/post linear time bracketing gives -0.07091 N/N. A single-beam arcsin tilt angle is not inferred because vertical load is shared across multiple load paths."
       },
-      "I15_table3_G_matrix_definition": {
+      "table3_G_matrix_definition": {
         "formula": "G = W_hat @ pinv(W_ref) in R^{6x6}, where W_hat, W_ref in R^{6x45} stack predicted and reference wrenches as columns across all 45 cardinal fit pushes (in-sample) or all 45 pooled 15-station LOO out-of-fold predictions.",
         "fs_interference_formula": "I_i = 100 * sum_{j != i} |G_ij| * W_{FS,j} / (|G_ii| * W_{FS,i})",
         "in_sample_45push_I_i_pct_FS": [
@@ -13878,21 +13983,504 @@
           12.227316953212458
         ]
       },
-      "I18_phase0_206ppm_definition_and_scope": {
-        "exact_value_ppm": 205.97,
-        "worst_pair": "Loaded T1_2 (Beam 2) -> unloaded T2_1 (Beam 4): -205.97 ppm",
-        "rms_across_30_off_target_pairs_ppm": 77.1,
-        "averaging_windows": "Five 2.5 s stationary windows per beam (215-216 frames/step at 86.0 Hz: z_pre -> 4.767 N -> 9.534 N -> 4.767 N -> z_post)",
-        "estimator_formula": "Through-zero ordinary-least-squares regression slope of linearly time-bracketed inactive-channel count excursion Delta r_j^(br)[m] against active-channel bracketed count excursion Delta r_i^(br)[m] across m = 0..4: slope_{j|i} = (sum_m Delta r_j^(br)[m] Delta r_i^(br)[m]) / (sum_m (Delta r_i^(br)[m])^2), expressed in ppm (10^6 * |slope_{j|i}|).",
+      "phase0_inactive_channel_coupling_dynamic_audit": {
+        "source_json": "guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
+        "raw_csv_availability": "No *_raw.csv file was exported for isolated-beam run a7; guided_bench_v2_run_2026-12-10T09-28-40-745Z.json archives capture-level mean, sd, samples, stats, deviceMidMs, and bootEpoch across all 30 accepted windows.",
+        "n_accepted_captures": 30,
+        "total_captured_frames": 5956,
+        "loaded_captures_count": 18,
+        "loaded_capture_frames_min_max": [
+          215,
+          216
+        ],
+        "loaded_capture_median_duration_s": 2.497,
+        "unloaded_zero_captures_count": 12,
+        "unloaded_zero_capture_frames_min_max": [
+          172,
+          173
+        ],
+        "unloaded_zero_capture_median_duration_s": 1.9965000000000002,
+        "max_abs_slope_ppm": 205.97061718448853,
+        "worst_pair_signed_slope_ppm": 205.97061718448853,
+        "worst_pair": "Loaded T2_3 (Beam 6) -> unloaded T2_2 (Beam 5): +205.97 ppm",
+        "T1_2_to_T2_1_signed_slope_ppm": 61.34223420327282,
+        "rms_across_30_off_target_pairs_ppm": 87.75488452802395,
+        "top5_pairs_by_abs_slope_ppm": [
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": 205.97061718448853,
+            "abs_slope_ppm": 205.97061718448853,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": 27.77553318871651,
+            "peak_bracketed_ppm_of_active_span": 128.84778917941426,
+            "peak_unbracketed_causal_cnt": 84.51851851859828
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": 182.03247897122895,
+            "abs_slope_ppm": 182.03247897122895,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": 28.45009500332526,
+            "peak_bracketed_ppm_of_active_span": 132.62372085700866,
+            "peak_unbracketed_causal_cnt": 22.22349778190255
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": -146.3631869875296,
+            "abs_slope_ppm": 146.3631869875296,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": -32.88771085446933,
+            "peak_bracketed_ppm_of_active_span": -153.31022913910687,
+            "peak_unbracketed_causal_cnt": -128.65750772936735
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": -139.40865316729543,
+            "abs_slope_ppm": 139.40865316729543,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": -18.22544272703817,
+            "peak_bracketed_ppm_of_active_span": -83.81743734183492,
+            "peak_unbracketed_causal_cnt": -47.47535324339697
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": 120.54916771548959,
+            "abs_slope_ppm": 120.54916771548959,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": 23.35766886919737,
+            "peak_bracketed_ppm_of_active_span": 106.13677434276346,
+            "peak_unbracketed_causal_cnt": 21.055100620855228
+          }
+        ],
+        "all_30_off_diagonal_pairs": [
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": 205.97061718448853,
+            "abs_slope_ppm": 205.97061718448853,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": 27.77553318871651,
+            "peak_bracketed_ppm_of_active_span": 128.84778917941426,
+            "peak_unbracketed_causal_cnt": 84.51851851859828
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": 182.03247897122895,
+            "abs_slope_ppm": 182.03247897122895,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": 28.45009500332526,
+            "peak_bracketed_ppm_of_active_span": 132.62372085700866,
+            "peak_unbracketed_causal_cnt": 22.22349778190255
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": -146.3631869875296,
+            "abs_slope_ppm": 146.3631869875296,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": -32.88771085446933,
+            "peak_bracketed_ppm_of_active_span": -153.31022913910687,
+            "peak_unbracketed_causal_cnt": -128.65750772936735
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": -139.40865316729543,
+            "abs_slope_ppm": 139.40865316729543,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": -18.22544272703817,
+            "peak_bracketed_ppm_of_active_span": -83.81743734183492,
+            "peak_unbracketed_causal_cnt": -47.47535324339697
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": 120.54916771548959,
+            "abs_slope_ppm": 120.54916771548959,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": 23.35766886919737,
+            "peak_bracketed_ppm_of_active_span": 106.13677434276346,
+            "peak_unbracketed_causal_cnt": 21.055100620855228
+          },
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": -110.40028017735591,
+            "abs_slope_ppm": 110.40028017735591,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": -21.26865941938013,
+            "peak_bracketed_ppm_of_active_span": -98.66308331068576,
+            "peak_unbracketed_causal_cnt": -38.935938845796045
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": 107.94428103524304,
+            "abs_slope_ppm": 107.94428103524304,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": 8.016539509233553,
+            "peak_bracketed_ppm_of_active_span": 37.37011415910937,
+            "peak_unbracketed_causal_cnt": 99.84500604918867
+          },
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 4,
+            "inactive_channel": "T2_1",
+            "signed_slope_ppm": 107.45349241309682,
+            "abs_slope_ppm": 107.45349241309682,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": 24.024566660038545,
+            "peak_bracketed_ppm_of_active_span": 111.44744833906365,
+            "peak_unbracketed_causal_cnt": -15.788544358350919
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 4,
+            "inactive_channel": "T2_1",
+            "signed_slope_ppm": 96.5603011648106,
+            "abs_slope_ppm": 96.5603011648106,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": 20.102359338940005,
+            "peak_bracketed_ppm_of_active_span": 92.4492353656241,
+            "peak_unbracketed_causal_cnt": 22.580496681577642
+          },
+          {
+            "block_id": "P0_T1_2",
+            "active_beam_number": 2,
+            "active_channel": "T1_2",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": -92.67691069067298,
+            "abs_slope_ppm": 92.67691069067298,
+            "active_peak_span_cnt": 221177.6816496653,
+            "peak_bracketed_cnt": -20.13653825278743,
+            "peak_bracketed_ppm_of_active_span": -91.04236061522126,
+            "peak_unbracketed_causal_cnt": 2.9835955898015527
+          },
+          {
+            "block_id": "P0_T2_1",
+            "active_beam_number": 4,
+            "active_channel": "T2_1",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": 87.64442076054895,
+            "abs_slope_ppm": 87.64442076054895,
+            "active_peak_span_cnt": 220868.92900706796,
+            "peak_bracketed_cnt": 11.025730260691489,
+            "peak_bracketed_ppm_of_active_span": 49.91978867402693,
+            "peak_unbracketed_causal_cnt": 61.339793281586026
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 4,
+            "inactive_channel": "T2_1",
+            "signed_slope_ppm": 69.72858181684035,
+            "abs_slope_ppm": 69.72858181684035,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": 27.40531223284779,
+            "peak_bracketed_ppm_of_active_span": 124.52918382136016,
+            "peak_unbracketed_causal_cnt": -51.95926996355411
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": -67.84185508137308,
+            "abs_slope_ppm": 67.84185508137308,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": -9.697594986355398,
+            "peak_bracketed_ppm_of_active_span": -44.59850837694461,
+            "peak_unbracketed_causal_cnt": -29.79166666645324
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 3,
+            "inactive_channel": "T1_3",
+            "signed_slope_ppm": 66.20408354115068,
+            "abs_slope_ppm": 66.20408354115068,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": 5.667109290836379,
+            "peak_bracketed_ppm_of_active_span": 26.417947657686124,
+            "peak_unbracketed_causal_cnt": 10.992687189180288
+          },
+          {
+            "block_id": "P0_T1_2",
+            "active_beam_number": 2,
+            "active_channel": "T1_2",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": -62.1977359693761,
+            "abs_slope_ppm": 62.1977359693761,
+            "active_peak_span_cnt": 221177.6816496653,
+            "peak_bracketed_cnt": -10.507946192636155,
+            "peak_bracketed_ppm_of_active_span": -47.50907105211561,
+            "peak_unbracketed_causal_cnt": -23.12858595594298
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": 62.095196833648494,
+            "abs_slope_ppm": 62.095196833648494,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": 16.424344349230523,
+            "peak_bracketed_ppm_of_active_span": 74.63188812565885,
+            "peak_unbracketed_causal_cnt": 4.442169770940382
+          },
+          {
+            "block_id": "P0_T1_2",
+            "active_beam_number": 2,
+            "active_channel": "T1_2",
+            "inactive_beam_number": 4,
+            "inactive_channel": "T2_1",
+            "signed_slope_ppm": 61.34223420327282,
+            "abs_slope_ppm": 61.34223420327282,
+            "active_peak_span_cnt": 221177.6816496653,
+            "peak_bracketed_cnt": 19.778172997073852,
+            "peak_bracketed_ppm_of_active_span": 89.42210104363747,
+            "peak_unbracketed_causal_cnt": 19.824207878365996
+          },
+          {
+            "block_id": "P0_T1_2",
+            "active_beam_number": 2,
+            "active_channel": "T1_2",
+            "inactive_beam_number": 3,
+            "inactive_channel": "T1_3",
+            "signed_slope_ppm": 57.88593313531004,
+            "abs_slope_ppm": 57.88593313531004,
+            "active_peak_span_cnt": 221177.6816496653,
+            "peak_bracketed_cnt": 0.07314625768049154,
+            "peak_bracketed_ppm_of_active_span": 0.3307126520855376,
+            "peak_unbracketed_causal_cnt": -7.458868550573243
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": -51.68422276723299,
+            "abs_slope_ppm": 51.68422276723299,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": -11.857057176908711,
+            "peak_bracketed_ppm_of_active_span": -53.878227703381604,
+            "peak_unbracketed_causal_cnt": -4.697361378639471
+          },
+          {
+            "block_id": "P0_T2_1",
+            "active_beam_number": 4,
+            "active_channel": "T2_1",
+            "inactive_beam_number": 2,
+            "inactive_channel": "T1_2",
+            "signed_slope_ppm": 34.60158043542065,
+            "abs_slope_ppm": 34.60158043542065,
+            "active_peak_span_cnt": 220868.92900706796,
+            "peak_bracketed_cnt": 11.119001425831812,
+            "peak_bracketed_ppm_of_active_span": 50.342080598742776,
+            "peak_unbracketed_causal_cnt": 25.65116279076028
+          },
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": 32.94100226239216,
+            "abs_slope_ppm": 32.94100226239216,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": 8.282515074213734,
+            "peak_bracketed_ppm_of_active_span": 38.42171989667306,
+            "peak_unbracketed_causal_cnt": 20.216300602973206
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": -32.28445910501311,
+            "abs_slope_ppm": 32.28445910501311,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": 0.09368794351030374,
+            "peak_bracketed_ppm_of_active_span": 0.4308637903874063,
+            "peak_unbracketed_causal_cnt": -11.1314493684622
+          },
+          {
+            "block_id": "P0_T2_1",
+            "active_beam_number": 4,
+            "active_channel": "T2_1",
+            "inactive_beam_number": 3,
+            "inactive_channel": "T1_3",
+            "signed_slope_ppm": 31.863406084421808,
+            "abs_slope_ppm": 31.863406084421808,
+            "active_peak_span_cnt": 220868.92900706796,
+            "peak_bracketed_cnt": -2.493614738137694,
+            "peak_bracketed_ppm_of_active_span": -11.290020508307427,
+            "peak_unbracketed_causal_cnt": 32.96457795004244
+          },
+          {
+            "block_id": "P0_T1_3",
+            "active_beam_number": 3,
+            "active_channel": "T1_3",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": 30.959796767527607,
+            "abs_slope_ppm": 30.959796767527607,
+            "active_peak_span_cnt": 217442.13740046544,
+            "peak_bracketed_cnt": 11.919480575568741,
+            "peak_bracketed_ppm_of_active_span": 54.81679272502969,
+            "peak_unbracketed_causal_cnt": 34.914873688758234
+          },
+          {
+            "block_id": "P0_T1_1",
+            "active_beam_number": 1,
+            "active_channel": "T1_1",
+            "inactive_beam_number": 4,
+            "inactive_channel": "T2_1",
+            "signed_slope_ppm": -30.678890977061545,
+            "abs_slope_ppm": 30.678890977061545,
+            "active_peak_span_cnt": 214517.39416962513,
+            "peak_bracketed_cnt": -11.830712413633591,
+            "peak_bracketed_ppm_of_active_span": -55.150364190414805,
+            "peak_unbracketed_causal_cnt": 25.34262669713644
+          },
+          {
+            "block_id": "P0_T2_3",
+            "active_beam_number": 6,
+            "active_channel": "T2_3",
+            "inactive_beam_number": 3,
+            "inactive_channel": "T1_3",
+            "signed_slope_ppm": 25.27239809924478,
+            "abs_slope_ppm": 25.27239809924478,
+            "active_peak_span_cnt": 215568.56633403644,
+            "peak_bracketed_cnt": 9.721657436050009,
+            "peak_bracketed_ppm_of_active_span": 45.09775057364216,
+            "peak_unbracketed_causal_cnt": 28.2684108527028
+          },
+          {
+            "block_id": "P0_T1_2",
+            "active_beam_number": 2,
+            "active_channel": "T1_2",
+            "inactive_beam_number": 1,
+            "inactive_channel": "T1_1",
+            "signed_slope_ppm": -19.917234910640474,
+            "abs_slope_ppm": 19.917234910640474,
+            "active_peak_span_cnt": 221177.6816496653,
+            "peak_bracketed_cnt": -9.963419822815922,
+            "peak_bracketed_ppm_of_active_span": -45.04713020094629,
+            "peak_unbracketed_causal_cnt": 11.088685506314505
+          },
+          {
+            "block_id": "P0_T2_1",
+            "active_beam_number": 4,
+            "active_channel": "T2_1",
+            "inactive_beam_number": 6,
+            "inactive_channel": "T2_3",
+            "signed_slope_ppm": -16.80830540057652,
+            "abs_slope_ppm": 16.80830540057652,
+            "active_peak_span_cnt": 220868.92900706796,
+            "peak_bracketed_cnt": -0.07631632134143729,
+            "peak_bracketed_ppm_of_active_span": -0.3455276470281391,
+            "peak_unbracketed_causal_cnt": -16.86294142981933
+          },
+          {
+            "block_id": "P0_T2_2",
+            "active_beam_number": 5,
+            "active_channel": "T2_2",
+            "inactive_beam_number": 3,
+            "inactive_channel": "T1_3",
+            "signed_slope_ppm": -9.589254469494948,
+            "abs_slope_ppm": 9.589254469494948,
+            "active_peak_span_cnt": 220071.40327974292,
+            "peak_bracketed_cnt": -8.189511992910411,
+            "peak_bracketed_ppm_of_active_span": -37.212976656037156,
+            "peak_unbracketed_causal_cnt": 2.214568614916061
+          },
+          {
+            "block_id": "P0_T2_1",
+            "active_beam_number": 4,
+            "active_channel": "T2_1",
+            "inactive_beam_number": 5,
+            "inactive_channel": "T2_2",
+            "signed_slope_ppm": -9.56897068527809,
+            "abs_slope_ppm": 9.56897068527809,
+            "active_peak_span_cnt": 220868.92900706796,
+            "peak_bracketed_cnt": -11.730413420242257,
+            "peak_bracketed_ppm_of_active_span": -53.110292484222065,
+            "peak_unbracketed_causal_cnt": 3.7234065462253056
+          }
+        ],
+        "averaging_windows": "30 accepted stationary windows (5956 frames total): per beam, 2 unloaded zero captures of ~2.00 s (172-173 frames) bracketing 3 loaded captures of ~2.50 s (215-216 frames at 4.767 N -> 9.534 N -> 4.767 N).",
+        "estimator_formula": "Through-zero ordinary-least-squares regression slope of linearly time-bracketed inactive-channel count excursion Delta r_j^(br)[m] against active-channel bracketed count excursion Delta r_i^(br)[m] across m = 0..4: slope_{j|i} = (sum_m Delta r_j^(br)[m] Delta r_i^(br)[m]) / (sum_m (Delta r_i^(br)[m])^2), expressed in ppm (10^6 * slope_{j|i}).",
         "peak_excursion_comparison_at_9p53N": {
-          "active_span_counts_approx": 218200.0,
-          "max_abs_bracketed_peak_counts": 32.89,
-          "max_abs_bracketed_peak_ppm_of_span": 150.7,
-          "max_abs_unbracketed_causal_peak_counts": 128.66
+          "active_span_counts_mean": 218274.35197343386,
+          "active_span_counts_min_max": [
+            214517.39416962513,
+            221177.6816496653
+          ],
+          "max_abs_bracketed_peak_pair": "T1_1 -> T2_2",
+          "max_abs_bracketed_peak_signed_counts": -32.88771085446933,
+          "max_abs_bracketed_peak_ppm_of_active_span": 153.31022913910687,
+          "max_abs_unbracketed_causal_peak_pair": "T1_1 -> T2_2",
+          "max_abs_unbracketed_causal_peak_signed_counts": -128.65750772936735
         },
         "physical_isolation_scope": "Each beam was mounted individually in the single-beam cantilever deadweight stand while the other five beams sat mechanically unloaded on the bench wired to the same 3.3 V rail, ground return, and shared GPIO 13 SCK line; linear pre/post zero bracketing removes slow ambient thermal drift across the ~50 s 5-step sequence, bounding combined shared-supply/clock electrical cross-talk and residual bench vibration, without separately isolating electrical from table-transmitted mechanical coupling."
       },
-      "I19_excitation_and_gain_chain": {
+      "excitation_and_gain_chain": {
         "catalog_load_cell_rating": "1.0 +/- 0.15 mV/V nominal sensitivity, 5-10 V recommended bridge excitation (TAL220 / YZC-131 10 kg)",
         "tested_bench_supply": "Direct 3.3 V single-supply connection from ESP32 DevKit 3V3 rail (VCC = VSUP = DVDD = 3.3 V on 4-pin HX711 breakout boards, operating the on-board AVDD regulator in ratiometric dropout V_exc = V_AVDD < 3.3 V with safe 3.3 V CMOS digital levels).",
         "optional_buffered_5V_circuit": "Documented in KiCad / Figure S1 (VCC = 5.0 V enabling regulated V_AVDD ~ 4.30 V excitation via SN74AHCT125 + SN74LVC244A level shifting), provided as an optional lower-noise hardware design and not used in the 3.3 V bench recordings.",

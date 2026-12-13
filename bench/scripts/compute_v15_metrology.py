@@ -3,7 +3,7 @@
 Standalone Persisted Metrology, Cross-Validation & Forensic Audit Script (Paper v1.5).
 
 Runs out-of-the-box in BOTH:
-  - Manuscript workspace (`paper/v1.5/scripts/compute_v15_metrology.py`
+  - Research workspace (`paper/v1.5/scripts/compute_v15_metrology.py`
     -> writes `paper/v1.5/data/v15_metrology.json`), and
   - Open-hardware release repository (`bench/scripts/compute_v15_metrology.py`
     -> writes `bench/data/seat_reinforced_610g_a10/v15_metrology.json`).
@@ -16,26 +16,28 @@ Covers:
        `diag_rad` (N=8, rank=2), `diag_pooled` (N=16, rank=5), `cardinal_fit`
        (N=45, rank=6), and `sparse_dw_holdout` (N=15, rank=3).
      - Decoders: Analytical Rigid (C_ideal_d), Level-1 Print-Informed FEM
-       (C_FEM @ K_beam^-1), Level-1a Single-Weight FEM (using dedicated
-       `P1_0_kcal_C0_2w_gain`, zero holdout leakage), and Level-2 Empirical Fit (C_fit).
+       (C_FEM @ K_beam^-1), Level-1a Single-Weight FEM (dedicated
+       `P1_0_kcal_C0_2w_gain` on 610 g with zero holdout leakage; in-sample
+       centered trials on 373.3 g where no separate gain-only trial was logged),
+       and Level-2 Empirical Fit (C_fit).
      - Metrics: Per-axis Absolute RMSE, MAE, Max Abs Error; % of Modeled Full Scale
        ([3, 3, 5 N*m, 40, 40, 80 N]) and % of Tested Maximum
        ([2.4752, 3.092, 2.50352 N*m, 31.294, 42.4, 38.65 N]) + 6-axis arithmetic means/max;
        scalar normalized wrench RMS error E_RMS (%) (L* = 0.080 m); and exact
-       strict-causal vs legacy block-ID reconciliation (strict-causal audit).
+       strict-causal vs legacy block-ID zeroing reconciliation.
   2. Standard 6x6 cross-axis interference / cross-talk analysis on the 610 g build
      under Level-1 and Level-2 (reporting both RMSE and single-trial Max Abs Error,
      synthesized opposed-arm differential tipping responses, and consistent FS-scaled
-     vs L*-normalized Yuan Eq. 28 interference indices; audit C-05).
+     vs L*-normalized Yuan Eq. 28 interference indices).
   3. 15-station grouped Leave-One-Station-Out (LOO) cross-validation, 3-arm
      Tangential-Arm Holdout for nonzero Mz (with exact reference-matrix unloaded-axis
      detection `max(|W_te|) < 1e-10`, per-arm & pooled Mz ranges, identity R^2_id and
-     ordinary OLS R^2 + intercept; audit C-03 & C-04), Radial 45 deg squared-error
+     ordinary OLS R^2 + intercept), Radial 45 deg squared-error
      variance decomposition, and 1,000-trial 15-station, 45-push Monte Carlo aiming
      sensitivity perturbing force direction about the actual CAD dimple coordinates
      `r_cad` (+2.09 mm hub spacer) alongside the reference `r_perp` line-of-action
-     model (audit M-11).
-  4. Forensic audits & unloaded noise characterization (audit M-01..M-08, M-12):
+     model.
+  4. Forensic audits & unloaded noise characterization:
      - Exact `a10` frame accounting (`22,918` total = `20,326` accepted + `2,592`
        rejected/superseded across 142 attempts; `86.1563 Hz` within-attempt mean rate),
      - Neighboring-sample audit of the 5 all-ones (`-1` / `0xFFFFFF`) rejections
@@ -48,7 +50,8 @@ Covers:
        undetrended, linearly detrended, and uncorrelated-channel propagation estimators,
      - `fixture_bench` 22-capture (`15 loaded + 7 unloaded zeros`, `5,904` frames)
        `252` (`t_us`) vs `253` (`seq`) trimming reconciliation,
-     - Verified literature sampling-rate and metric-convention survey.
+     - Dynamic Phase-0 isolated-beam 30-pair inactive-channel coupling audit (`a7`)
+       and verified literature sampling-rate and metric-convention survey.
 """
 from __future__ import annotations
 
@@ -75,17 +78,18 @@ FS_MODELED = np.array([3.0, 3.0, 5.0, 40.0, 40.0, 80.0], dtype=float)
 FS_TESTED_EXPECTED = np.array([2.4752, 3.092, 2.50352, 31.294, 42.4, 38.65], dtype=float)
 
 
-def resolve_repo_paths() -> dict[str, Path]:
-    """Auto-detect manuscript workspace vs standalone open-hardware release checkout."""
+def resolve_repo_paths() -> dict[str, Any]:
+    """Auto-detect research workspace vs standalone open-hardware release checkout."""
     here = Path(__file__).resolve()
     # Layout A: <root>/paper/v1.5/scripts/compute_v15_metrology.py
     if here.parents[1].name == "v1.5" and here.parents[2].name == "paper":
         root = here.parents[3]
         return {
-            "layout": Path("manuscript_workspace"),
+            "layout": "research_workspace",
             "root": root,
             "out_json": here.parents[1] / "data" / "v15_metrology.json",
             "p0_summary": root / "results/recordings/a7/phase0_posthoc_summary.json",
+            "a7_json": root / "results/recordings/a7/guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
             "a10_json": root / "results/recordings/a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z.json",
             "a10_csv": root / "results/recordings/a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z_raw.csv",
             "a3_json": root / "results/recordings/a3/tal220-hardware-2026-12-08T19-03-33.141Z.json",
@@ -98,10 +102,11 @@ def resolve_repo_paths() -> dict[str, Path]:
     # Layout B: <release_root>/bench/scripts/compute_v15_metrology.py
     root = here.parents[2]
     return {
-        "layout": Path("release_repository"),
+        "layout": "release_repository",
         "root": root,
         "out_json": root / "bench/data/seat_reinforced_610g_a10/v15_metrology.json",
         "p0_summary": root / "bench/data/isolated_beams_a7/phase0_posthoc_summary.json",
+        "a7_json": root / "bench/data/isolated_beams_a7/guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
         "a10_json": root / "bench/data/seat_reinforced_610g_a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z.json",
         "a10_csv": root / "bench/data/seat_reinforced_610g_a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z_raw.csv",
         "a3_json": root / "bench/data/m2_spider_a3/m2_spider_a3_frozen.json",
@@ -389,7 +394,7 @@ def compute_multi_metrics(
 
 
 def regression_1d(y_pred: np.ndarray, y_true: np.ndarray) -> dict[str, Any]:
-    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2 (audit C-04)."""
+    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2."""
     slope_ols, intercept_ols = np.polyfit(y_true, y_pred, 1)
     y_ols_fit = slope_ols * y_true + intercept_ols
     slope_through_zero = float(np.dot(y_pred, y_true) / np.dot(y_true, y_true))
@@ -472,6 +477,7 @@ def main() -> None:
     out_json = args.out if args.out is not None else paths["out_json"]
 
     p0_sum = json.loads(paths["p0_summary"].read_text())
+    a7 = json.loads(paths["a7_json"].read_text())
     a10 = json.loads(paths["a10_json"].read_text())
     a3 = json.loads(paths["a3_json"].read_text())
     m1 = json.loads(paths["fem_reinf"].read_text())
@@ -551,7 +557,7 @@ def main() -> None:
     X_dv_sc, W_dv = build_XY(diag_vert_rows, "strict_causal")
     X_dr_sc, W_dr = build_XY(diag_rad_rows, "strict_causal")
 
-    # Verify reference subspace ranks explicitly (audit M-05)!
+    # Verify reference subspace ranks explicitly!
     assert matrix_rank_scaled(W_dw) == 3
     assert matrix_rank_scaled(W_dv) == 3
     assert matrix_rank_scaled(W_dr) == 2
@@ -562,7 +568,7 @@ def main() -> None:
     # C_Delta_r maps raw count difference (r - r_0) -> W; C_fit_q maps sign-aligned q = P_s (r - r_0) -> W
     C_fit_sc = np.linalg.lstsq(X_fit_sc, W_fit, rcond=None)[0].T
 
-    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`, audit M-07!)
+    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`)
     kcal_rows = [a for a in atts if a.get("role") == "route1a_gain" and a.get("kind") == "dw_load"]
     assert len(kcal_rows) == 1 and kcal_rows[0]["stepId"] == "P1_0_kcal_C0_2w_gain"
     X_kcal, W_kcal = build_XY(kcal_rows, "strict_causal")
@@ -575,7 +581,7 @@ def main() -> None:
     fz_unit_c0 = C_reinf[5, :] @ (signs[None, :] * X_c0_dw).T
     k0_1wt_c0_holdout_ref = float(np.dot(fz_unit_c0, W_c0_dw[:, 5]) / np.dot(W_c0_dw[:, 5], W_c0_dw[:, 5]))
 
-    # Legacy block-ID fit & diagonal predictions (strict-causal audit)
+    # Legacy block-ID fit & diagonal predictions
     X_fit_blk, _ = build_XY(fit_rows, "block_id")
     X_dw_blk, _ = build_XY(dw_rows, "block_id")
     X_diag_blk, _ = build_XY(diag_rows, "block_id")
@@ -650,6 +656,11 @@ def main() -> None:
 
     multi_metric_table: dict[str, Any] = {}
     for key, build_tag, X_ev, W_ev, dec_id, dec_fem, dec_1wt, dec_fit, desc in eval_sets_spec:
+        lvl1a_key = (
+            "level1a_fem_1wt_insample_centered"
+            if key == "sparse_dw_holdout"
+            else "level1a_fem_1wt_dedicated"
+        )
         entry: dict[str, Any] = {
             "housing": build_tag,
             "description": desc,
@@ -659,11 +670,16 @@ def main() -> None:
             "decoders": {
                 "analytical_rigid": compute_multi_metrics((dec_id @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
                 "level1_fem_kbeam": compute_multi_metrics((dec_fem @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
-                "level1a_fem_1wt_dedicated": compute_multi_metrics((dec_1wt @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
+                lvl1a_key: compute_multi_metrics((dec_1wt @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
                 "level2_empirical_fit": compute_multi_metrics((dec_fit @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
             },
         }
         if key == "sparse_dw_holdout":
+            entry["single_weight_gain_note"] = (
+                "The 373.3 g fixture_bench session did not record a separate dedicated gain-only trial; "
+                "level1a_fem_1wt_insample_centered fits scalar k0 on its 3 centered C0 deadweight trials "
+                "(unlike the 610 g build, which uses dedicated non-holdout P1_0_kcal_C0_2w_gain)."
+            )
             entry["decoders"]["cross_housing_reinf_fem_kbeam"] = compute_multi_metrics(
                 (D_reinf @ X_sp_tus.T).T, W_sp_tus, FS_MODELED, fs_tested
             )
@@ -673,7 +689,7 @@ def main() -> None:
             )
         multi_metric_table[key] = entry
 
-    paperjury_i02_resolution = {
+    strict_causal_reconciliation = {
         "k0_1wt_dedicated_P1_0_cnt_per_N": k0_1wt_dedicated,
         "k0_1wt_c0_holdout_ref_cnt_per_N": k0_1wt_c0_holdout_ref,
         "dw_holdout_lvl1a_dedicated_e_rms_pct": scaled_rms((D_reinf_1wt @ X_dw_sc.T).T, W_dw),
@@ -708,7 +724,7 @@ def main() -> None:
 
     # =========================================================================
     # SECTION 3: 15-Station Grouped LOO, 3-Arm Yaw Holdout, Radial 45 Var Decomp,
-    #            and CAD-Dimple vs Line-of-Action Monte Carlo (audit C-03/04, M-11)
+    #            and CAD-Dimple vs Line-of-Action Monte Carlo
     # =========================================================================
     fit_station_order = []
     for a in fit_rows:
@@ -765,7 +781,7 @@ def main() -> None:
     ]
     loo_pooled_metrics = compute_multi_metrics(P_fit_loo, W_fit, FS_MODELED, fs_tested)
 
-    # 3-Arm Tangential Holdout for nonzero Mz (audit C-03 & C-04 fixed!)
+    # 3-Arm Tangential Holdout for nonzero Mz
     tangential_arms = [
         ("plus_x_arm", ["T_pX_ccw", "T_pX_cw"]),
         ("minus_x_arm", ["T_mX_ccw", "T_mX_cw"]),
@@ -802,7 +818,7 @@ def main() -> None:
         pooled_P_arm_ho.append(P_te)
         pooled_W_arm_ho.append(W_te)
 
-        # audit C-04: Determine genuinely unloaded axes directly from W_te!
+        # Determine genuinely unloaded axes directly from W_te!
         # (Tangential pushes at z_h = 8.09 mm excite Mx = -z_h * Fy on +-x arms, or My = z_h * Fx on -y arm!)
         unloaded_mask = np.max(np.abs(W_te), axis=0) < 1e-10
         excited_axes = [AX_NAMES[i] for i in range(6) if not unloaded_mask[i]]
@@ -876,7 +892,7 @@ def main() -> None:
     pooled_mz_reg_lvl1 = regression_1d(P_tang_lvl1_18[:, 2], W_tang_18[:, 2])
     pooled_all6_ho = compute_multi_metrics(P_tang_ho_18, W_tang_ho_18, FS_MODELED, fs_tested)
 
-    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials (audit C-04)
+    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials
     pooled_unloaded_by_axis = {}
     for ax_i, ax_n in enumerate(AX_NAMES):
         z_rows_mask = np.abs(W_tang_ho_18[:, ax_i]) < 1e-10
@@ -890,7 +906,7 @@ def main() -> None:
                 "rmse_pct_modeled_fs": float(rmse_u / FS_MODELED[ax_i] * 100.0),
             }
 
-    # audit M-11: CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
+    # CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
     cad_points: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     spacer_m = float(a10["config"]["spider_spacer_mm"]) / 1000.0
     assert abs(spacer_m - 0.00209) < 1e-9
@@ -987,7 +1003,7 @@ def main() -> None:
         "radial_45deg_variance_decomposition": {
             "exact_level2_strict_causal": rad_lvl2_decomp,
             "exact_level1_fem": rad_lvl1_decomp,
-            "paperjury_rounded_table_s5_check": {
+            "rounded_table_s5_check": {
                 "rounded_rmse_SI": [float(v) for v in rounded_tab_s5_rmse],
                 "scaled_sq_N2": [float(v) for v in rounded_tab_s5_sq],
                 "total_scaled_sq_N2": float(np.sum(rounded_tab_s5_sq)),
@@ -1162,7 +1178,7 @@ def main() -> None:
 
     synth_note = (
         "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm "
-        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     )
     ct_synth_mx_dw = analyze_axis_excitation(X_diff_mx_dw, W_diff_mx_dw, 0, base_decs, note=synth_note)
     ct_synth_my_dw = analyze_axis_excitation(X_diff_my_dw, W_diff_my_dw, 1, base_decs, note=synth_note)
@@ -1206,7 +1222,7 @@ def main() -> None:
             for j in range(6):
                 G_fs_pct[i, j] = (G_phys[i, j] * FS_MODELED[j] / FS_MODELED[i]) * 100.0
         # Explicitly separate FS-normalized interference I_i^(FS) = 100 * sum_{j!=i} |G_ij| W_FS,j / (|G_ii| W_FS,i)
-        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii| (audit C-05!)
+        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii|
         fs_row_coupling_pct = [
             float(sum(abs(G_fs_pct[i, j]) for j in range(6) if j != i) / abs(G_fs_pct[i, i]) * 100.0)
             for i in range(6)
@@ -1303,7 +1319,7 @@ def main() -> None:
         "minus_one_representation_note": (
             "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. "
             "Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump "
-            "from the mean of its immediate predecessor and successor frames (audit M-03)."
+            "from the mean of its immediate predecessor and successor frames."
         ),
         "by_category": {
             "pre_mask_minus_one_trigger": [],
@@ -1398,7 +1414,7 @@ def main() -> None:
     assert anomalous_jumps_over_1000cnt == 0
     assert minus_one_zero_captures == 4 and minus_one_push_captures == 1
 
-    # 4.2 Unloaded Noise Statistics with Explicit Estimators (audit M-12)
+    # 4.2 Unloaded Noise Statistics with Explicit Estimators
     def compute_unloaded_noise_pack(decoder: np.ndarray) -> dict[str, Any]:
         zeros_47 = [a for a in atts if str(a.get("kind", "")).startswith("zero_")]
         assert len(zeros_47) == 47
@@ -1484,13 +1500,13 @@ def main() -> None:
             "computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes "
             "the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median "
             "across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation "
-            "results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12)."
+            "results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside."
         ),
         "level2_strict_causal_Cfit": compute_unloaded_noise_pack(C_fit_sc),
         "level1_fem_kbeam": compute_unloaded_noise_pack(D_reinf),
     }
 
-    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes (audit M-04)
+    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes
     sf50_accepted = fit_rows + diag_rows
     assert len(sf50_accepted) == 61
 
@@ -1580,7 +1596,7 @@ def main() -> None:
         "abs_mean_minus_median_N_all61": quantiles_dict(ocr_mean_minus_med),
     }
 
-    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures (audit M-01)
+    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures
     step_diffs_252_vs_253 = []
     for sid, st_t in fb_audit_tus["per_step_audit"].items():
         st_s = fb_audit_seq["per_step_audit"][sid]
@@ -1625,7 +1641,7 @@ def main() -> None:
         ),
     }
 
-    # 4.5 Firmware Timing & Experiment Crosswalk Manifest (audit C-07, M-01, M-02)
+    # 4.5 Firmware Timing & Experiment Crosswalk Manifest
     dt_arr = np.array(all_dt_us, dtype=float)
     ru_arr = np.array(all_read_us, dtype=float)
     within_attempt_mean_hz = float(1e6 / np.mean(dt_arr))
@@ -1704,7 +1720,7 @@ def main() -> None:
         ],
     }
 
-    # 4.6 Verified Literature Sampling-Rate & Metric Survey (updated per audit M-08)
+    # 4.6 Verified Literature Sampling-Rate & Metric Survey
     literature_survey = [
         {
             "key": "this_work_2026",
@@ -1763,7 +1779,7 @@ def main() -> None:
             "daq_hardware": "2x HX711 24-bit ADCs + Arduino Nano -> PC offline MLP neural network",
             "sampling_rate_hz": None,
             "sampling_rate_detail": "HX711 sampling rate unreported in paper (~2,000 raw samples logged per static hanging-weight condition)",
-            "range_force_N": "2D force only (0 to 38.2 N hanging weights across ±90 deg)",
+            "range_force_N": "2D force only (0 to 3,895 g [~38.2 N] principal hanging-weight schedule across ±90 deg)",
             "range_moment_Nm": "None (2-DOF force only)",
             "reported_error_conventions": ["Per-axis Absolute RMSE (N) under full 73-condition training; % FS max RMSE under 9-condition subset training"],
             "headline_accuracy": "Table 2: 0.0735 N vertical / 0.1096 N horizontal RMSE when all 73 load-angle conditions are in training; up to 1.1149% FS RMSE when trained on a 9-condition subset",
@@ -1825,8 +1841,8 @@ def main() -> None:
             "sampling_rate_detail": "~200 Hz raw 8-channel sequential publishing rate on 8 MHz Arduino Pro Mini (sequential single-ADC inter-channel skew under rapid load changes)",
             "range_force_N": "±11 to ±20",
             "range_moment_Nm": "±0.25 to ±0.50",
-            "reported_error_conventions": ["Error histograms normalized to maximum reference load (% of full range) vs Sunrise M3207"],
-            "headline_accuracy": "Most samples <2% of full range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%",
+            "reported_error_conventions": ["Error histograms normalized to maximum reference load (% of full reference range) vs Sunrise M3207"],
+            "headline_accuracy": "Most samples <2% of full reference range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%",
         },
         {
             "key": "yuan2015serial",
@@ -1866,15 +1882,15 @@ def main() -> None:
         },
         {
             "key": "ouyangHowe2020fiducial",
-            "citation": "Ouyang & Howe (2020), IEEE ICRA, pp. 2677–2683",
+            "citation": "Rui Ouyang & Robert D. Howe (2020), IEEE ICRA, pp. 2677–2683",
             "category": "Low-cost (<$50) 3D-printed platform on 4 metal springs with USB webcam fiducial tracking",
             "daq_hardware": "Low-cost USB webcam (640x480) tracking 2 fiducial targets",
             "sampling_rate_hz": 25.0,
-            "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15–33 fps across 3 tested webcams vs 125 Hz OptoForce reference)",
+            "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15–33 fps across 3 tested webcams vs 125 Hz OptoForce HEX-58-RE-400N 6-axis reference)",
             "range_force_N": "Demonstrated low-force prototype (~±1 N range)",
             "range_moment_Nm": "Demonstrated low-moment compliant spring prototype",
-            "reported_error_conventions": ["Compound-loading R^2 against OptoForce reference"],
-            "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz; camera frame rate limits bandwidth to 25 Hz",
+            "reported_error_conventions": ["Compound-loading R^2 against OptoForce HEX-58-RE-400N 6-axis reference sensor"],
+            "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz under compound loading; camera frame rate limits bandwidth to 25 Hz",
         },
     ]
 
@@ -1892,20 +1908,73 @@ def main() -> None:
         prof_sc_p = Path(paths["root"]) / "webapp/profiles/seat_reinforced_610g_calibration.json"
         prof_sc_b = Path(paths["root"]) / "bench/data/seat_reinforced_610g_a10/seat_reinforced_610g_calibration.json"
         prof_leg_p = Path(paths["root"]) / "webapp/profiles/seat_reinforced_610g_blockid_legacy.json"
-        if prof_sc_p.exists():
-            sha_sc = hashlib.sha256(prof_sc_p.read_bytes()).hexdigest()
-            assert sha_sc == cal_profile_audit["expected_strict_causal_sha256"], f"Unexpected strict profile SHA256: {sha_sc}"
-            prof_obj = json.loads(prof_sc_p.read_text())
-            max_mat_diff = float(np.max(np.abs(np.array(prof_obj["solution"]["matrix"], dtype=float) - C_fit_sc)))
-            assert max_mat_diff < 1e-13, f"Release profile matrix mismatch: {max_mat_diff}"
-            if prof_sc_b.exists():
-                assert hashlib.sha256(prof_sc_b.read_bytes()).hexdigest() == sha_sc
-            cal_profile_audit["verified_strict_causal_sha256"] = sha_sc
-            cal_profile_audit["max_profile_vs_C_fit_diff"] = max_mat_diff
-        if prof_leg_p.exists():
-            sha_leg = hashlib.sha256(prof_leg_p.read_bytes()).hexdigest()
-            assert sha_leg == cal_profile_audit["expected_legacy_block_id_sha256"], f"Unexpected legacy profile SHA256: {sha_leg}"
-            cal_profile_audit["verified_legacy_block_id_sha256"] = sha_leg
+        assert prof_sc_p.is_file(), f"Missing release strict-causal calibration profile: {prof_sc_p}"
+        assert prof_sc_b.is_file(), f"Missing bench copy of strict-causal calibration profile: {prof_sc_b}"
+        assert prof_leg_p.is_file(), f"Missing release legacy block-ID calibration profile: {prof_leg_p}"
+        sha_sc = hashlib.sha256(prof_sc_p.read_bytes()).hexdigest()
+        assert sha_sc == cal_profile_audit["expected_strict_causal_sha256"], f"Unexpected strict profile SHA256: {sha_sc}"
+        assert hashlib.sha256(prof_sc_b.read_bytes()).hexdigest() == sha_sc, "Bench copy SHA256 mismatch!"
+        prof_obj = json.loads(prof_sc_p.read_text())
+        max_mat_diff = float(np.max(np.abs(np.array(prof_obj["solution"]["matrix"], dtype=float) - C_fit_sc)))
+        assert max_mat_diff < 1e-13, f"Release profile matrix mismatch: {max_mat_diff}"
+        sha_leg = hashlib.sha256(prof_leg_p.read_bytes()).hexdigest()
+        assert sha_leg == cal_profile_audit["expected_legacy_block_id_sha256"], f"Unexpected legacy profile SHA256: {sha_leg}"
+        cal_profile_audit["verified_strict_causal_sha256"] = sha_sc
+        cal_profile_audit["max_profile_vs_C_fit_diff"] = max_mat_diff
+        cal_profile_audit["verified_legacy_block_id_sha256"] = sha_leg
+
+    # Dynamic Phase-0 30-pair inactive-channel coupling audit from a7 JSON
+    a7_accepted = [a for a in a7["attempts"] if a["accepted"]]
+    assert len(a7_accepted) == 30
+    a7_total_frames = int(sum(int(a["capture"]["samples"]) for a in a7_accepted))
+    a7_loaded_atts = [a for a in a7_accepted if not str(a["kind"]).startswith("zero_")]
+    a7_zero_atts = [a for a in a7_accepted if str(a["kind"]).startswith("zero_")]
+    assert a7_total_frames == 5956 and len(a7_loaded_atts) == 18 and len(a7_zero_atts) == 12
+    a7_by_block: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for a in a7_accepted:
+        a7_by_block[str(a["blockId"])].append(a)
+    a7_pair_records = []
+    for blk_id, blk_seq in a7_by_block.items():
+        blk_seq.sort(key=lambda x: float(x["deviceMidMs"]))
+        means_5x6 = np.array([x["capture"]["mean"] for x in blk_seq], dtype=float)
+        ts_5 = np.array([float(x["deviceMidMs"]) for x in blk_seq], dtype=float)
+        alpha_5 = ((ts_5 - ts_5[0]) / (ts_5[-1] - ts_5[0]))[:, None]
+        dr_br_5x6 = means_5x6 - (means_5x6[0][None, :] + alpha_5 * (means_5x6[-1] - means_5x6[0])[None, :])
+        act_ch = int(np.argmax(np.max(np.abs(dr_br_5x6), axis=0)))
+        x_act = dr_br_5x6[:, act_ch]
+        for inact_ch in range(6):
+            if inact_ch == act_ch:
+                continue
+            y_inact = dr_br_5x6[:, inact_ch]
+            slope_ppm = float(np.dot(y_inact, x_act) / np.dot(x_act, x_act) * 1e6)
+            a7_pair_records.append({
+                "active_channel": CH_NAMES[act_ch],
+                "inactive_channel": CH_NAMES[inact_ch],
+                "signed_slope_ppm": slope_ppm,
+                "abs_slope_ppm": abs(slope_ppm),
+            })
+    a7_pair_records.sort(key=lambda r: r["abs_slope_ppm"], reverse=True)
+    a7_rms_30_ppm = float(np.sqrt(np.mean([r["signed_slope_ppm"] ** 2 for r in a7_pair_records])))
+    assert a7_pair_records[0]["active_channel"] == "T2_3" and a7_pair_records[0]["inactive_channel"] == "T2_2"
+    assert abs(a7_pair_records[0]["signed_slope_ppm"] - 205.9706) < 1e-2
+    assert abs(a7_rms_30_ppm - 87.7549) < 1e-2
+    phase0_a7_coupling_audit = {
+        "source_json": "guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
+        "total_captured_frames": a7_total_frames,
+        "loaded_captures_count": len(a7_loaded_atts),
+        "loaded_capture_frames_min_max": [
+            int(min(a["capture"]["samples"] for a in a7_loaded_atts)),
+            int(max(a["capture"]["samples"] for a in a7_loaded_atts)),
+        ],
+        "unloaded_zero_captures_count": len(a7_zero_atts),
+        "unloaded_zero_capture_frames_min_max": [
+            int(min(a["capture"]["samples"] for a in a7_zero_atts)),
+            int(max(a["capture"]["samples"] for a in a7_zero_atts)),
+        ],
+        "worst_pair": f"{a7_pair_records[0]['active_channel']} -> {a7_pair_records[0]['inactive_channel']}",
+        "worst_pair_signed_slope_ppm": a7_pair_records[0]["signed_slope_ppm"],
+        "rms_across_30_off_target_pairs_ppm": a7_rms_30_ppm,
+    }
 
     out_payload = {
         "schema": "belki-t-paper-v1.5-metrology-rev2",
@@ -1928,15 +1997,16 @@ def main() -> None:
             "raw_vs_sign_aligned_decoder_relation": "C_{Delta_r} = C_fit @ P_s, where q = P_s (r - r_0) and P_s = diag(-1,-1,-1,-1,-1,-1) for polarityMask=0x00.",
             "zero_policy": "strictly_causal_same_block_pre_zero (latest accepted block zero_pre with t_zero <= t_load in same bootEpoch, falling back to preceding superseded block zero_pre if a later redo occurred after the push)",
             "strict_causal_zero_sources_a10": dict(zero_source_counts),
-            "calibration_profiles_C06": cal_profile_audit,
+            "calibration_profiles": cal_profile_audit,
         },
         "section1_literature_synchronized_performance": {
             "evaluation_sets": multi_metric_table,
-            "paperjury_i02_reconciliation": paperjury_i02_resolution,
+            "strict_causal_vs_block_id_reconciliation": strict_causal_reconciliation,
         },
         "section2_crosstalk_and_interference": crosstalk_section,
         "section3_loo_and_yaw_validation": loo_and_yaw_section,
         "section4_forensic_and_literature_audits": {
+            "a7_phase0_inactive_channel_coupling": phase0_a7_coupling_audit,
             "a10_rejected_attempts_and_minus_one_audit": rejected_summary,
             "a10_unloaded_noise_estimators": unloaded_noise_audit,
             "a10_webcam_ocr_statistics": ocr_audit,
@@ -1950,7 +2020,7 @@ def main() -> None:
     out_json.write_text(json.dumps(out_payload, indent=2) + "\n")
 
     print(f"Wrote {out_json} ({out_json.stat().st_size:,} bytes) [layout={paths['layout']}]")
-    print("\n=== 1. C-03 & C-04: 3-ARM YAW HOLDOUT (CORRECTED UNLOADED AXES & RANGES) ===")
+    print("\n=== 1. 3-ARM YAW HOLDOUT (UNLOADED AXES & RANGES) ===")
     for f in arm_holdout_folds:
         reg = f["held_out_Mz_regression_lvl2"]
         u1 = f["largest_unloaded_axis_pct_modeled_fs"]
@@ -1970,7 +2040,7 @@ def main() -> None:
         f"mean %Tst={pooled_all6_ho['pct_tested_max']['rmse']['mean_6axis_pct']:.2f}%, "
         f"E_RMS={pooled_all6_ho['normalized_wrench_rms_pct']['e_rms_6axis_pct']:.2f}%"
     )
-    print("\n=== 2. M-11: CAD-DIMPLE vs LINE-OF-ACTION MONTE CARLO (1,000 TRIALS) ===")
+    print("\n=== 2. CAD-DIMPLE vs LINE-OF-ACTION MONTE CARLO (1,000 TRIALS) ===")
     for deg_k in mc_cad_dimple:
         c_mc = mc_cad_dimple[deg_k]
         r_mc = mc_r_perp[deg_k]
@@ -1980,12 +2050,13 @@ def main() -> None:
             f"r_perp DW15 med={r_mc['dw15_median_pct']:.2f}% (p95={r_mc['dw15_p95_pct']:.2f}%), "
             f"Box64 med={r_mc['box64_median_pct']:.2f}%"
         )
-    print("\n=== 3. M-12 & M-02 & M-07: NOISE, FRAMES & DEDICATED k0 ===")
+    print("\n=== 3. NOISE, FRAMES, PHASE-0 COUPLING & DEDICATED k0 ===")
     n_short = unloaded_noise_audit["level2_strict_causal_Cfit"]["short_zero_windows_47x2s"]["frame_decoded_undetrended_ddof1"]
     n_10s = unloaded_noise_audit["level2_strict_causal_Cfit"]["dedicated_10s_P1_noise_floor"]["frame_decoded_undetrended_ddof1"]
     print(f"  47x 2.0 s zeros (Lvl-2): med axis SD = {[round(v, 3) for v in n_short['per_axis_median_sd_mNm_mN']]} | med ||F|| = {n_short['median_of_window_3D_force_norms_mN']:.2f} mN, med ||M|| = {n_short['median_of_window_3D_moment_norms_mNm']:.3f} mN*m")
     print(f"  10 s P1_noise_floor    : axis SD     = {[round(v, 3) for v in n_10s['per_axis_sd_mNm_mN']]} | ||F|| = {n_10s['force_3D_norm_mN']:.2f} mN, ||M|| = {n_10s['moment_3D_norm_mNm']:.3f} mN*m")
-    print(f"  a10 frames: {total_a10_csv_frames} total ({accepted_frames_total} acc + {rejected_frames_total} rej) @ {within_attempt_mean_hz:.4f} Hz; dedicated k0 = {k0_1wt_dedicated:.2f} cnt/N (Lvl-1a DW = {paperjury_i02_resolution['dw_holdout_lvl1a_dedicated_e_rms_pct']:.4f}%)")
+    print(f"  a7 Phase-0 (5,956 frames): worst={phase0_a7_coupling_audit['worst_pair']} ({phase0_a7_coupling_audit['worst_pair_signed_slope_ppm']:+.2f} ppm), 30-pair RMS={phase0_a7_coupling_audit['rms_across_30_off_target_pairs_ppm']:.2f} ppm")
+    print(f"  a10 frames: {total_a10_csv_frames} total ({accepted_frames_total} acc + {rejected_frames_total} rej) @ {within_attempt_mean_hz:.4f} Hz; dedicated k0 = {k0_1wt_dedicated:.2f} cnt/N (Lvl-1a DW = {strict_causal_reconciliation['dw_holdout_lvl1a_dedicated_e_rms_pct']:.4f}%)")
 
 
 if __name__ == "__main__":

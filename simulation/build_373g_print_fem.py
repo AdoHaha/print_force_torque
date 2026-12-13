@@ -54,18 +54,19 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 
 import numpy as np
 
-PAPER_V13 = Path(__file__).resolve().parents[1]
-ROOT = PAPER_V13.parents[1]
-PAPER_V11 = ROOT / "paper/v1.1"
-CAD = ROOT / "v2/cad/nested_2tier_compact"
-ARCHIVE_373G = PAPER_V13 / "print_project_373g/R4H_compact_ft_sensor_M2_3plates_X1C.3mf"
-REF_V11_JSON = PAPER_V11 / "data/current_print_2w15_model.json"
-OUT_JSON = PAPER_V13 / "data/print_373g_fem_model.json"
-OUT_MODELS_DIR = PAPER_V13 / "models"
+SIM_DIR = Path(__file__).resolve().parent
+ROOT = SIM_DIR.parent
+PAPER_V13 = SIM_DIR
+PAPER_V11 = SIM_DIR
+CAD = ROOT / "cad/sensor_m2/parts"
+ARCHIVE_373G = ROOT / "cad/sensor_sparse_373g/R4H_compact_ft_sensor_sparse_373g_3plates_X1C.3mf"
+REF_V11_JSON = SIM_DIR / "data/m2_midpoint_model.json"
+OUT_JSON = SIM_DIR / "data/sparse_373g_fem_model.json"
+OUT_MODELS_DIR = SIM_DIR / "mujoco"
 OUT_MJ_XML = OUT_MODELS_DIR / "assembly_pla_373g_mid.xml"
-OUT_FIG_DIR = PAPER_V13 / "figures"
+OUT_FIG_DIR = ROOT / "docs/images"
 OUT_FIG_PNG = OUT_FIG_DIR / "fem_373g_validation.png"
-OUT_FIG_PDF = OUT_FIG_DIR / "fem_373g_validation.pdf"
+OUT_FIG_PDF = SIM_DIR / "data/fem_373g_validation.pdf"
 
 NAMES = ("base", "mid_plate", "deck")
 P_GRID = [1.0 + i * 0.33 / 8.0 for i in range(9)]
@@ -1814,13 +1815,102 @@ def make_figure(data: dict) -> None:
     print(f"Saved figures: {OUT_FIG_PNG} and {OUT_FIG_PDF}", flush=True)
 
 
+def verify_standalone_373g_release() -> None:
+    """Standalone clean-checkout verification of the 373.3 g 3MF modifier geometry,
+    persisted 430k-tet continuum FEM model, MuJoCo XML, and sparse-housing bench holdout.
+    """
+    class _NominalLayout:
+        R1 = 60.0
+        T1_SHIFT = -35.0
+        T1_Z0 = 82.0
+        HALF_W = 6.35
+        R2 = 60.0
+        T2_CLOCK_OFFSET = 60.0
+        SHUTTLE_T0 = 12.7
+        SHUTTLE_T1 = 25.7
+
+        @staticmethod
+        def layout_channels():
+            t1, t2 = [], []
+            for k in range(3):
+                th1 = math.radians(120.0 * k)
+                er1 = np.array([math.cos(th1), math.sin(th1), 0.0])
+                et1 = np.array([-math.sin(th1), math.cos(th1), 0.0])
+                ez = np.array([0.0, 0.0, 1.0])
+                orig1 = 60.0 * er1 - 35.0 * et1 + 88.35 * ez
+                t1.append({"name": f"T1_{k+1}", "origin": orig1, "er": er1, "et": et1, "ez": ez})
+                th2 = math.radians(120.0 * k + 60.0)
+                er2 = np.array([math.cos(th2), math.sin(th2), 0.0])
+                et2 = np.array([-math.sin(th2), math.cos(th2), 0.0])
+                t2.append({"name": f"T2_{k+1}", "er": er2, "et": et2, "ez": ez})
+            return t1, t2
+
+    assert ARCHIVE_373G.is_file(), f"Missing 373.3 g 3MF archive: {ARCHIVE_373G}"
+    assert OUT_JSON.is_file(), f"Missing persisted 373.3 g FEM model: {OUT_JSON}"
+    assert OUT_MJ_XML.is_file(), f"Missing 373.3 g MuJoCo XML: {OUT_MJ_XML}"
+
+    parsed_3mf = parse_373g_3mf(ARCHIVE_373G, _NominalLayout)
+    persisted = json.loads(OUT_JSON.read_text())
+    stored_3mf = persisted["print_373g_3mf"]
+    assert parsed_3mf["sha256"] == stored_3mf["sha256"], "373.3 g 3MF SHA-256 mismatch!"
+    mod_counts = {k: len(parsed_3mf["parts"][k]["modifiers"]) for k in NAMES}
+    assert mod_counts == {"base": 3, "mid_plate": 9, "deck": 6}, f"Unexpected modifier counts: {mod_counts}"
+    assert abs(parsed_3mf["parts"]["mid_plate"]["bulk_infill_density"] - 0.08) < 1e-9
+    assert parsed_3mf["parts"]["mid_plate"]["bulk_infill_pattern"] == "cubic"
+
+    # Cross-check sparse deadweight holdout & coordinate twist via bench/scripts/compute_v16_metrology.py helpers
+    sys.path.insert(0, str(ROOT / "bench/scripts"))
+    import compute_v16_metrology as cm
+
+    a7 = json.loads((ROOT / "bench/data/isolated_beams_a7/guided_bench_v2_run_2026-12-10T09-28-40-745Z.json").read_text())
+    p0_sum = json.loads((ROOT / "bench/data/isolated_beams_a7/phase0_posthoc_summary.json").read_text())
+    gains = np.array([b["k_causal_exact_cnt_per_N"] for b in p0_sum["phase0_isolated_beam_audit"]["beams"]], dtype=float)
+    signs = np.array([-1.0] * 6)
+
+    C_ideal = cm.build_ideal_decoder_SI()
+    C_sp = np.array(persisted["models"]["pla_373g_mid"]["C_SI"], dtype=float)
+    m2_ref = json.loads(REF_V11_JSON.read_text())
+    C_reinf = np.array(m2_ref["models"]["pla_m2_mid"]["C_SI"], dtype=float)
+
+    X_sp, W_sp, _, _, fb_aud = cm.load_clean_fixture_bench(ROOT / "bench/data/m2_fixture_a6", guard_frames=2, trim_mode="t_us")
+    _, _, _, _, fb_aud_seq = cm.load_clean_fixture_bench(ROOT / "bench/data/m2_fixture_a6", guard_frames=2, trim_mode="seq")
+    assert fb_aud["total_trimmed_frames"] == 252 and fb_aud_seq["total_trimmed_frames"] == 253
+
+    D_id = C_ideal @ np.diag(signs / gains)
+    D_sp = C_sp @ np.diag(signs / gains)
+    D_re = C_reinf @ np.diag(signs / gains)
+
+    e_id = cm.scaled_rms((D_id @ X_sp.T).T, W_sp)
+    e_sp = cm.scaled_rms((D_sp @ X_sp.T).T, W_sp)
+    e_re = cm.scaled_rms((D_re @ X_sp.T).T, W_sp)
+
+    def _tw(P_m):
+        B = np.linalg.lstsq(W_sp[:, [0, 1, 5]], P_m[:, :2], rcond=None)[0].T
+        return float(math.degrees(math.atan2(B[1, 0] - B[0, 1], B[0, 0] + B[1, 1])))
+
+    tw_id, tw_sp, tw_re = _tw((D_id @ X_sp.T).T), _tw((D_sp @ X_sp.T).T), _tw((D_re @ X_sp.T).T)
+    assert abs(e_sp - 7.6278) < 0.01 and abs(tw_sp - (-0.1225)) < 0.01
+
+    mass_rec = persisted["mass_reconciliation"]
+    print("=== Sparse 373.3 g Print-Informed FEM Standalone Verification ===")
+    print(f"  3MF Archive Verified : {ARCHIVE_373G.relative_to(ROOT)} (SHA-256 {parsed_3mf['sha256'][:16]}..., 18 modifiers: {mod_counts})")
+    print(f"  Subcell FEM Mass     : {mass_rec['predicted_total_mass_g_resolved']:.2f} g (vs {mass_rec['bambu_studio_sliced_total_g']:.1f} g slicer; 8% cubic Mid-Plate, 15% grid Base/Deck)")
+    print(f"  Deadweight Holdout   : Rigid={e_id:.2f}% (twist {tw_id:+.2f} deg) | Crossed 610g FEM={e_re:.2f}% (twist {tw_re:+.2f} deg) | Matched 373g FEM={e_sp:.2f}% (twist {tw_sp:+.3f} deg)")
+    print(f"  FIFO Boundary Audit  : {fb_aud['total_raw_frames']} raw frames across {fb_aud['n_total_steps']} captures -> {fb_aud['total_trimmed_frames']} t_us-trimmed / {fb_aud_seq['total_trimmed_frames']} seq-trimmed frames")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--part", nargs=3, metavar=("NAME", "WORK", "LEVEL"))
     parser.add_argument("--mujoco", metavar="WORK")
     parser.add_argument("--eval-only", action="store_true", help="Re-run hardware evaluation and figure on existing JSON")
     parser.add_argument("--figure-only", action="store_true", help="Regenerate publication figure from existing JSON")
+    parser.add_argument("--rebuild-fem", action="store_true", help="Rebuild all 3D tetrahedral Gmsh meshes from scratch (requires gmsh, open3d, and mesher pipeline)")
     args = parser.parse_args()
+
+    if not (args.part or args.mujoco or args.eval_only or args.figure_only or args.rebuild_fem):
+        verify_standalone_373g_release()
+        return
 
     if args.part:
         name, work_str, level = args.part

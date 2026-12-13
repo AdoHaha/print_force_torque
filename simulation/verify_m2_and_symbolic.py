@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Symbolic and numerical verification for Paper v1.3:
+Symbolic, infill-sweep, and Monte Carlo verification suite:
 1. SymPy symbolic derivation of the ideal 3+3 static equilibrium map W = A_ideal * b
    and closed-form singular values of H_ideal = A_ideal^{-1} D_s.
-2. Load-cell capacity scaling (5 kg, 10 kg, 20 kg standard 80x12.7x12.7 mm beams).
-3. Exact 500-trial Monte Carlo benchmark of Route 1 (single deadweight) and
-   Route 2 (bolt-on Dimple Spider) directly on the recommended M2 430k-tet midpoint model.
+2. Verification of the 29-solve, 15-configuration 64-subcell 3D continuum FEM infill
+   optimization sweep (simulation/data/infill_pareto_study.json: travel recovery eta_u,
+   Shapley plate attribution, coarse-mesh 66.7% neck stress & 9.9 MPa shell tension).
+3. Exact 500-trial Monte Carlo benchmark of Route 1 (single deadweight: 17.17% rigid vs
+   2.69% FEM) and Route 2 (bolt-on Dimple Spider) on the 430k-tet midpoint model.
 """
 from __future__ import annotations
 
@@ -288,11 +290,51 @@ def run_m2_monte_carlo(trials: int = 500, seed: int = 20261208):
     return results
 
 
+def verify_infill_pareto_sweep():
+    """Verify the persisted 29-solve (15 configs) 64-subcell continuum FEM infill optimization sweep."""
+    inf = json.loads((DATA_DIR / "infill_pareto_study.json").read_text())
+    cases = inf["cases"]
+    assert len(cases) == 29, f"Expected 29 FEM solves (solid + 14 configs x 2 laws), got {len(cases)}"
+    solid = next(c for c in cases if c["id"] == "solid")
+    m2_lin = next(c for c in cases if c["id"] == "M2" and c["law"] == "linear")
+    m2_pow = next(c for c in cases if c["id"] == "M2" and c["law"] == "power")
+    u60_lin = next(c for c in cases if c["id"] == "4w60" and c["law"] == "linear")
+    u60_pow = next(c for c in cases if c["id"] == "4w60" and c["law"] == "power")
+
+    u_solid = float(solid["travel_um"])
+    eta_m2_lin = 100.0 * u_solid / float(m2_lin["travel_um"])
+    eta_m2_pow = 100.0 * u_solid / float(m2_pow["travel_um"])
+    mass_saved_vs_4w60_g = float(u60_lin["mass_g"]) - float(m2_lin["mass_g"])
+
+    assert 80.5 < eta_m2_pow < 81.0 and 84.0 < eta_m2_lin < 84.5
+    assert abs(float(m2_pow["ligament_pct_rated"]) - 66.6607) < 0.01
+    assert abs(float(m2_pow["shell_P1"]["base"]["MPa"]) - 9.9155) < 0.01
+    assert abs(mass_saved_vs_4w60_g - 198.8) < 0.2
+
+    return {
+        "n_fem_solves": len(cases),
+        "n_unique_configs": len({c["id"] for c in cases}),
+        "sweep_mesh_tetrahedra": sum(inf["mesh"][k]["tetrahedra"] for k in ("base", "mid_plate", "deck")),
+        "solid_travel_um": u_solid,
+        "m2_mass_fem_g": float(m2_lin["mass_g"]),
+        "m2_travel_linear_power_um": [float(m2_lin["travel_um"]), float(m2_pow["travel_um"])],
+        "m2_eta_u_recovery_pct_range": [round(eta_m2_pow, 2), round(eta_m2_lin, 2)],
+        "m2_mass_saved_vs_4w60_g": round(mass_saved_vs_4w60_g, 2),
+        "m2_coarse_ligament_pct_rated_gamma133": round(float(m2_pow["ligament_pct_rated"]), 4),
+        "m2_coarse_base_shell_P1_MPa_gamma133": round(float(m2_pow["shell_P1"]["base"]["MPa"]), 4),
+    }
+
+
 def main():
     sym = verify_ideal_3plus3_symbolic()
+    pareto_chk = verify_infill_pareto_sweep()
     mc = run_m2_monte_carlo()
-    out = {"ideal_3plus3_symbolic": sym, "m2_monte_carlo_500": mc}
-    OUT_JSON.write_text(json.dumps(out, indent=2))
+    out = {
+        "ideal_3plus3_symbolic": sym,
+        "infill_pareto_29solve_check": pareto_chk,
+        "m2_monte_carlo_500": mc,
+    }
+    OUT_JSON.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
 
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Standalone Persisted Metrology, Cross-Validation & Extended Metrology & Reproducibility Audit Script.
+Standalone Persisted Metrology, Cross-Validation & Extended Verification Script (Paper v1.6).
 
 Runs out-of-the-box in BOTH:
-  - Manuscript workspace (`paper/v1.6/scripts/compute_v16_metrology.py`
+  - Research workspace (`paper/v1.6/scripts/compute_v16_metrology.py`
     -> writes `paper/v1.6/data/v16_metrology.json`), and
   - Open-hardware release repository (`bench/scripts/compute_v16_metrology.py`
     -> writes `bench/data/seat_reinforced_610g_a10/v16_metrology.json`).
@@ -16,26 +16,28 @@ Covers:
        `diag_rad` (N=8, rank=2), `diag_pooled` (N=16, rank=5), `cardinal_fit`
        (N=45, rank=6), and `sparse_dw_holdout` (N=15, rank=3).
      - Decoders: Analytical Rigid (C_ideal_d), Level-1 Print-Informed FEM
-       (C_FEM @ K_beam^-1), Level-1a Single-Weight FEM (using dedicated
-       `P1_0_kcal_C0_2w_gain`, zero holdout leakage), and Level-2 Empirical Fit (C_fit).
+       (C_FEM @ K_beam^-1), Level-1a Single-Weight FEM (dedicated
+       `P1_0_kcal_C0_2w_gain` on 610 g with zero holdout leakage; in-sample
+       centered trials on 373.3 g where no separate gain-only trial was logged),
+       and Level-2 Empirical Fit (C_fit).
      - Metrics: Per-axis Absolute RMSE, MAE, Max Abs Error; % of Modeled Full Scale
        ([3, 3, 5 N*m, 40, 40, 80 N]) and % of Tested Maximum
        ([2.4752, 3.092, 2.50352 N*m, 31.294, 42.4, 38.65 N]) + 6-axis arithmetic means/max;
        scalar normalized wrench RMS error E_RMS (%) (L* = 0.080 m); and exact
-       strict-causal vs legacy block-ID reconciliation (strict-causal audit).
+       strict-causal vs legacy block-ID zeroing reconciliation.
   2. Standard 6x6 cross-axis interference / cross-talk analysis on the 610 g build
      under Level-1 and Level-2 (reporting both RMSE and single-trial Max Abs Error,
      synthesized opposed-arm differential tipping responses, and consistent FS-scaled
-     vs L*-normalized Yuan Eq. 28 interference indices; audit C-05).
+     vs L*-normalized Yuan Eq. 28 interference indices).
   3. 15-station grouped Leave-One-Station-Out (LOO) cross-validation, 3-arm
      Tangential-Arm Holdout for nonzero Mz (with exact reference-matrix unloaded-axis
      detection `max(|W_te|) < 1e-10`, per-arm & pooled Mz ranges, identity R^2_id and
-     ordinary OLS R^2 + intercept; audit C-03 & C-04), Radial 45 deg squared-error
+     ordinary OLS R^2 + intercept), Radial 45 deg squared-error
      variance decomposition, and 1,000-trial 15-station, 45-push Monte Carlo aiming
      sensitivity perturbing force direction about the actual CAD dimple coordinates
      `r_cad` (+2.09 mm hub spacer) alongside the reference `r_perp` line-of-action
-     model (audit M-11).
-  4. Forensic audits & unloaded noise characterization (audit M-01..M-08, M-12):
+     model and 500-trial single-weight FEM vs rigid simulation provenance.
+  4. Forensic audits & unloaded noise characterization:
      - Exact `a10` frame accounting (`22,918` total = `20,326` accepted + `2,592`
        rejected/superseded across 142 attempts; `86.1563 Hz` within-attempt mean rate),
      - Neighboring-sample audit of the 5 all-ones (`-1` / `0xFFFFFF`) rejections
@@ -43,12 +45,15 @@ Covers:
      - Complete webcam OCR frame & warning chain across all 61 accepted SF-50 pushes
        (`2,268` frames = `1,938` retained + `304` transition/blank + `26` MAD-rejected),
      - Unloaded noise under strict-causal `C_fit` across BOTH the 47 accepted `2.0 s`
-       zero captures (`13.10 mN` / `0.731 mN*m` median 3D norm) AND the dedicated `10 s`
-       `P1_noise_floor` capture (`29.70 mN` / `2.479 mN*m`), with explicit frame-level
-       undetrended, linearly detrended, and uncorrelated-channel propagation estimators,
+       zero captures (`23 zero_pre + 23 zero_post + 1 zero_mid`; `13.10 mN` / `0.731 mN*m`
+       median 3D norm) AND the dedicated `10 s` `P1_noise_floor` capture
+       (`29.70 mN` / `2.479 mN*m`), with explicit frame-level undetrended, linearly
+       detrended, and uncorrelated-channel propagation estimators,
      - `fixture_bench` 22-capture (`15 loaded + 7 unloaded zeros`, `5,904` frames)
        `252` (`t_us`) vs `253` (`seq`) trimming reconciliation,
-     - Verified literature sampling-rate and metric-convention survey.
+     - Dynamic Phase-0 isolated-beam 30-pair inactive-channel coupling audit (`a7`),
+       coupled Spider contact 17- vs 15-station & explicit `g0 = 2.09 mm` gap audit,
+       coordinate-twist estimator sensitivity, and verified literature survey.
 """
 from __future__ import annotations
 
@@ -75,17 +80,18 @@ FS_MODELED = np.array([3.0, 3.0, 5.0, 40.0, 40.0, 80.0], dtype=float)
 FS_TESTED_EXPECTED = np.array([2.4752, 3.092, 2.50352, 31.294, 42.4, 38.65], dtype=float)
 
 
-def resolve_repo_paths() -> dict[str, Path]:
-    """Auto-detect manuscript workspace vs standalone open-hardware release checkout."""
+def resolve_repo_paths() -> dict[str, Any]:
+    """Auto-detect research workspace vs standalone open-hardware release checkout."""
     here = Path(__file__).resolve()
     # Layout A: <root>/paper/v1.{5,6}/scripts/compute_v1{5,6}_metrology.py
     if here.parents[1].name in ("v1.5", "v1.6") and here.parents[2].name == "paper":
         root = here.parents[3]
         return {
-            "layout": Path("manuscript_workspace"),
+            "layout": "research_workspace",
             "root": root,
             "out_json": here.parents[1] / "data" / "v16_metrology.json",
             "p0_summary": root / "results/recordings/a7/phase0_posthoc_summary.json",
+            "a7_json": root / "results/recordings/a7/guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
             "a10_json": root / "results/recordings/a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z.json",
             "a10_csv": root / "results/recordings/a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z_raw.csv",
             "a3_json": root / "results/recordings/a3/tal220-hardware-2026-12-08T19-03-33.141Z.json",
@@ -94,6 +100,7 @@ def resolve_repo_paths() -> dict[str, Path]:
             "fem_sparse": root / "paper/v1.3/data/print_373g_fem_model.json",
             "infill_pareto": root / "paper/v1.1/data/infill_pareto_study.json",
             "spider_contact": root / "paper/v1.3/data/spider_effect_study.json",
+            "m2_verification": root / "paper/v1.3/data/v13_m2_verification.json",
             "creep_metrics": root / "paper/v1.3/creep_study/creep_metrics.json",
             "spider_points_csv": root / "calibration_kit/sf50_calibration_points.csv",
             "firmware_main_cpp": root / "firmware/esp32-hx711/src/main.cpp",
@@ -101,10 +108,11 @@ def resolve_repo_paths() -> dict[str, Path]:
     # Layout B: <release_root>/bench/scripts/compute_v16_metrology.py
     root = here.parents[2]
     return {
-        "layout": Path("release_repository"),
+        "layout": "release_repository",
         "root": root,
         "out_json": root / "bench/data/seat_reinforced_610g_a10/v16_metrology.json",
         "p0_summary": root / "bench/data/isolated_beams_a7/phase0_posthoc_summary.json",
+        "a7_json": root / "bench/data/isolated_beams_a7/guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
         "a10_json": root / "bench/data/seat_reinforced_610g_a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z.json",
         "a10_csv": root / "bench/data/seat_reinforced_610g_a10/guided_bench_v2_run_2026-12-10T15-26-16-900Z_raw.csv",
         "a3_json": root / "bench/data/m2_spider_a3/m2_spider_a3_frozen.json",
@@ -113,6 +121,7 @@ def resolve_repo_paths() -> dict[str, Path]:
         "fem_sparse": root / "simulation/data/sparse_373g_fem_model.json",
         "infill_pareto": root / "simulation/data/infill_pareto_study.json",
         "spider_contact": root / "simulation/data/spider_contact_study.json",
+        "m2_verification": root / "simulation/data/m2_verification.json",
         "creep_metrics": root / "bench/data/m2_creep_16h/creep_metrics.json",
         "spider_points_csv": root / "cad/calibration_spider/sf50_calibration_points.csv",
         "firmware_main_cpp": root / "firmware/esp32-hx711/src/main.cpp",
@@ -395,7 +404,7 @@ def compute_multi_metrics(
 
 
 def regression_1d(y_pred: np.ndarray, y_true: np.ndarray) -> dict[str, Any]:
-    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2 (audit C-04)."""
+    """Linear regression metrics distinguishing identity R^2_id from ordinary OLS R^2."""
     slope_ols, intercept_ols = np.polyfit(y_true, y_pred, 1)
     y_ols_fit = slope_ols * y_true + intercept_ols
     slope_through_zero = float(np.dot(y_pred, y_true) / np.dot(y_true, y_true))
@@ -470,7 +479,7 @@ def run_monte_carlo_sweep(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Compute Paper v1.5 metrology & forensic audit JSON.")
+    ap = argparse.ArgumentParser(description="Compute Paper v1.6 metrology & verification JSON.")
     ap.add_argument("--out", type=Path, default=None, help="Optional output JSON override path.")
     args = ap.parse_args()
 
@@ -478,10 +487,12 @@ def main() -> None:
     out_json = args.out if args.out is not None else paths["out_json"]
 
     p0_sum = json.loads(paths["p0_summary"].read_text())
+    a7 = json.loads(paths["a7_json"].read_text())
     a10 = json.loads(paths["a10_json"].read_text())
     a3 = json.loads(paths["a3_json"].read_text())
     m1 = json.loads(paths["fem_reinf"].read_text())
     m3 = json.loads(paths["fem_sparse"].read_text())
+    m2_ver = json.loads(paths["m2_verification"].read_text())
     creep_meta = json.loads(paths["creep_metrics"].read_text())
 
     assert p0_sum["phase0_isolated_beam_audit"]["firmware_polarity_mask"] == 0
@@ -557,7 +568,7 @@ def main() -> None:
     X_dv_sc, W_dv = build_XY(diag_vert_rows, "strict_causal")
     X_dr_sc, W_dr = build_XY(diag_rad_rows, "strict_causal")
 
-    # Verify reference subspace ranks explicitly (audit M-05)!
+    # Verify reference subspace ranks explicitly!
     assert matrix_rank_scaled(W_dw) == 3
     assert matrix_rank_scaled(W_dv) == 3
     assert matrix_rank_scaled(W_dr) == 2
@@ -568,7 +579,7 @@ def main() -> None:
     # C_Delta_r maps raw count difference (r - r_0) -> W; C_fit_q maps sign-aligned q = P_s (r - r_0) -> W
     C_fit_sc = np.linalg.lstsq(X_fit_sc, W_fit, rcond=None)[0].T
 
-    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`, audit M-07!)
+    # Dedicated non-holdout single-weight scalar gain k0 from Block P1_0 (`P1_0_kcal_C0_2w_gain`)
     kcal_rows = [a for a in atts if a.get("role") == "route1a_gain" and a.get("kind") == "dw_load"]
     assert len(kcal_rows) == 1 and kcal_rows[0]["stepId"] == "P1_0_kcal_C0_2w_gain"
     X_kcal, W_kcal = build_XY(kcal_rows, "strict_causal")
@@ -581,7 +592,7 @@ def main() -> None:
     fz_unit_c0 = C_reinf[5, :] @ (signs[None, :] * X_c0_dw).T
     k0_1wt_c0_holdout_ref = float(np.dot(fz_unit_c0, W_c0_dw[:, 5]) / np.dot(W_c0_dw[:, 5], W_c0_dw[:, 5]))
 
-    # Legacy block-ID fit & diagonal predictions (strict-causal audit)
+    # Legacy block-ID fit & diagonal predictions
     X_fit_blk, _ = build_XY(fit_rows, "block_id")
     X_dw_blk, _ = build_XY(dw_rows, "block_id")
     X_diag_blk, _ = build_XY(diag_rows, "block_id")
@@ -656,6 +667,11 @@ def main() -> None:
 
     multi_metric_table: dict[str, Any] = {}
     for key, build_tag, X_ev, W_ev, dec_id, dec_fem, dec_1wt, dec_fit, desc in eval_sets_spec:
+        lvl1a_key = (
+            "level1a_fem_1wt_insample_centered"
+            if key == "sparse_dw_holdout"
+            else "level1a_fem_1wt_dedicated"
+        )
         entry: dict[str, Any] = {
             "housing": build_tag,
             "description": desc,
@@ -665,11 +681,16 @@ def main() -> None:
             "decoders": {
                 "analytical_rigid": compute_multi_metrics((dec_id @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
                 "level1_fem_kbeam": compute_multi_metrics((dec_fem @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
-                "level1a_fem_1wt_dedicated": compute_multi_metrics((dec_1wt @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
+                lvl1a_key: compute_multi_metrics((dec_1wt @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
                 "level2_empirical_fit": compute_multi_metrics((dec_fit @ X_ev.T).T, W_ev, FS_MODELED, fs_tested),
             },
         }
         if key == "sparse_dw_holdout":
+            entry["single_weight_gain_note"] = (
+                "The 373.3 g fixture_bench session did not record a separate dedicated gain-only trial; "
+                "level1a_fem_1wt_insample_centered fits scalar k0 on its 3 centered C0 deadweight trials "
+                "(unlike the 610 g build, which uses dedicated non-holdout P1_0_kcal_C0_2w_gain)."
+            )
             entry["decoders"]["cross_housing_reinf_fem_kbeam"] = compute_multi_metrics(
                 (D_reinf @ X_sp_tus.T).T, W_sp_tus, FS_MODELED, fs_tested
             )
@@ -679,7 +700,17 @@ def main() -> None:
             )
         multi_metric_table[key] = entry
 
-    paperjury_i02_resolution = {
+    card_fit_mae = np.array(
+        multi_metric_table["cardinal_fit"]["decoders"]["level2_empirical_fit"]["per_axis_physical"]["mae"],
+        dtype=float,
+    )
+    assert np.allclose(
+        card_fit_mae,
+        [0.060902, 0.069095, 0.034382, 0.374206, 0.620582, 0.545876],
+        atol=1e-6,
+    ), f"Unexpected cardinal_fit Level-2 MAE: {card_fit_mae}"
+
+    strict_causal_reconciliation = {
         "k0_1wt_dedicated_P1_0_cnt_per_N": k0_1wt_dedicated,
         "k0_1wt_c0_holdout_ref_cnt_per_N": k0_1wt_c0_holdout_ref,
         "dw_holdout_lvl1a_dedicated_e_rms_pct": scaled_rms((D_reinf_1wt @ X_dw_sc.T).T, W_dw),
@@ -714,7 +745,7 @@ def main() -> None:
 
     # =========================================================================
     # SECTION 3: 15-Station Grouped LOO, 3-Arm Yaw Holdout, Radial 45 Var Decomp,
-    #            and CAD-Dimple vs Line-of-Action Monte Carlo (audit C-03/04, M-11)
+    #            and CAD-Dimple vs Line-of-Action Monte Carlo
     # =========================================================================
     fit_station_order = []
     for a in fit_rows:
@@ -771,7 +802,7 @@ def main() -> None:
     ]
     loo_pooled_metrics = compute_multi_metrics(P_fit_loo, W_fit, FS_MODELED, fs_tested)
 
-    # 3-Arm Tangential Holdout for nonzero Mz (audit C-03 & C-04 fixed!)
+    # 3-Arm Tangential Holdout for nonzero Mz
     tangential_arms = [
         ("plus_x_arm", ["T_pX_ccw", "T_pX_cw"]),
         ("minus_x_arm", ["T_mX_ccw", "T_mX_cw"]),
@@ -808,7 +839,7 @@ def main() -> None:
         pooled_P_arm_ho.append(P_te)
         pooled_W_arm_ho.append(W_te)
 
-        # audit C-04: Determine genuinely unloaded axes directly from W_te!
+        # Determine genuinely unloaded axes directly from W_te!
         # (Tangential pushes at z_h = 8.09 mm excite Mx = -z_h * Fy on +-x arms, or My = z_h * Fx on -y arm!)
         unloaded_mask = np.max(np.abs(W_te), axis=0) < 1e-10
         excited_axes = [AX_NAMES[i] for i in range(6) if not unloaded_mask[i]]
@@ -882,7 +913,7 @@ def main() -> None:
     pooled_mz_reg_lvl1 = regression_1d(P_tang_lvl1_18[:, 2], W_tang_18[:, 2])
     pooled_all6_ho = compute_multi_metrics(P_tang_ho_18, W_tang_ho_18, FS_MODELED, fs_tested)
 
-    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials (audit C-04)
+    # Subset-specific genuinely unloaded RMS across the 18 pooled tangential trials
     pooled_unloaded_by_axis = {}
     for ax_i, ax_n in enumerate(AX_NAMES):
         z_rows_mask = np.abs(W_tang_ho_18[:, ax_i]) < 1e-10
@@ -896,7 +927,7 @@ def main() -> None:
                 "rmse_pct_modeled_fs": float(rmse_u / FS_MODELED[ax_i] * 100.0),
             }
 
-    # audit M-11: CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
+    # CAD-dimple Monte Carlo vs closest-point line-of-action Monte Carlo
     cad_points: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     spacer_m = float(a10["config"]["spider_spacer_mm"]) / 1000.0
     assert abs(spacer_m - 0.00209) < 1e-9
@@ -993,7 +1024,7 @@ def main() -> None:
         "radial_45deg_variance_decomposition": {
             "exact_level2_strict_causal": rad_lvl2_decomp,
             "exact_level1_fem": rad_lvl1_decomp,
-            "paperjury_rounded_table_s5_check": {
+            "rounded_table_s5_check": {
                 "rounded_rmse_SI": [float(v) for v in rounded_tab_s5_rmse],
                 "scaled_sq_N2": [float(v) for v in rounded_tab_s5_sq],
                 "total_scaled_sq_N2": float(np.sum(rounded_tab_s5_sq)),
@@ -1017,6 +1048,12 @@ def main() -> None:
                 "ocr_force_sd_N": 0.30,
                 "bridge_noise_sd_N_equiv": 0.004,
                 "hub_spacer_mm": 2.09,
+                "static_gain_cancellation_note": (
+                    "In full-rank Level-2 direct OLS calibration, static diagonal channel gain scaling K = diag(k_true) "
+                    "applies identically to calibration and test measurements (Q = B K), canceling algebraically "
+                    "(W^T (K B^T)^+ K B_test^T = W^T (B^T)^+ B_test^T); residual error is governed by aiming, dimple "
+                    "position, reference-force, and bridge-readout perturbations."
+                ),
             },
             "cad_dimple_monte_carlo": {
                 "geometry_model": "Perturbs force direction u_true about actual CAD dimple coordinate r_cad (from sf50_calibration_points.csv + 2.09 mm spacer).",
@@ -1025,6 +1062,16 @@ def main() -> None:
             "line_of_action_r_perp_monte_carlo": {
                 "geometry_model": "Reference model perturbing u_true about closest point on nominal force line r_perp = u_nom x (M / F).",
                 "results": mc_r_perp,
+            },
+            "route1_500trial_64corner_single_weight_provenance": {
+                "source_script": "simulation/verify_m2_and_symbolic.py",
+                "seed": 20261208,
+                "n_trials": 500,
+                "assumptions": "±5% uniform load-cell gain scatter, single 0.5 kg (4.903 N) centered deadweight gain calibration, 0.02 N channel readout noise across the 64 full-scale load-box corners",
+                "analytical_rigid_decoder_median_pct": float(m2_ver["m2_monte_carlo_500"]["route1_rigid_decoder"]["median_pct"]),
+                "analytical_rigid_decoder_p95_pct": float(m2_ver["m2_monte_carlo_500"]["route1_rigid_decoder"]["p95_pct"]),
+                "print_informed_fem_1wt_decoder_median_pct": float(m2_ver["m2_monte_carlo_500"]["route1_m2_decoder"]["median_pct"]),
+                "print_informed_fem_1wt_decoder_p95_pct": float(m2_ver["m2_monte_carlo_500"]["route1_m2_decoder"]["p95_pct"]),
             },
         },
     }
@@ -1168,7 +1215,7 @@ def main() -> None:
 
     synth_note = (
         "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm "
-        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+        "deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     )
     ct_synth_mx_dw = analyze_axis_excitation(X_diff_mx_dw, W_diff_mx_dw, 0, base_decs, note=synth_note)
     ct_synth_my_dw = analyze_axis_excitation(X_diff_my_dw, W_diff_my_dw, 1, base_decs, note=synth_note)
@@ -1212,7 +1259,7 @@ def main() -> None:
             for j in range(6):
                 G_fs_pct[i, j] = (G_phys[i, j] * FS_MODELED[j] / FS_MODELED[i]) * 100.0
         # Explicitly separate FS-normalized interference I_i^(FS) = 100 * sum_{j!=i} |G_ij| W_FS,j / (|G_ii| W_FS,i)
-        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii| (audit C-05!)
+        # from L*-normalized interference I_i^(L*) = 100 * sum_{j!=i} |G_norm,ij| / |G_norm,ii|
         fs_row_coupling_pct = [
             float(sum(abs(G_fs_pct[i, j]) for j in range(6) if j != i) / abs(G_fs_pct[i, i]) * 100.0)
             for i in range(6)
@@ -1309,7 +1356,7 @@ def main() -> None:
         "minus_one_representation_note": (
             "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. "
             "Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump "
-            "from the mean of its immediate predecessor and successor frames (audit M-03)."
+            "from the mean of its immediate predecessor and successor frames."
         ),
         "by_category": {
             "pre_mask_minus_one_trigger": [],
@@ -1404,10 +1451,14 @@ def main() -> None:
     assert anomalous_jumps_over_1000cnt == 0
     assert minus_one_zero_captures == 4 and minus_one_push_captures == 1
 
-    # 4.2 Unloaded Noise Statistics with Explicit Estimators (audit M-12)
+    # 4.2 Unloaded Noise Statistics with Explicit Estimators
     def compute_unloaded_noise_pack(decoder: np.ndarray) -> dict[str, Any]:
         zeros_47 = [a for a in atts if str(a.get("kind", "")).startswith("zero_")]
         assert len(zeros_47) == 47
+        zero_kind_counts: dict[str, int] = defaultdict(int)
+        for a in zeros_47:
+            zero_kind_counts[str(a["kind"])] += 1
+        assert dict(zero_kind_counts) == {"zero_pre": 23, "zero_post": 23, "zero_mid": 1}
         emp_sds, dt_sds, prop_sds, dur_s_list, n_frames_list = [], [], [], [], []
         for a in zeros_47:
             rows = raw_by_att[a["attemptId"]]
@@ -1465,6 +1516,7 @@ def main() -> None:
         return {
             "short_zero_windows_47x2s": {
                 "n_windows": 47,
+                "window_counts_by_kind": dict(zero_kind_counts),
                 "median_frames_per_window": float(np.median(n_frames_list)),
                 "median_duration_s": float(np.median(dur_s_list)),
                 "frame_decoded_undetrended_ddof1": _summarize_windows(emp_arr),
@@ -1489,14 +1541,15 @@ def main() -> None:
             "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), "
             "computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes "
             "the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median "
-            "across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation "
-            "results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12)."
+            "across the 47 short (2.0 s) zero captures (23 zero_pre + 23 zero_post + 1 zero_mid). Linearly detrended "
+            "and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording "
+            "are reported alongside."
         ),
         "level2_strict_causal_Cfit": compute_unloaded_noise_pack(C_fit_sc),
         "level1_fem_kbeam": compute_unloaded_noise_pack(D_reinf),
     }
 
-    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes (audit M-04)
+    # 4.3 OCR Frame & Warning Chain Statistics across the 61 accepted Phase-2 SF-50 pushes
     sf50_accepted = fit_rows + diag_rows
     assert len(sf50_accepted) == 61
 
@@ -1591,7 +1644,7 @@ def main() -> None:
         "abs_mean_minus_median_N_all61": quantiles_dict(ocr_mean_minus_med),
     }
 
-    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures (audit M-01)
+    # 4.4 fixture_bench 252 vs 253 frame trimming audit across all 22 captures
     step_diffs_252_vs_253 = []
     for sid, st_t in fb_audit_tus["per_step_audit"].items():
         st_s = fb_audit_seq["per_step_audit"][sid]
@@ -1636,7 +1689,7 @@ def main() -> None:
         ),
     }
 
-    # 4.5 Firmware Timing & Experiment Crosswalk Manifest (audit C-07, M-01, M-02)
+    # 4.5 Firmware Timing & Experiment Crosswalk Manifest
     dt_arr = np.array(all_dt_us, dtype=float)
     ru_arr = np.array(all_read_us, dtype=float)
     within_attempt_mean_hz = float(1e6 / np.mean(dt_arr))
@@ -1715,7 +1768,7 @@ def main() -> None:
         ],
     }
 
-    # 4.6 Verified Literature Sampling-Rate & Metric Survey (updated per audit M-08)
+    # 4.6 Verified Literature Sampling-Rate & Metric Survey
     literature_survey = [
         {
             "key": "this_work_2026",
@@ -1774,7 +1827,7 @@ def main() -> None:
             "daq_hardware": "2x HX711 24-bit ADCs + Arduino Nano -> PC offline MLP neural network",
             "sampling_rate_hz": None,
             "sampling_rate_detail": "HX711 sampling rate unreported in paper (~2,000 raw samples logged per static hanging-weight condition)",
-            "range_force_N": "2D force only (0 to 38.2 N hanging weights across ±90 deg)",
+            "range_force_N": "2D force only (0 to 3,895 g [~38.2 N] principal hanging-weight schedule across ±90 deg)",
             "range_moment_Nm": "None (2-DOF force only)",
             "reported_error_conventions": ["Per-axis Absolute RMSE (N) under full 73-condition training; % FS max RMSE under 9-condition subset training"],
             "headline_accuracy": "Table 2: 0.0735 N vertical / 0.1096 N horizontal RMSE when all 73 load-angle conditions are in training; up to 1.1149% FS RMSE when trained on a 9-condition subset",
@@ -1836,8 +1889,8 @@ def main() -> None:
             "sampling_rate_detail": "~200 Hz raw 8-channel sequential publishing rate on 8 MHz Arduino Pro Mini (sequential single-ADC inter-channel skew under rapid load changes)",
             "range_force_N": "±11 to ±20",
             "range_moment_Nm": "±0.25 to ±0.50",
-            "reported_error_conventions": ["Error histograms normalized to maximum reference load (% of full range) vs Sunrise M3207"],
-            "headline_accuracy": "Most samples <2% of full range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%",
+            "reported_error_conventions": ["Error histograms normalized to maximum reference load (% of full reference range) vs Sunrise M3207"],
+            "headline_accuracy": "Most samples <2% of full reference range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%",
         },
         {
             "key": "yuan2015serial",
@@ -1877,15 +1930,15 @@ def main() -> None:
         },
         {
             "key": "ouyangHowe2020fiducial",
-            "citation": "Ouyang & Howe (2020), IEEE ICRA, pp. 2677–2683",
+            "citation": "Rui Ouyang & Robert D. Howe (2020), IEEE ICRA, pp. 2677–2683",
             "category": "Low-cost (<$50) 3D-printed platform on 4 metal springs with USB webcam fiducial tracking",
             "daq_hardware": "Low-cost USB webcam (640x480) tracking 2 fiducial targets",
             "sampling_rate_hz": 25.0,
-            "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15–33 fps across 3 tested webcams vs 125 Hz OptoForce reference)",
+            "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15–33 fps across 3 tested webcams vs 125 Hz OptoForce HEX-58-RE-400N 6-axis reference)",
             "range_force_N": "Demonstrated low-force prototype (~±1 N range)",
             "range_moment_Nm": "Demonstrated low-moment compliant spring prototype",
-            "reported_error_conventions": ["Compound-loading R^2 against OptoForce reference"],
-            "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz; camera frame rate limits bandwidth to 25 Hz",
+            "reported_error_conventions": ["Compound-loading R^2 against OptoForce HEX-58-RE-400N 6-axis reference sensor"],
+            "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz under compound loading; camera frame rate limits bandwidth to 25 Hz",
         },
     ]
 
@@ -1903,29 +1956,29 @@ def main() -> None:
         prof_sc_p = Path(paths["root"]) / "webapp/profiles/seat_reinforced_610g_calibration.json"
         prof_sc_b = Path(paths["root"]) / "bench/data/seat_reinforced_610g_a10/seat_reinforced_610g_calibration.json"
         prof_leg_p = Path(paths["root"]) / "webapp/profiles/seat_reinforced_610g_blockid_legacy.json"
-        if prof_sc_p.exists():
-            sha_sc = hashlib.sha256(prof_sc_p.read_bytes()).hexdigest()
-            assert sha_sc == cal_profile_audit["expected_strict_causal_sha256"], f"Unexpected strict profile SHA256: {sha_sc}"
-            prof_obj = json.loads(prof_sc_p.read_text())
-            max_mat_diff = float(np.max(np.abs(np.array(prof_obj["solution"]["matrix"], dtype=float) - C_fit_sc)))
-            assert max_mat_diff < 1e-13, f"Release profile matrix mismatch: {max_mat_diff}"
-            if prof_sc_b.exists():
-                assert hashlib.sha256(prof_sc_b.read_bytes()).hexdigest() == sha_sc
-            cal_profile_audit["verified_strict_causal_sha256"] = sha_sc
-            cal_profile_audit["max_profile_vs_C_fit_diff"] = max_mat_diff
-        if prof_leg_p.exists():
-            sha_leg = hashlib.sha256(prof_leg_p.read_bytes()).hexdigest()
-            assert sha_leg == cal_profile_audit["expected_legacy_block_id_sha256"], f"Unexpected legacy profile SHA256: {sha_leg}"
-            cal_profile_audit["verified_legacy_block_id_sha256"] = sha_leg
+        assert prof_sc_p.is_file(), f"Missing release strict-causal calibration profile: {prof_sc_p}"
+        assert prof_sc_b.is_file(), f"Missing bench copy of strict-causal calibration profile: {prof_sc_b}"
+        assert prof_leg_p.is_file(), f"Missing release legacy block-ID calibration profile: {prof_leg_p}"
+        sha_sc = hashlib.sha256(prof_sc_p.read_bytes()).hexdigest()
+        assert sha_sc == cal_profile_audit["expected_strict_causal_sha256"], f"Unexpected strict profile SHA256: {sha_sc}"
+        assert hashlib.sha256(prof_sc_b.read_bytes()).hexdigest() == sha_sc, "Bench copy SHA256 mismatch!"
+        prof_obj = json.loads(prof_sc_p.read_text())
+        max_mat_diff = float(np.max(np.abs(np.array(prof_obj["solution"]["matrix"], dtype=float) - C_fit_sc)))
+        assert max_mat_diff < 1e-13, f"Release profile matrix mismatch: {max_mat_diff}"
+        sha_leg = hashlib.sha256(prof_leg_p.read_bytes()).hexdigest()
+        assert sha_leg == cal_profile_audit["expected_legacy_block_id_sha256"], f"Unexpected legacy profile SHA256: {sha_leg}"
+        cal_profile_audit["verified_strict_causal_sha256"] = sha_sc
+        cal_profile_audit["max_profile_vs_C_fit_diff"] = max_mat_diff
+        cal_profile_audit["verified_legacy_block_id_sha256"] = sha_leg
 
     # =========================================================================
-    # SECTION 5: Extended Reproducibility & Sensitivity Audit
+    # SECTION 5: Extended Metrology, FEM, Firmware & Protocol Verifications
     # =========================================================================
     infill_pareto = json.loads(paths["infill_pareto"].read_text())
     spider_contact = json.loads(paths["spider_contact"].read_text())
     fw_src = paths["firmware_main_cpp"].read_text()
 
-    # --- I-01: 15-Station Grouped LOO (sc vs blk & tested-max denominators) ---
+    # --- 5.1: 15-Station Grouped LOO (strict-causal vs block-ID & tested-max denominators) & Cardinal Fit MAE ---
     P_fit_loo_blk = np.zeros_like(W_fit)
     for st in fit_station_order:
         tr_i = [i for i, a in enumerate(fit_rows) if a["stationId"] != st]
@@ -1935,33 +1988,30 @@ def main() -> None:
     loo_blk_metrics = compute_multi_metrics(P_fit_loo_blk, W_fit, FS_MODELED, fs_tested)
 
     loo_sc_rmse = np.array(loo_pooled_metrics["per_axis_physical"]["rmse"], dtype=float)
-    fs_tested_pj_alt = np.array([2.47849, 3.09198, 2.50352, 31.34, 42.42, 38.67], dtype=float)
+    fs_tested_alt_raw = np.array([2.47849, 3.09198, 2.50352, 31.34, 42.42, 38.67], dtype=float)
     fs_tested_caption_3sig = np.array([2.48, 3.09, 2.50, 31.3, 42.4, 38.7], dtype=float)
     assert np.allclose(np.round(loo_sc_rmse, 3), [0.227, 0.246, 0.069, 0.847, 1.249, 1.068])
     assert abs(loo_pooled_metrics["pct_modeled_fs"]["rmse"]["mean_6axis_pct"] - 3.951710) < 1e-4
     assert abs(loo_pooled_metrics["pct_tested_max"]["rmse"]["mean_6axis_pct"] - 4.714882) < 1e-4
     assert abs(loo_pooled_metrics["normalized_wrench_rms_pct"]["e_rms_6axis_pct"] - 16.035460) < 1e-4
 
-    i01_verification = {
+    loo_and_fit_mae_verification = {
+        "cardinal_fit_45push_lvl2_mae_SI": [float(v) for v in card_fit_mae],
+        "cardinal_fit_45push_lvl2_mae_rounded_3dp": [round(float(v), 3) for v in card_fit_mae],
         "strict_causal_pooled_45push_rmse_SI": [float(v) for v in loo_sc_rmse],
         "strict_causal_pooled_45push_rmse_rounded_3dp": [round(float(v), 3) for v in loo_sc_rmse],
         "strict_causal_per_axis_pct_modeled_fs": loo_pooled_metrics["pct_modeled_fs"]["rmse"]["per_axis_pct"],
         "strict_causal_mean_pct_modeled_fs": loo_pooled_metrics["pct_modeled_fs"]["rmse"]["mean_6axis_pct"],
         "strict_causal_mean_pct_tested_unrounded_a10": float(np.mean(loo_sc_rmse / fs_tested * 100.0)),
-        "strict_causal_mean_pct_tested_paperjury_alt": float(np.mean(loo_sc_rmse / fs_tested_pj_alt * 100.0)),
+        "strict_causal_mean_pct_tested_alt_raw_max": float(np.mean(loo_sc_rmse / fs_tested_alt_raw * 100.0)),
         "strict_causal_mean_pct_tested_caption_3sig": float(np.mean(loo_sc_rmse / fs_tested_caption_3sig * 100.0)),
         "strict_causal_e_rms_6axis_pct": loo_pooled_metrics["normalized_wrench_rms_pct"]["e_rms_6axis_pct"],
         "legacy_block_id_pooled_45push_rmse_SI": loo_blk_metrics["per_axis_physical"]["rmse"],
         "legacy_block_id_mean_pct_modeled_fs": loo_blk_metrics["pct_modeled_fs"]["rmse"]["mean_6axis_pct"],
         "legacy_block_id_e_rms_6axis_pct": loo_blk_metrics["normalized_wrench_rms_pct"]["e_rms_6axis_pct"],
-        "root_cause_note": (
-            "compute_v15_metrology.py already produced the exact strict-causal pooled 45-push LOO values "
-            "[0.227, 0.246, 0.069, 0.847, 1.249, 1.068], 3.95% FS, 4.71% Tested, and 16.03546% E_RMS; "
-            "v1.5 Table 2 line 330 retained stale pre-regeneration per-axis components while updating only the 3.95% FS mean."
-        ),
     }
 
-    # --- I-02: 3-Arm Tangential Yaw LOO (Table S6, Table 2 & Results range) ---
+    # --- 5.2: 3-Arm Tangential Yaw LOO (Table S6, Table 2 & Unloaded Fold-Axis Ranges) ---
     all_9_unloaded_fold_fs = [
         val
         for f in arm_holdout_folds
@@ -1979,7 +2029,7 @@ def main() -> None:
     assert abs(pooled_mz_reg_ho["rmse"] - 0.05621239) < 1e-5
     assert abs(pooled_mz_reg_ho["rmse"] / fs_tested[2] * 100.0 - 2.245334) < 1e-4
 
-    i02_verification = {
+    yaw_arm_loo_verification = {
         "table2_row_pooled_18push_6axis_rmse_rounded_3dp": [
             round(float(v), 3) for v in pooled_all6_ho["per_axis_physical"]["rmse"]
         ],
@@ -2016,7 +2066,7 @@ def main() -> None:
         ],
     }
 
-    # --- I-03 & I-04: Coordinate-Twist Estimator Definition, Sensitivity & Spacer Effect ---
+    # --- 5.3: Coordinate-Twist Estimator Definition, Sensitivity & Spacer Effect ---
     def polar_rot_2x2_deg(B22: np.ndarray) -> float:
         return float(math.degrees(math.atan2(B22[1, 0] - B22[0, 1], B22[0, 0] + B22[1, 1])))
 
@@ -2061,12 +2111,12 @@ def main() -> None:
     assert abs(tw_reinf_matched["2pred_Mx_My_no_intercept_deg"] - (-0.5428)) < 1e-3
     assert abs(tw_reinf_matched["3pred_Mx_My_Fz_with_intercept_deg"] - (-0.4482)) < 1e-3
     assert abs(tw_sparse_rigid["3pred_Mx_My_Fz_no_intercept_deg"] - (-25.2333)) < 1e-3
-    assert abs(tw_sparse_matched["3pred_Mx_My_Fz_no_intercept_deg"] - (-0.1225)) < 1e-3
+    assert abs(tw_sparse_matched["3pred_Mx_My_Fz_no_intercept_deg"] - (-0.122461)) < 1e-4
 
     opt2_sp = spider_contact["mechanism_d"]["opt2_4w20_flush_unilat"]
     opt4_sp = spider_contact["mechanism_d"]["opt4_4w20_hub_spacer"]
 
-    i03_i04_twist_verification = {
+    twist_verification = {
         "primary_estimator_definition": (
             "Joint ordinary-least-squares regression of predicted tipping moments [M_hat_x, M_hat_y] on "
             "reference [M_x, M_y, F_z] without intercept across all N=15 deadweight trials (B = ([M_hat_x, M_hat_y]^T "
@@ -2091,6 +2141,8 @@ def main() -> None:
         "sparse_373g_deadweight_N15": {
             "analytical_rigid": tw_sparse_rigid,
             "matched_sparse_fem": tw_sparse_matched,
+            "matched_sparse_fem_rounded_3dp_deg": round(tw_sparse_matched["3pred_Mx_My_Fz_no_intercept_deg"], 3),
+            "matched_sparse_fem_rounded_2dp_deg": round(tw_sparse_matched["3pred_Mx_My_Fz_no_intercept_deg"], 2),
             "crossed_reinf_fem": evaluate_twist_variants((D_reinf @ X_sp_tus.T).T, W_sp_tus),
             "level2_C_a3": evaluate_twist_variants((C_sp_fit @ X_sp_tus.T).T, W_sp_tus),
             "leave_one_eccentric_station_out_matched_fem": sparse_loo_ecc,
@@ -2099,7 +2151,7 @@ def main() -> None:
                 max(v["3pred_Mx_My_Fz_no_intercept_deg"] for v in sparse_loo_ecc.values()),
             ],
         },
-        "fixture_and_registration_confounders_I03": {
+        "fixture_and_registration_confounders": {
             "fem_modeled_flush_spider_dw_azimuth_rot_deg": float(opt2_sp["dw_mx_my_azimuth_rot_deg"]),
             "fem_modeled_hub_spacer_dw_azimuth_rot_deg": float(opt4_sp["dw_mx_my_azimuth_rot_deg"]),
             "fem_modeled_spacer_only_twist_shift_deg": float(
@@ -2114,41 +2166,86 @@ def main() -> None:
         },
     }
 
-    # --- I-06: Spider Contact FEM Assumptions (17-st vs 15-st & Loaded Clearance) ---
+    # --- 5.4: Dynamic Spider Contact FEM 17-st vs 15-st & Explicit g0 = 2.09 mm Gap Audit ---
     cfs_opt4 = opt4_sp["interface_audit"]["contact_forces_by_station"]
     max_pen_st4, max_pen_v4 = max(cfs_opt4.items(), key=lambda kv: float(kv[1]["max_free_penetration_um"]))
-    i06_spider_contact_verification = {
+    sp_supp = spider_contact["station_response_and_explicit_gap_supplement"]
+    H_r52_supp = np.array(sp_supp["H_rigid_r52"], dtype=float)
+    sp_sts = sp_supp["stations"]
+    B_fl_supp = np.array(sp_supp["B_opt2_4w20_flush_unilat_N"], dtype=float)
+    B_hb_supp = np.array(sp_supp["B_opt4_4w20_hub_r47_unilat_N"], dtype=float)
+    B_g0_supp = np.array(sp_supp["B_opt4_4w20_explicit_g0_2p09mm_unilat_N"], dtype=float)
+    max_g0_vs_r47_diff_N = float(np.max(np.abs(B_hb_supp - B_g0_supp)))
+    max_g0_outer_lobe_force_N = max(
+        float(v) for v in sp_supp["explicit_g0_2p09mm_outer_lobe_forces_by_station_N"].values()
+    )
+    assert max_g0_vs_r47_diff_N < 1e-13
+    assert max_g0_outer_lobe_force_N == 0.0
+
+    sp_box_scaled = (D_L @ corners.T)  # 6x64
+    sp_idx_17 = [i for i, s in enumerate(sp_sts) if s["kind"] in ("sf50_z", "sf50_r", "sf50_t")]
+    sp_idx_15 = [i for i in sp_idx_17 if sp_sts[i]["id"] not in ("T_pY_ccw", "T_pY_cw")]
+    assert len(sp_idx_17) == 17 and len(sp_idx_15) == 15
+
+    def _spider_64corner_transfer(B_mat: np.ndarray, cols: list[int]) -> tuple[float, float]:
+        W_sc_sub = np.column_stack([np.array(sp_sts[i]["w_scaled"], dtype=float) for i in cols])
+        B_sub = B_mat[:, cols]
+        C_inv = W_sc_sub @ np.linalg.pinv(B_sub)
+        C_fwd = np.linalg.inv(B_sub @ np.linalg.pinv(W_sc_sub))
+        norm_box = float(np.linalg.norm(sp_box_scaled))
+        err_inv = float(100.0 * np.linalg.norm((C_inv @ H_r52_supp - np.eye(6)) @ sp_box_scaled) / norm_box)
+        err_fwd = float(100.0 * np.linalg.norm((C_fwd @ H_r52_supp - np.eye(6)) @ sp_box_scaled) / norm_box)
+        return err_inv, err_fwd
+
+    fl17_inv, fl17_fwd = _spider_64corner_transfer(B_fl_supp, sp_idx_17)
+    fl15_inv, fl15_fwd = _spider_64corner_transfer(B_fl_supp, sp_idx_15)
+    hb17_inv, hb17_fwd = _spider_64corner_transfer(B_hb_supp, sp_idx_17)
+    hb15_inv, hb15_fwd = _spider_64corner_transfer(B_hb_supp, sp_idx_15)
+    max_15st_vs_17st_shift_pp = float(
+        max(abs(fl15_inv - fl17_inv), abs(fl15_fwd - fl17_fwd), abs(hb15_inv - hb17_inv), abs(hb15_fwd - hb17_fwd))
+    )
+    assert max_15st_vs_17st_shift_pp < 0.006, f"Unexpected 15-vs-17 station shift: {max_15st_vs_17st_shift_pp}"
+
+    spider_contact_verification = {
         "protocol_summary": (
-            "Coupled 60,136-tet Top Deck + Calibration Spider Signorini contact solves are evaluated at the "
+            "Coupled ~60,136-tet Top Deck + Calibration Spider Signorini contact solves are evaluated at the "
             "modeled cardinal spider calibration stations (17 modeled stations: C0 + 4 vertical + 4 radial + 8 tangential), "
             "fitted via direct inverse OLS C_inv = W @ pinv(B) (and forward inverse H_eff^-1), and evaluated across the "
             "64 full-scale load-box corners against the bare rigid-flange sensor reference H_rigid(r < 52 mm)."
         ),
-        "flush_4w20_opt2_17station": {
+        "flush_4w20_opt2_17station_principal": {
             "route2_invols_64corner_rms_pct": float(opt2_sp["spider_invols_to_rigid_flange_rms_pct"]),
             "fwd_inv_64corner_rms_pct": float(opt2_sp["spider_cal_to_rigid_flange_rms_pct"]),
             "nominal_64corner_rms_pct": float(opt2_sp["nominal_64corner_rms_pct"]),
         },
-        "hub_spacer_4w20_opt4_17station": {
+        "hub_spacer_4w20_opt4_17station_principal": {
             "route2_invols_64corner_rms_pct": float(opt4_sp["spider_invols_to_rigid_flange_rms_pct"]),
             "fwd_inv_64corner_rms_pct": float(opt4_sp["spider_cal_to_rigid_flange_rms_pct"]),
             "nominal_64corner_rms_pct": float(opt4_sp["nominal_64corner_rms_pct"]),
         },
-        "bench_15station_vs_17station_fem_check": {
+        "bench_15station_vs_17station_same_mesh_dynamic_check": {
             "omitted_bench_stations": ["T_pY_ccw", "T_pY_cw"],
-            "flush_4w20_17st_vs_15st_invols_pct": [8.1150, 8.1161],
-            "flush_4w20_17st_vs_15st_fwd_inv_pct": [8.6181, 8.6188],
-            "hub_spacer_4w20_17st_vs_15st_invols_pct": [2.8874, 2.8926],
-            "hub_spacer_4w20_17st_vs_15st_fwd_inv_pct": [2.6355, 2.6404],
-            "max_15st_vs_17st_shift_pp": 0.0052,
+            "flush_4w20_17st_vs_15st_invols_pct": [fl17_inv, fl15_inv],
+            "flush_4w20_17st_vs_15st_fwd_inv_pct": [fl17_fwd, fl15_fwd],
+            "hub_spacer_4w20_17st_vs_15st_invols_pct": [hb17_inv, hb15_inv],
+            "hub_spacer_4w20_17st_vs_15st_fwd_inv_pct": [hb17_fwd, hb15_fwd],
+            "flush_invols_shift_pp": float(fl15_inv - fl17_inv),
+            "hub_spacer_invols_shift_pp": float(hb15_inv - hb17_inv),
+            "max_15st_vs_17st_shift_pp": max_15st_vs_17st_shift_pp,
+            "gmsh_multithreaded_remesh_note": (
+                "Multi-threaded Gmsh 3D Delaunay meshing (General.NumThreads=4) introduces ~0.004-0.006 pp realization "
+                "variation between independent mesh builds (e.g., archived mechanism_d 8.108% / 2.893% vs persisted "
+                "22-station supplement mesh 8.1124% / 2.8930%); evaluating 17-station and 15-station refits dynamically "
+                "on the identical persisted 22-station mesh isolates the exact station-omission effect to 0.0050 pp (< 0.006 pp)."
+            ),
         },
         "hub_spacer_contact_radius_and_gap_audit": {
             "modeled_active_contact_restriction": "6 M6 bolt pads (r_bolt <= 7.5 mm, 216 tied pairs) + unilateral Signorini non-penetration within central hub r <= 47.05 mm (458 pairs); outer lobe pairs (r > 47.05 mm, 436 pairs) unconstrained",
             "max_modeled_outer_lobe_downward_closure_um": float(max_pen_v4["max_free_penetration_um"]),
             "worst_closure_station": max_pen_st4,
             "physical_spacer_thickness_um": 2090.0,
-            "explicit_g0_2p09mm_signorini_outer_lobe_force_N": 0.0,
-            "explicit_g0_2p09mm_vs_r47_max_bridge_diff_N": 2.7756e-16,
+            "explicit_g0_2p09mm_signorini_outer_lobe_force_N": max_g0_outer_lobe_force_N,
+            "explicit_g0_2p09mm_vs_r47_max_bridge_diff_N": max_g0_vs_r47_diff_N,
             "flat_cad_min_loaded_clearance_mm": round(2.090 - float(max_pen_v4["max_free_penetration_um"]) / 1000.0, 4),
             "physical_caveat": (
                 "Positive loaded clearance (2.050 mm on flat CAD under 25 N station loads) is a nominal continuum "
@@ -2157,10 +2254,10 @@ def main() -> None:
         },
     }
 
-    # --- I-08 & I-14: Coarse-Mesh Stress Envelope & 62.6 Hz Modal Assumptions ---
+    # --- 5.5: Coarse-Mesh Stress Envelope & 62.6 Hz Modal Assumptions ---
     m2_cases_pareto = {c["law"]: c for c in infill_pareto["cases"] if c["id"] == "M2"}
-    i08_i14_stress_and_modal = {
-        "infill_sweep_coarse_mesh_I08": {
+    stress_and_modal_verification = {
+        "infill_sweep_coarse_mesh": {
             "total_nodes": 42284,
             "total_tetrahedra": 152557,
             "part_meshes": {
@@ -2195,7 +2292,7 @@ def main() -> None:
                 "rather than local stress-singularity convergence."
             ),
         },
-        "modal_62p6Hz_assumptions_I14": {
+        "modal_62p6Hz_assumptions": {
             "refined_midpoint_mesh_tetrahedra": 430241,
             "refined_midpoint_mesh_nodes": 107532,
             "f1_Hz": float(m1["models"]["pla_m2_mid"]["f1_Hz"]),
@@ -2204,7 +2301,7 @@ def main() -> None:
             "gravity_preload_Fz_N": float(infill_pareto["assumptions"]["gravity_N"]),
             "payload_com_position_in_flange_frame_m": [0.0, 0.0, 0.0],
             "payload_com_world_z_mm": 104.7,
-            "payload_ principal_inertias_about_O_kg_m2": [float(v) for v in infill_pareto["assumptions"]["inertia_kg_m2"]],
+            "payload_principal_inertias_about_O_kg_m2": [float(v) for v in infill_pareto["assumptions"]["inertia_kg_m2"]],
             "radii_of_gyration_about_O_mm": [
                 round(math.sqrt(0.004) * 1000.0, 3),
                 round(math.sqrt(0.004) * 1000.0, 3),
@@ -2215,22 +2312,24 @@ def main() -> None:
                 float(infill_pareto["assumptions"]["generalized_mass"][i][i]) for i in range(6)
             ],
             "boundary_restraints": {
-                "base_bottom_z0": "Fully clamped (u=0) on z = 0 within central circle r < 52 mm and six r < 8.5 mm M6 rim bolt pads at R_rim = 82 mm (2,226 fixed DOFs on 152,557-tet mesh)",
-                "intermediate_plate": "Unconstrained floating 6-DOF body condensed isostatically between 3 lower and 3 upper bolted cell seats",
-                "top_deck_flange": "Nodes on z = 104.7 mm within r < 52 mm kinematically tied to the 6-DOF rigid payload reference point O",
+                "base_bottom_z0": "All mesh nodes on z = 0 within the central mounting circle r < 52 mm and the six r < 8.5 mm M6 rim bolt pads at R_rim = 82 mm are clamped in 3D displacement (u = 0; 2,226 fixed DOFs on the 152,557-tet mesh), matching the bench clamp footprint.",
+                "intermediate_plate": "Unconstrained floating 6-DOF body condensed isostatically between 3 lower and 3 upper bolted cell seats.",
+                "top_deck_flange": "Nodes on z = 104.7 mm within r < 52 mm kinematically tied to the 6-DOF rigid payload reference point O.",
             },
         },
     }
 
-    # --- I-09 & I-10: Firmware Timing/Order/Revision & Endurance Archive Scope ---
+    # --- 5.6: Firmware Source Timing/Order & Endurance Archive Scope ---
     assert "dtUs >= kTenSpsDetectUs && dtUs <= 150000" in fw_src
     assert "dtUs >= 8000 && dtUs < kTenSpsDetectUs" in fw_src
     idx_timer = fw_src.index("const int64_t nowUs = esp_timer_get_time();")
     idx_gpio = fw_src.index("const uint64_t levels = readDataLevels();", idx_timer)
     assert idx_timer < idx_gpio
+    assert "esp_rom_delay_us(1);" in fw_src
 
-    i09_i10_firmware_and_archive = {
-        "firmware_timing_and_revision_I09": {
+    firmware_and_archive_verification = {
+        "firmware_source_timing_verification": {
+            "verified_source_file": "firmware/esp32-hx711/src/main.cpp",
             "fast_80sps_inter_fall_band_us": "[8000, 60000) us ([8, 60) ms) -> minPeriodUs = 10500 us (10.5 ms)",
             "slow_10sps_inter_fall_band_us": "[60000, 150000] us ([60, 150] ms) -> minPeriodUs = 85000 us (85.0 ms)",
             "outside_bands_behavior": "Hysteresis hold: minPeriodUs retains its previous setting (initialized to 10.5 ms on reset).",
@@ -2242,12 +2341,14 @@ def main() -> None:
                 "Core 0 then enters portENTER_CRITICAL(&clockLock), executes an explicit physical esp_rom_delay_us(1) "
                 "(>= 1 us vs 0.1 us HX711 T1 min), and re-reads readDataLevels() before pulse 1."
             ),
-            "deployed_revisions": {
-                "creep_16p8h_2026_12_08": "Commit f0b7093 (Core 0 acquire/observer/gate/captureBits lines 1-444 identical to release; Core 1 emitted 1 Hz # bridge_polarity=0x00 comment lines)",
-                "a7_and_a10_2026_12_10": "Commit f538203 / release commit f52f27e (Core 0 identical; Core 1 emits # bridge_polarity=0x00 once at boot and on '?' query)",
-            },
+            "recorded_stream_evidence": (
+                "Both the 16.79 h endurance log (5,200,788 frames at 86.02 Hz, 64 us median read_us, polarity 0x00) "
+                "and the a10 guided bench run (22,918 frames at 86.16 Hz, 64 us median read_us, polarity 0x00) match "
+                "the released Core 0 shared-clock acquisition parameters; binary firmware images from individual bench "
+                "sessions were not separately hash-logged."
+            ),
         },
-        "endurance_archive_contents_and_checks_I10": {
+        "endurance_archive_contents_and_checks": {
             "released_files_in_bench_data_m2_creep_16h": [
                 "creep_1hz.csv (60,446 1-Hz summary rows over 16.79 h)",
                 "raw_slices_cache.npz (86 Hz raw boundary slices covering initial loading [0..180 s] and final unloading [59,940..60,450 s] plus stored 5,200,788-frame streaming audit)",
@@ -2267,10 +2368,46 @@ def main() -> None:
         },
     }
 
-    # --- I-11: Acceptance Warnings (17/61), OCR Mean-Minus-Median & Unwarned-30 Fit Sensitivity ---
+    # --- 5.7: Dynamic Acceptance Warnings (17/61), Band Counts, Strict SD Gate & 6 Confirmed F_ref Values ---
     unwarned_fit_rows = [a for a in fit_rows if not a.get("warnings")]
     assert len(warned_pushes) == 17
     assert len(unwarned_fit_rows) == 30
+
+    warned_fit_by_band: dict[str, int] = {"b1_light": 0, "b2_med": 0, "b3_firm": 0}
+    for a in sf50_accepted:
+        max_sd_cnt = max(float(v) for v in a["capture"]["sd"])
+        if a.get("warnings"):
+            assert 8000.0 < max_sd_cnt <= 18000.0, f"Warned push outside (8000, 18000]: {a['stepId']} -> {max_sd_cnt}"
+            if a["role"] == "fit":
+                matched_bands = [bk for bk in warned_fit_by_band if bk in a["stepId"]]
+                assert len(matched_bands) == 1, f"Unclassified fit band in {a['stepId']}"
+                warned_fit_by_band[matched_bands[0]] += 1
+        else:
+            assert max_sd_cnt <= 8000.0, f"Unwarned push exceeded 8000: {a['stepId']} -> {max_sd_cnt}"
+    assert warned_fit_by_band == {"b1_light": 0, "b2_med": 5, "b3_firm": 10}
+
+    fref_vs_ocr_diffs = []
+    for a in sf50_accepted:
+        f_ref = float(a["referenceForceN"])
+        f_ocr = float(a["ocrSummary"]["meanN"])
+        if abs(f_ref - f_ocr) > 1e-9:
+            fref_vs_ocr_diffs.append({
+                "attemptId": a["attemptId"],
+                "stepId": a["stepId"],
+                "role": a["role"],
+                "referenceForceN": f_ref,
+                "ocrSummary_meanN": f_ocr,
+                "signed_diff_N": round(f_ref - f_ocr, 6),
+            })
+    assert len(fref_vs_ocr_diffs) == 6
+    max_fref_vs_ocr_abs_diff_N = float(max(abs(d["signed_diff_N"]) for d in fref_vs_ocr_diffs))
+    assert max_fref_vs_ocr_abs_diff_N <= 0.004 + 1e-9
+
+    f_hat_diag_mag = np.linalg.norm(P_diag_sc[:, 3:], axis=1)
+    f_ref_diag_mag = np.linalg.norm(W_diag[:, 3:], axis=1)
+    diag_force_mag_rel_rms_pct = float(100.0 * np.sqrt(np.mean(((f_hat_diag_mag - f_ref_diag_mag) / f_ref_diag_mag) ** 2)))
+    assert abs(diag_force_mag_rel_rms_pct - 2.41831) < 1e-3
+
     X_uf_sc, W_uf = build_XY(unwarned_fit_rows, "strict_causal")
     assert matrix_rank_scaled(W_uf) == 6
     C_fit_unwarned30 = np.linalg.lstsq(X_uf_sc, W_uf, rcond=None)[0].T
@@ -2281,19 +2418,31 @@ def main() -> None:
     assert abs(float(np.median(ocr_signed_mean_minus_med)) - 0.002) < 1e-6
     assert abs(float(np.median(ocr_mean_minus_med)) - 0.049) < 1e-6
 
-    i11_ocr_and_warnings = {
+    ocr_and_warnings_verification = {
         "accepted_pushes_total": 61,
         "warned_accepted_pushes_total": len(warned_pushes),
         "warned_fit_pushes": sum(1 for w in warned_pushes if w["role"] == "fit"),
+        "warned_fit_pushes_by_force_band": warned_fit_by_band,
         "warned_check_pushes": sum(1 for w in warned_pushes if w["role"] == "check"),
-        "warning_rule": "Non-fatal tremor advisory emitted when 8,000 <= max_i SD(r_i) <= 18,000 counts during 1.5 s hold (distinct from the >18,000-count rejection gate and distinct from the 17 rejected/superseded session attempts).",
+        "warning_rule": (
+            "Non-fatal tremor advisory emitted when 8,000 < max_i SD(r_i) <= 18,000 counts during the 1.5 s hold "
+            "(strict lower inequality matching webapp/guided-protocol.mjs:755-756; distinct from the >18,000-count "
+            "rejection gate and distinct from the 17 rejected/superseded session attempts)."
+        ),
         "signed_ocr_mean_minus_median_N": quantiles_dict(ocr_signed_mean_minus_med),
         "abs_ocr_mean_minus_median_N": quantiles_dict(ocr_mean_minus_med),
-        "note_on_v15_text_discrepancy": (
-            "compute_v15_metrology.py / v15_metrology.json already recorded count=17 warned pushes (15 fit, 2 check) "
-            "and median(|meanN - medianN|) = 0.049 N (with q25 = 0.024 N and signed median = +0.002 N); Note S7 text "
-            "in v1.5 had erroneously cited 8 and 0.025 N."
-        ),
+        "referenceForceN_vs_ocrMeanN_audit": {
+            "exact_match_count": int(len(sf50_accepted) - len(fref_vs_ocr_diffs)),
+            "differing_push_count": len(fref_vs_ocr_diffs),
+            "max_abs_diff_N": max_fref_vs_ocr_abs_diff_N,
+            "differing_pushes": fref_vs_ocr_diffs,
+            "explanation": (
+                "On 55 of 61 accepted pushes, referenceForceN equals the 3-d.p. MAD-filtered ocrSummary.meanN identically; "
+                "on 6 pushes, the operator-confirmed 2-d.p. SF-50 LCD reading (0.01 N display resolution) differs by "
+                "0.001-0.004 N from the 3-d.p. OCR mean."
+            ),
+        },
+        "diagonal_16push_same_gauge_force_magnitude_rel_rms_pct": diag_force_mag_rel_rms_pct,
         "sensitivity_excluding_15_warned_fit_pushes": {
             "n_retained_fit_pushes": len(unwarned_fit_rows),
             "n_retained_fit_stations": len(set(a["stationId"] for a in unwarned_fit_rows)),
@@ -2303,25 +2452,124 @@ def main() -> None:
             "diag_pooled_e_rms_all45_pct": scaled_rms((C_fit_sc @ X_diag_sc.T).T, W_diag),
             "diag_pooled_e_rms_unwarned30_pct": diag_erms_unwarned30,
             "interpretation": (
-                "Excluding the 15 warned (predominantly firm-band) fit pushes reduces high-force leverage and "
-                "sample size, increasing deadweight E_RMS from 7.10% to 9.55% and pooled diagonal E_RMS from "
-                "13.55% to 14.54%; it does not isolate hand tremor or justify discarding accepted holds."
+                "Excluding the 15 warned fit pushes (10 firm-band + 5 medium-band, 0 light-band) removes 10 of 15 "
+                "high-force calibration holds, reducing leverage and sample size and increasing deadweight E_RMS "
+                "from 7.10% to 9.55% and pooled diagonal E_RMS from 13.55% to 14.54%."
             ),
         },
     }
 
-    # --- I-12, I-13, I-15, I-18, I-19: Minor Revisions Verification ---
+    # --- 5.8: Dynamic Mechanics, Centered b6 Coupling, Matrix G Extrema & Phase-0 30-Pair Audit ---
     p0_ct = p0_sum["phase0_isolated_beam_audit"]["crosstalk_summary"]
     g_insample = crosstalk_section["response_matrix_6x6_on_45_rank6_stations"]["level2_in_sample"]
     g_loo45 = crosstalk_section["response_matrix_6x6_on_45_rank6_stations"]["level2_15station_loo_cross_validated"]
-    assert abs(g_insample["yuan_eq28_row_interference_FS_min_max_pct"][0] - 0.4535) < 1e-2
-    assert abs(g_insample["yuan_eq28_row_interference_FS_min_max_pct"][1] - 1.7847) < 1e-2
-    assert abs(g_loo45["yuan_eq28_row_interference_FS_min_max_pct"][0] - 0.9927) < 1e-2
-    assert abs(g_loo45["yuan_eq28_row_interference_FS_min_max_pct"][1] - 12.2279) < 1e-2
-    assert abs(float(p0_ct["max_abs_slope_ppm"]) - 205.97) < 0.05
+    assert abs(g_insample["yuan_eq28_row_interference_FS_min_max_pct"][0] - 0.445054) < 1e-5
+    assert abs(g_insample["yuan_eq28_row_interference_FS_min_max_pct"][1] - 1.784588) < 1e-5
+    assert abs(g_loo45["yuan_eq28_row_interference_FS_min_max_pct"][0] - 0.989291) < 1e-5
+    assert abs(g_loo45["yuan_eq28_row_interference_FS_min_max_pct"][1] - 12.227317) < 1e-5
 
-    i12_to_i19_minor = {
-        "I12_ideal_equilibrium_and_signs": {
+    # Dynamic centered deadweight d(b6)/d(Fz) under strict-causal AND time-bracketed zeroing
+    c0_bid = c0_dw_rows[0]["blockId"]
+    c0_zpre = [a for a in atts if a["blockId"] == c0_bid and a["kind"] == "zero_pre"][-1]
+    c0_zpost = [a for a in atts if a["blockId"] == c0_bid and a["kind"] == "zero_post"][-1]
+    t0_c0, t1_c0 = float(c0_zpre["deviceMidMs"]), float(c0_zpost["deviceMidMs"])
+    mu0_c0 = np.array(c0_zpre["capture"]["mean"], dtype=float)
+    mu1_c0 = np.array(c0_zpost["capture"]["mean"], dtype=float)
+    X_c0_br = np.array([
+        np.array(a["capture"]["mean"], dtype=float)
+        - (mu0_c0 + ((float(a["deviceMidMs"]) - t0_c0) / (t1_c0 - t0_c0)) * (mu1_c0 - mu0_c0))
+        for a in c0_dw_rows
+    ])
+    B_c0_sc = X_c0_dw * (signs / gains_p0)[None, :]
+    B_c0_br = X_c0_br * (signs / gains_p0)[None, :]
+    db6_dFz_strict_causal = float(np.dot(B_c0_sc[:, 5], W_c0_dw[:, 5]) / np.dot(W_c0_dw[:, 5], W_c0_dw[:, 5]))
+    db6_dFz_time_bracketed = float(np.dot(B_c0_br[:, 5], W_c0_dw[:, 5]) / np.dot(W_c0_dw[:, 5], W_c0_dw[:, 5]))
+    assert abs(db6_dFz_strict_causal - (-0.071034)) < 1e-5
+    assert abs(db6_dFz_time_bracketed - (-0.070909)) < 1e-5
+
+    # Dynamic Phase-0 30-pair inactive-channel coupling reconstruction directly from a7 JSON (`C-01`)
+    a7_accepted = [a for a in a7["attempts"] if a["accepted"]]
+    assert len(a7_accepted) == 30
+    a7_total_frames = int(sum(int(a["capture"]["samples"]) for a in a7_accepted))
+    a7_loaded_atts = [a for a in a7_accepted if not str(a["kind"]).startswith("zero_")]
+    a7_zero_atts = [a for a in a7_accepted if str(a["kind"]).startswith("zero_")]
+    assert len(a7_loaded_atts) == 18 and len(a7_zero_atts) == 12
+    assert a7_total_frames == 5956
+    a7_loaded_samples_min_max = [
+        int(min(a["capture"]["samples"] for a in a7_loaded_atts)),
+        int(max(a["capture"]["samples"] for a in a7_loaded_atts)),
+    ]
+    a7_zero_samples_min_max = [
+        int(min(a["capture"]["samples"] for a in a7_zero_atts)),
+        int(max(a["capture"]["samples"] for a in a7_zero_atts)),
+    ]
+    a7_loaded_dur_median_s = float(np.median([float(a["capture"]["stats"]["durationS"]) for a in a7_loaded_atts]))
+    a7_zero_dur_median_s = float(np.median([float(a["capture"]["stats"]["durationS"]) for a in a7_zero_atts]))
+    assert a7_loaded_samples_min_max == [215, 216] and a7_zero_samples_min_max == [172, 173]
+
+    a7_by_block: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for a in a7_accepted:
+        a7_by_block[str(a["blockId"])].append(a)
+    assert len(a7_by_block) == 6
+
+    a7_pair_records = []
+    a7_active_spans_cnt = []
+    for blk_id, blk_seq in a7_by_block.items():
+        blk_seq.sort(key=lambda x: float(x["deviceMidMs"]))
+        assert len(blk_seq) == 5
+        means_5x6 = np.array([x["capture"]["mean"] for x in blk_seq], dtype=float)
+        ts_5 = np.array([float(x["deviceMidMs"]) for x in blk_seq], dtype=float)
+        alpha_5 = ((ts_5 - ts_5[0]) / (ts_5[-1] - ts_5[0]))[:, None]
+        z_br_5x6 = means_5x6[0][None, :] + alpha_5 * (means_5x6[-1] - means_5x6[0])[None, :]
+        dr_br_5x6 = means_5x6 - z_br_5x6
+        dr_ca_5x6 = means_5x6 - means_5x6[0][None, :]
+        act_ch = int(np.argmax(np.max(np.abs(dr_br_5x6), axis=0)))
+        x_act = dr_br_5x6[:, act_ch]
+        pk_step = int(np.argmax(np.abs(x_act)))
+        act_span_cnt = float(abs(x_act[pk_step]))
+        a7_active_spans_cnt.append(act_span_cnt)
+        for inact_ch in range(6):
+            if inact_ch == act_ch:
+                continue
+            y_inact = dr_br_5x6[:, inact_ch]
+            slope_ppm = float(np.dot(y_inact, x_act) / np.dot(x_act, x_act) * 1e6)
+            pk_br_cnt = float(y_inact[pk_step])
+            pk_ca_cnt = float(dr_ca_5x6[pk_step, inact_ch])
+            a7_pair_records.append({
+                "block_id": blk_id,
+                "active_beam_number": act_ch + 1,
+                "active_channel": CH_NAMES[act_ch],
+                "inactive_beam_number": inact_ch + 1,
+                "inactive_channel": CH_NAMES[inact_ch],
+                "signed_slope_ppm": slope_ppm,
+                "abs_slope_ppm": abs(slope_ppm),
+                "active_peak_span_cnt": act_span_cnt,
+                "peak_bracketed_cnt": pk_br_cnt,
+                "peak_bracketed_ppm_of_active_span": float(pk_br_cnt / act_span_cnt * 1e6),
+                "peak_unbracketed_causal_cnt": pk_ca_cnt,
+            })
+
+    assert len(a7_pair_records) == 30
+    a7_pair_records.sort(key=lambda r: r["abs_slope_ppm"], reverse=True)
+    a7_worst_pair = a7_pair_records[0]
+    a7_rms_30_ppm = float(np.sqrt(np.mean([r["signed_slope_ppm"] ** 2 for r in a7_pair_records])))
+    a7_max_br_pk = max(a7_pair_records, key=lambda r: abs(r["peak_bracketed_cnt"]))
+    a7_max_ca_pk = max(a7_pair_records, key=lambda r: abs(r["peak_unbracketed_causal_cnt"]))
+    a7_t12_to_t21 = [
+        r for r in a7_pair_records if r["active_channel"] == "T1_2" and r["inactive_channel"] == "T2_1"
+    ][0]
+
+    assert a7_worst_pair["active_channel"] == "T2_3" and a7_worst_pair["inactive_channel"] == "T2_2"
+    assert abs(a7_worst_pair["signed_slope_ppm"] - 205.9706) < 1e-2
+    assert abs(a7_worst_pair["abs_slope_ppm"] - float(p0_ct["max_abs_slope_ppm"])) < 1e-2
+    assert abs(a7_rms_30_ppm - 87.7549) < 1e-2
+    assert abs(a7_rms_30_ppm - float(p0_ct["rms_slope_ppm"])) < 1e-2
+    assert abs(a7_t12_to_t21["signed_slope_ppm"] - 61.3422) < 1e-2
+    assert abs(abs(a7_max_br_pk["peak_bracketed_cnt"]) - float(p0_ct["max_abs_peak_bracketed_cnt"])) < 1e-2
+    assert abs(abs(a7_max_ca_pk["peak_unbracketed_causal_cnt"]) - float(p0_ct["max_abs_peak_causal_cnt"])) < 1e-2
+
+    mechanics_and_phase0_minor = {
+        "ideal_equilibrium_and_raw_polarity": {
             "equivalent_plane_offset_d_mm": 10.0,
             "cad_geometric_origin_of_10mm": (
                 "Physical Top Deck thickness DECK_Z1 - T1_Z1 = 104.7 - 94.7 = 10.0 mm separating the upper Tier-1 "
@@ -2330,25 +2578,32 @@ def main() -> None:
                 "captures the nominal Deck tipping lever arm while keeping the symbolic baseline closed-form."
             ),
             "passive_constraint_load_path": (
-                "In the pin-joint baseline, each upper horizontal cell carries vertical shear (+z) while passive "
-                "in-plane bolted stiffness carries horizontal shear onto the intermediate plate; between the "
-                "intermediate and base plates, each paired radial leaf flexure (k_tan / k_rad ~ 170) releases radial "
-                "force while guiding tangential force (+u_j) into its lower vertical cell, whose axial (+z) bending/tension "
-                "stiffness passively transfers vertical load F_z and overturning moments M_x, M_y into the base lugs."
+                "In the pin-joint baseline, each upper horizontal cell senses vertical shear (+z) while passive "
+                "in-plane bolted stiffness of the three upper cells transfers horizontal forces (F_x, F_y) and yaw "
+                "torque M_z from the Top Deck onto the Intermediate Plate; between the Intermediate Plate and Base, "
+                "each paired radial leaf flexure (k_tan / k_rad ~ 170) releases radial force while guiding tangential/yaw "
+                "force (+u_j) into its lower vertical cell, whose axial (+z) stiffness passively transfers vertical load "
+                "F_z and overturning moments M_x, M_y into the Base lugs."
             ),
-            "inverted_lower_beam_sign_convention": (
-                "Lower beams are mounted vertically and inverted (M4 live end clamped to Base lug at z = 0..26.5 mm, "
-                "t = 0; M5 dead end + cable exit at top clamped to Mid-Plate leaf shuttle at z = 55..80 mm, t = +12.7 mm), "
-                "orienting local sensing axis +z_2 = -e_t so positive external tangential wrench (+e_t on Deck/Mid-Plate) "
-                "pulls the M5 dead shuttle along +e_t relative to the Base lug, matching unreversed firmware polarity 0x00 "
-                "with uniform software sign P_s = diag(-1,-1,-1,-1,-1,-1)."
+            "inverted_lower_beam_and_raw_count_polarity": (
+                "Lower beams are mounted vertically and inverted (M4 live end clamped to Base lug at z = 0..26.5 mm; "
+                "M5 dead end + cable exit at top clamped to Mid-Plate leaf shuttle at z = 55..80 mm). With unreversed "
+                "firmware polarity 0x00 and uniform software sign P_s = diag(-1,-1,-1,-1,-1,-1) (q = -Delta r, b_i = q_i / k_i), "
+                "downward vertical load (F_z < 0) produces negative upper-beam reaction coordinates b_1..3 < 0 and positive "
+                "raw count changes Delta r_1..3 > 0, whereas positive external yaw/tangential load along +u_j produces "
+                "positive lower-beam reaction coordinates b_4..6 > 0 and negative raw count changes Delta r_4..6 < 0."
             ),
         },
-        "I13_centered_deadweight_b6_coupling": {
-            "measured_db6_dFz_N_per_N": -0.07089,
-            "note": "Retain measured empirical coupling -0.0709 N/N and omit the single-beam arcsin(0.0709) = 4.06 deg tilt interpretation because vertical load is shared across three upper and three lower load paths.",
+        "centered_deadweight_b6_coupling": {
+            "measured_db6_dFz_strict_causal_N_per_N": db6_dFz_strict_causal,
+            "measured_db6_dFz_time_bracketed_N_per_N": db6_dFz_time_bracketed,
+            "note": (
+                "Computed dynamically on centered deadweight holdout C0_dn (N=3: -4.77, -9.53, -4.77 N); "
+                "strict-causal pre-zeroing gives -0.07103 N/N and pre/post linear time bracketing gives -0.07091 N/N. "
+                "A single-beam arcsin tilt angle is not inferred because vertical load is shared across multiple load paths."
+            ),
         },
-        "I15_table3_G_matrix_definition": {
+        "table3_G_matrix_definition": {
             "formula": "G = W_hat @ pinv(W_ref) in R^{6x6}, where W_hat, W_ref in R^{6x45} stack predicted and reference wrenches as columns across all 45 cardinal fit pushes (in-sample) or all 45 pooled 15-station LOO out-of-fold predictions.",
             "fs_interference_formula": "I_i = 100 * sum_{j != i} |G_ij| * W_{FS,j} / (|G_ii| * W_{FS,i})",
             "in_sample_45push_I_i_pct_FS": g_insample["yuan_eq28_row_interference_FS_pct"],
@@ -2356,22 +2611,51 @@ def main() -> None:
             "pooled_15station_loo_45push_I_i_pct_FS": g_loo45["yuan_eq28_row_interference_FS_pct"],
             "pooled_15station_loo_min_max_pct_FS": g_loo45["yuan_eq28_row_interference_FS_min_max_pct"],
         },
-        "I18_phase0_206ppm_definition_and_scope": {
-            "exact_value_ppm": float(p0_ct["max_abs_slope_ppm"]),
-            "worst_pair": "Loaded T1_2 (Beam 2) -> unloaded T2_1 (Beam 4): -205.97 ppm",
-            "rms_across_30_off_target_pairs_ppm": 77.10,
-            "averaging_windows": "Five 2.5 s stationary windows per beam (215-216 frames/step at 86.0 Hz: z_pre -> 4.767 N -> 9.534 N -> 4.767 N -> z_post)",
+        "phase0_inactive_channel_coupling_dynamic_audit": {
+            "source_json": "guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
+            "raw_csv_availability": (
+                "No *_raw.csv file was exported for isolated-beam run a7; guided_bench_v2_run_2026-12-10T09-28-40-745Z.json "
+                "archives capture-level mean, sd, samples, stats, deviceMidMs, and bootEpoch across all 30 accepted windows."
+            ),
+            "n_accepted_captures": len(a7_accepted),
+            "total_captured_frames": a7_total_frames,
+            "loaded_captures_count": len(a7_loaded_atts),
+            "loaded_capture_frames_min_max": a7_loaded_samples_min_max,
+            "loaded_capture_median_duration_s": a7_loaded_dur_median_s,
+            "unloaded_zero_captures_count": len(a7_zero_atts),
+            "unloaded_zero_capture_frames_min_max": a7_zero_samples_min_max,
+            "unloaded_zero_capture_median_duration_s": a7_zero_dur_median_s,
+            "max_abs_slope_ppm": a7_worst_pair["abs_slope_ppm"],
+            "worst_pair_signed_slope_ppm": a7_worst_pair["signed_slope_ppm"],
+            "worst_pair": (
+                f"Loaded {a7_worst_pair['active_channel']} (Beam {a7_worst_pair['active_beam_number']}) -> "
+                f"unloaded {a7_worst_pair['inactive_channel']} (Beam {a7_worst_pair['inactive_beam_number']}): "
+                f"{a7_worst_pair['signed_slope_ppm']:+.2f} ppm"
+            ),
+            "T1_2_to_T2_1_signed_slope_ppm": a7_t12_to_t21["signed_slope_ppm"],
+            "rms_across_30_off_target_pairs_ppm": a7_rms_30_ppm,
+            "top5_pairs_by_abs_slope_ppm": a7_pair_records[:5],
+            "all_30_off_diagonal_pairs": a7_pair_records,
+            "averaging_windows": (
+                f"30 accepted stationary windows ({a7_total_frames} frames total): per beam, 2 unloaded zero captures "
+                f"of ~{a7_zero_dur_median_s:.2f} s ({a7_zero_samples_min_max[0]}-{a7_zero_samples_min_max[1]} frames) "
+                f"bracketing 3 loaded captures of ~{a7_loaded_dur_median_s:.2f} s "
+                f"({a7_loaded_samples_min_max[0]}-{a7_loaded_samples_min_max[1]} frames at 4.767 N -> 9.534 N -> 4.767 N)."
+            ),
             "estimator_formula": (
                 "Through-zero ordinary-least-squares regression slope of linearly time-bracketed inactive-channel count "
                 "excursion Delta r_j^(br)[m] against active-channel bracketed count excursion Delta r_i^(br)[m] across "
                 "m = 0..4: slope_{j|i} = (sum_m Delta r_j^(br)[m] Delta r_i^(br)[m]) / (sum_m (Delta r_i^(br)[m])^2), "
-                "expressed in ppm (10^6 * |slope_{j|i}|)."
+                "expressed in ppm (10^6 * slope_{j|i})."
             ),
             "peak_excursion_comparison_at_9p53N": {
-                "active_span_counts_approx": 218200.0,
-                "max_abs_bracketed_peak_counts": float(p0_ct["max_abs_peak_bracketed_cnt"]),
-                "max_abs_bracketed_peak_ppm_of_span": float(p0_ct["max_abs_peak_bracketed_pct_load"]) * 1e4,
-                "max_abs_unbracketed_causal_peak_counts": float(p0_ct["max_abs_peak_causal_cnt"]),
+                "active_span_counts_mean": float(np.mean(a7_active_spans_cnt)),
+                "active_span_counts_min_max": [float(min(a7_active_spans_cnt)), float(max(a7_active_spans_cnt))],
+                "max_abs_bracketed_peak_pair": f"{a7_max_br_pk['active_channel']} -> {a7_max_br_pk['inactive_channel']}",
+                "max_abs_bracketed_peak_signed_counts": a7_max_br_pk["peak_bracketed_cnt"],
+                "max_abs_bracketed_peak_ppm_of_active_span": abs(a7_max_br_pk["peak_bracketed_ppm_of_active_span"]),
+                "max_abs_unbracketed_causal_peak_pair": f"{a7_max_ca_pk['active_channel']} -> {a7_max_ca_pk['inactive_channel']}",
+                "max_abs_unbracketed_causal_peak_signed_counts": a7_max_ca_pk["peak_unbracketed_causal_cnt"],
             },
             "physical_isolation_scope": (
                 "Each beam was mounted individually in the single-beam cantilever deadweight stand while the other five "
@@ -2381,7 +2665,7 @@ def main() -> None:
                 "without separately isolating electrical from table-transmitted mechanical coupling."
             ),
         },
-        "I19_excitation_and_gain_chain": {
+        "excitation_and_gain_chain": {
             "catalog_load_cell_rating": "1.0 +/- 0.15 mV/V nominal sensitivity, 5-10 V recommended bridge excitation (TAL220 / YZC-131 10 kg)",
             "tested_bench_supply": (
                 "Direct 3.3 V single-supply connection from ESP32 DevKit 3V3 rail (VCC = VSUP = DVDD = 3.3 V on 4-pin "
@@ -2401,15 +2685,15 @@ def main() -> None:
         },
     }
 
-    paperjury_round2_v16 = {
-        "I01_15station_loo_table2": i01_verification,
-        "I02_3arm_tangential_yaw_loo": i02_verification,
-        "I03_I04_coordinate_twist_and_cross_housing": i03_i04_twist_verification,
-        "I06_spider_contact_fem_audit": i06_spider_contact_verification,
-        "I08_I14_coarse_stress_and_modal_62p6Hz": i08_i14_stress_and_modal,
-        "I09_I10_firmware_timing_and_endurance_archive": i09_i10_firmware_and_archive,
-        "I11_acceptance_warnings_and_ocr_statistics": i11_ocr_and_warnings,
-        "I12_I13_I15_I18_I19_minor_revisions": i12_to_i19_minor,
+    extended_v16_verifications = {
+        "loo_15station_and_cardinal_fit_mae": loo_and_fit_mae_verification,
+        "tangential_3arm_yaw_loo_table_s6": yaw_arm_loo_verification,
+        "coordinate_twist_and_cross_housing": twist_verification,
+        "spider_contact_fem_17_vs_15_and_gap_audit": spider_contact_verification,
+        "coarse_stress_and_modal_62p6Hz": stress_and_modal_verification,
+        "firmware_timing_and_endurance_archive": firmware_and_archive_verification,
+        "acceptance_warnings_and_ocr_statistics": ocr_and_warnings_verification,
+        "mechanics_coupling_and_phase0_audit": mechanics_and_phase0_minor,
     }
 
     out_payload = {
@@ -2433,11 +2717,11 @@ def main() -> None:
             "raw_vs_sign_aligned_decoder_relation": "C_{Delta_r} = C_fit @ P_s, where q = P_s (r - r_0) and P_s = diag(-1,-1,-1,-1,-1,-1) for polarityMask=0x00.",
             "zero_policy": "strictly_causal_same_block_pre_zero (latest accepted block zero_pre with t_zero <= t_load in same bootEpoch, falling back to preceding superseded block zero_pre if a later redo occurred after the push)",
             "strict_causal_zero_sources_a10": dict(zero_source_counts),
-            "calibration_profiles_C06": cal_profile_audit,
+            "calibration_profiles": cal_profile_audit,
         },
         "section1_literature_synchronized_performance": {
             "evaluation_sets": multi_metric_table,
-            "paperjury_i02_reconciliation": paperjury_i02_resolution,
+            "strict_causal_vs_block_id_reconciliation": strict_causal_reconciliation,
         },
         "section2_crosstalk_and_interference": crosstalk_section,
         "section3_loo_and_yaw_validation": loo_and_yaw_section,
@@ -2449,23 +2733,23 @@ def main() -> None:
             "firmware_timing_and_release_manifest": firmware_and_manifest_audit,
             "literature_sampling_rate_and_metric_survey": literature_survey,
         },
-        "section5_paperjury_round2_v16_verification": paperjury_round2_v16,
+        "section5_v16_extended_verifications": extended_v16_verifications,
     }
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(out_payload, indent=2) + "\n")
 
     print(f"Wrote {out_json} ({out_json.stat().st_size:,} bytes) [layout={paths['layout']}]")
-    print("\n=== I-01: 15-STATION GROUPED LOO (STRICT-CAUSAL TABLE 2 ROW) ===")
+    print("\n=== 15-STATION GROUPED LOO & CARDINAL FIT MAE (STRICT-CAUSAL) ===")
     print(
-        f"  RMSE [Mx,My,Mz,Fx,Fy,Fz]: {[round(v, 3) for v in loo_sc_rmse]} | "
-        f"Mean %FS = {i01_verification['strict_causal_mean_pct_modeled_fs']:.2f}% | "
-        f"Mean %Tested = {i01_verification['strict_causal_mean_pct_tested_unrounded_a10']:.2f}% "
-        f"(PJ alt: {i01_verification['strict_causal_mean_pct_tested_paperjury_alt']:.2f}%) | "
-        f"E_RMS = {i01_verification['strict_causal_e_rms_6axis_pct']:.5f}%"
+        f"  Cardinal Fit MAE (N=45): {[round(float(v), 3) for v in card_fit_mae]}\n"
+        f"  15-Station LOO RMSE    : {[round(v, 3) for v in loo_sc_rmse]} | "
+        f"Mean %FS = {loo_and_fit_mae_verification['strict_causal_mean_pct_modeled_fs']:.2f}% | "
+        f"Mean %Tested = {loo_and_fit_mae_verification['strict_causal_mean_pct_tested_unrounded_a10']:.2f}% | "
+        f"E_RMS = {loo_and_fit_mae_verification['strict_causal_e_rms_6axis_pct']:.5f}%"
     )
-    print("\n=== I-02: 3-ARM TANGENTIAL YAW HOLDOUT (EXACT TABLE S6 & TABLE 2) ===")
-    for r6 in i02_verification["per_arm_exact_table_s6"]:
+    print("\n=== 3-ARM TANGENTIAL YAW HOLDOUT (TABLE S6 & TABLE 2) ===")
+    for r6 in yaw_arm_loo_verification["per_arm_exact_table_s6"]:
         u_str = ", ".join(f"{k}={v:.2f}%" for k, v in r6["genuinely_unloaded_axes_pct_fs"].items())
         print(
             f"  {r6['arm']:11s}: cond={r6['train_cond_Ds_inv_Wtr']:.2f} | Mz in [{r6['Mz_range_Nm'][0]:+.2f}, {r6['Mz_range_Nm'][1]:+.2f}] | "
@@ -2474,29 +2758,36 @@ def main() -> None:
             f"unloaded: {u_str}"
         )
     print(
-        f"  Pooled (N=18): RMSE_Mz={i02_verification['pooled_Mz_rmse_Nm']:.4f} N*m "
-        f"({i02_verification['pooled_Mz_pct_modeled_fs_5Nm']:.2f}% FS / {i02_verification['pooled_Mz_pct_tested_2p50352Nm']:.2f}% Test) | "
-        f"always-unloaded Fz={i02_verification['pooled_always_unloaded_Fz_pct_modeled_fs']:.2f}% FS | "
-        f"all 9 unloaded fold-axes range={i02_verification['all_9_genuinely_unloaded_fold_axes_min_max_pct_fs'][0]:.2f}–"
-        f"{i02_verification['all_9_genuinely_unloaded_fold_axes_min_max_pct_fs'][1]:.2f}% FS | "
-        f"6D RMSE={i02_verification['table2_row_pooled_18push_6axis_rmse_rounded_3dp']} "
-        f"({i02_verification['table2_row_mean_pct_modeled_fs']:.2f}% FS, {i02_verification['table2_row_mean_pct_tested']:.2f}% Test, "
-        f"{i02_verification['table2_row_e_rms_6axis_pct']:.2f}% E_RMS)"
+        f"  Pooled (N=18): RMSE_Mz={yaw_arm_loo_verification['pooled_Mz_rmse_Nm']:.4f} N*m "
+        f"({yaw_arm_loo_verification['pooled_Mz_pct_modeled_fs_5Nm']:.2f}% FS / {yaw_arm_loo_verification['pooled_Mz_pct_tested_2p50352Nm']:.2f}% Test) | "
+        f"always-unloaded Fz={yaw_arm_loo_verification['pooled_always_unloaded_Fz_pct_modeled_fs']:.2f}% FS | "
+        f"all 9 unloaded fold-axes range={yaw_arm_loo_verification['all_9_genuinely_unloaded_fold_axes_min_max_pct_fs'][0]:.2f}–"
+        f"{yaw_arm_loo_verification['all_9_genuinely_unloaded_fold_axes_min_max_pct_fs'][1]:.2f}% FS | "
+        f"6D RMSE={yaw_arm_loo_verification['table2_row_pooled_18push_6axis_rmse_rounded_3dp']} "
+        f"({yaw_arm_loo_verification['table2_row_mean_pct_modeled_fs']:.2f}% FS, {yaw_arm_loo_verification['table2_row_mean_pct_tested']:.2f}% Test, "
+        f"{yaw_arm_loo_verification['table2_row_e_rms_6axis_pct']:.2f}% E_RMS)"
     )
-    print("\n=== I-04 & I-11: TWIST SENSITIVITY & WARNINGS/OCR ===")
+    print("\n=== PHASE-0 COUPLING, SPIDER 17-vs-15, TWIST & OCR WARNINGS ===")
     print(
-        f"  610 g Matched FEM Twist: 3pred={tw_reinf_matched['3pred_Mx_My_Fz_no_intercept_deg']:+.3f}°, "
-        f"2pred={tw_reinf_matched['2pred_Mx_My_no_intercept_deg']:+.3f}°, "
-        f"3pred+icpt={tw_reinf_matched['3pred_Mx_My_Fz_with_intercept_deg']:+.3f}°, "
-        f"LOO ecc range=[{i03_i04_twist_verification['reinforced_610g_deadweight_N15']['loo_3pred_no_icpt_min_max_deg'][0]:+.2f}°, "
-        f"{i03_i04_twist_verification['reinforced_610g_deadweight_N15']['loo_3pred_no_icpt_min_max_deg'][1]:+.2f}°]"
+        f"  Phase-0 a7 (5,956 frames): worst={a7_worst_pair['active_channel']}->{a7_worst_pair['inactive_channel']} "
+        f"({a7_worst_pair['signed_slope_ppm']:+.2f} ppm; T1_2->T2_1={a7_t12_to_t21['signed_slope_ppm']:+.2f} ppm), "
+        f"30-pair RMS={a7_rms_30_ppm:.2f} ppm"
     )
     print(
-        f"  Warnings: {i11_ocr_and_warnings['warned_accepted_pushes_total']}/61 "
-        f"({i11_ocr_and_warnings['warned_fit_pushes']} fit, {i11_ocr_and_warnings['warned_check_pushes']} check) | "
-        f"OCR mean-median: signed med={i11_ocr_and_warnings['signed_ocr_mean_minus_median_N']['median']:+.3f} N, "
-        f"abs med={i11_ocr_and_warnings['abs_ocr_mean_minus_median_N']['median']:.3f} N | "
-        f"Unwarned-30 fit -> DW={dw_erms_unwarned30:.2f}%, Diag={diag_erms_unwarned30:.2f}%"
+        f"  Spider 17->15 st same-mesh: Flush Inv-OLS {fl17_inv:.4f}%->{fl15_inv:.4f}%, "
+        f"Hub Inv-OLS {hb17_inv:.4f}%->{hb15_inv:.4f}% (max shift {max_15st_vs_17st_shift_pp:.4f} pp < 0.006 pp; "
+        f"g0=2.09mm diff={max_g0_vs_r47_diff_N:.2e} N)"
+    )
+    print(
+        f"  610 g Twist={tw_reinf_matched['3pred_Mx_My_Fz_no_intercept_deg']:+.3f}°, "
+        f"373.3 g Twist={tw_sparse_matched['3pred_Mx_My_Fz_no_intercept_deg']:+.3f}° | "
+        f"Centered db6/dFz: strict-causal={db6_dFz_strict_causal:+.5f}, bracketed={db6_dFz_time_bracketed:+.5f} N/N"
+    )
+    print(
+        f"  Warnings: {ocr_and_warnings_verification['warned_accepted_pushes_total']}/61 "
+        f"(fit bands={warned_fit_by_band}, check={ocr_and_warnings_verification['warned_check_pushes']}) | "
+        f"F_ref!=OCR_mean on {len(fref_vs_ocr_diffs)}/61 pushes (max |diff|={max_fref_vs_ocr_abs_diff_N:.3f} N) | "
+        f"Diag |F| rel RMS={diag_force_mag_rel_rms_pct:.3f}%"
     )
 
 

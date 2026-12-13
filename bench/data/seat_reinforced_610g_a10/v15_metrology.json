@@ -43,7 +43,7 @@
       "accepted_block_zero_pre": 73,
       "preceding_superseded_block_zero_pre": 3
     },
-    "calibration_profiles_C06": {
+    "calibration_profiles": {
       "C_fit_raw_delta_r_SI_per_cnt": [
         [
           5.990765502575544e-07,
@@ -205,7 +205,10 @@
       "strict_causal_profile_relpath": "webapp/profiles/seat_reinforced_610g_calibration.json",
       "legacy_block_id_profile_relpath": "webapp/profiles/seat_reinforced_610g_blockid_legacy.json",
       "expected_strict_causal_sha256": "634bfa1aa3eb41ed5cbd190eec1a4032ebe43ffe57a812cf513a11e2ab63ba6e",
-      "expected_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc"
+      "expected_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc",
+      "verified_strict_causal_sha256": "634bfa1aa3eb41ed5cbd190eec1a4032ebe43ffe57a812cf513a11e2ab63ba6e",
+      "max_profile_vs_C_fit_diff": 3.1519154758516583e-18,
+      "verified_legacy_block_id_sha256": "255289d675e4b89598fd0d3e2aa374cee8682ef851955f98d1c4e51228c759dc"
     }
   },
   "section1_literature_synchronized_performance": {
@@ -4927,7 +4930,7 @@
               "lower3_share_pct": 45.78083520220725
             }
           },
-          "level1a_fem_1wt_dedicated": {
+          "level1a_fem_1wt_insample_centered": {
             "n_trials": 15,
             "per_axis_physical": {
               "axes": [
@@ -5530,10 +5533,11 @@
               "lower3_share_pct": 21.619851664313636
             }
           }
-        }
+        },
+        "single_weight_gain_note": "The 373.3 g fixture_bench session did not record a separate dedicated gain-only trial; level1a_fem_1wt_insample_centered fits scalar k0 on its 3 centered C0 deadweight trials (unlike the 610 g build, which uses dedicated non-holdout P1_0_kcal_C0_2w_gain)."
       }
     },
-    "paperjury_i02_reconciliation": {
+    "strict_causal_vs_block_id_reconciliation": {
       "k0_1wt_dedicated_P1_0_cnt_per_N": 22769.549159733422,
       "k0_1wt_c0_holdout_ref_cnt_per_N": 22772.617249689705,
       "dw_holdout_lvl1a_dedicated_e_rms_pct": 15.023375390031275,
@@ -6819,7 +6823,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     },
     "synthesized_differential_My_deadweight_N2": {
       "n_trials": 2,
@@ -7006,7 +7010,7 @@
           }
         }
       },
-      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus (audit C-05)."
+      "methodological_note": "Differential tipping responses synthesized algebraically as (q_+ - q_-)/2 across N=2 matched opposed-arm deadweight levels (1w = 4.77 N, 2w = 9.53 N), not a physical pure-couple apparatus."
     },
     "cardinal_vertical_tipping_Mx_pushes_N6": {
       "n_trials": 6,
@@ -11251,7 +11255,7 @@
         "upper3_share_pct": 4.838580150072215,
         "lower3_share_pct": 95.1614198499278
       },
-      "paperjury_rounded_table_s5_check": {
+      "rounded_table_s5_check": {
         "rounded_rmse_SI": [
           0.0446,
           0.0348,
@@ -11357,6 +11361,23 @@
     }
   },
   "section4_forensic_and_literature_audits": {
+    "a7_phase0_inactive_channel_coupling": {
+      "source_json": "guided_bench_v2_run_2026-12-10T09-28-40-745Z.json",
+      "total_captured_frames": 5956,
+      "loaded_captures_count": 18,
+      "loaded_capture_frames_min_max": [
+        215,
+        216
+      ],
+      "unloaded_zero_captures_count": 12,
+      "unloaded_zero_capture_frames_min_max": [
+        172,
+        173
+      ],
+      "worst_pair": "T2_3 -> T2_2",
+      "worst_pair_signed_slope_ppm": 205.97061718448853,
+      "rms_across_30_off_target_pairs_ppm": 87.75488452802395
+    },
     "a10_rejected_attempts_and_minus_one_audit": {
       "total_attempts": 142,
       "accepted_attempts": 125,
@@ -11365,7 +11386,7 @@
       "accepted_frames": 20326,
       "rejected_or_superseded_frames": 2592,
       "anomalous_jump_criterion_cnt": 1000.0,
-      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames (audit M-03).",
+      "minus_one_representation_note": "In 24-bit two's-complement HX711 data, -1 and 0xFFFFFF have identical bit patterns. Neighboring-sample auditing tests whether any -1 event exceeds a 1,000-count (~44 mN) jump from the mean of its immediate predecessor and successor frames.",
       "by_category": {
         "pre_mask_minus_one_trigger": [
           {
@@ -12195,7 +12216,7 @@
         "Fy (mN)",
         "Fz (mN)"
       ],
-      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside (audit M-12).",
+      "estimator_note": "Primary estimator decodes raw 86.16 Hz frame counts frame-by-frame as W(t) = C (r(t) - r_bar), computes sample SD (ddof=1) per axis within each unloaded window without detrending, and takes the 3D Euclidean vector norm ||sigma_F||_2 and ||sigma_M||_2 per window before taking the median across the 47 short (2.0 s) zero captures. Linearly detrended and uncorrelated-channel propagation results plus the initial 10.0 s (861-frame) P1_noise_floor recording are reported alongside.",
       "level2_strict_causal_Cfit": {
         "short_zero_windows_47x2s": {
           "n_windows": 47,
@@ -12967,7 +12988,7 @@
         "daq_hardware": "2x HX711 24-bit ADCs + Arduino Nano -> PC offline MLP neural network",
         "sampling_rate_hz": null,
         "sampling_rate_detail": "HX711 sampling rate unreported in paper (~2,000 raw samples logged per static hanging-weight condition)",
-        "range_force_N": "2D force only (0 to 38.2 N hanging weights across \u00b190 deg)",
+        "range_force_N": "2D force only (0 to 3,895 g [~38.2 N] principal hanging-weight schedule across \u00b190 deg)",
         "range_moment_Nm": "None (2-DOF force only)",
         "reported_error_conventions": [
           "Per-axis Absolute RMSE (N) under full 73-condition training; % FS max RMSE under 9-condition subset training"
@@ -13040,9 +13061,9 @@
         "range_force_N": "\u00b111 to \u00b120",
         "range_moment_Nm": "\u00b10.25 to \u00b10.50",
         "reported_error_conventions": [
-          "Error histograms normalized to maximum reference load (% of full range) vs Sunrise M3207"
+          "Error histograms normalized to maximum reference load (% of full reference range) vs Sunrise M3207"
         ],
-        "headline_accuracy": "Most samples <2% of full range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%"
+        "headline_accuracy": "Most samples <2% of full reference range on active-PLA spiral prototype, with dynamic/cross-coupling outliers up to 10%"
       },
       {
         "key": "yuan2015serial",
@@ -13088,17 +13109,17 @@
       },
       {
         "key": "ouyangHowe2020fiducial",
-        "citation": "Ouyang & Howe (2020), IEEE ICRA, pp. 2677\u20132683",
+        "citation": "Rui Ouyang & Robert D. Howe (2020), IEEE ICRA, pp. 2677\u20132683",
         "category": "Low-cost (<$50) 3D-printed platform on 4 metal springs with USB webcam fiducial tracking",
         "daq_hardware": "Low-cost USB webcam (640x480) tracking 2 fiducial targets",
         "sampling_rate_hz": 25.0,
-        "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15\u201333 fps across 3 tested webcams vs 125 Hz OptoForce reference)",
+        "sampling_rate_detail": "25 Hz demonstrated bandwidth (25 fps measured camera rate; 15\u201333 fps across 3 tested webcams vs 125 Hz OptoForce HEX-58-RE-400N 6-axis reference)",
         "range_force_N": "Demonstrated low-force prototype (~\u00b11 N range)",
         "range_moment_Nm": "Demonstrated low-moment compliant spring prototype",
         "reported_error_conventions": [
-          "Compound-loading R^2 against OptoForce reference"
+          "Compound-loading R^2 against OptoForce HEX-58-RE-400N 6-axis reference sensor"
         ],
-        "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz; camera frame rate limits bandwidth to 25 Hz"
+        "headline_accuracy": "R^2 > 0.99 on Fx, Fy, Mx, My; R^2 > 0.87 on Fz; R^2 > 0.90 on Mz under compound loading; camera frame rate limits bandwidth to 25 Hz"
       }
     ]
   }

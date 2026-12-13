@@ -13,7 +13,7 @@ calibration matrix, and the 430k-tet M2 continuum FEM model (pla_m2_mid):
      + any Steps 2-5 arm_dw_cradle JSONs added in results/recordings/a6/).
 
 Outputs a clean terminal report and writes machine-readable metrics to:
-  paper/v1.3/data/m2_bench_summary.json
+  bench/data/m2_bench_summary.json
 """
 
 from __future__ import annotations
@@ -992,6 +992,8 @@ def main() -> int:
     )
 
     fb_dirs = sorted((ROOT / "results/recordings").glob("fixture_bench_*"))
+    if not fb_dirs and (ROOT / "bench/data/m2_fixture_a6/fixture_bench.json").is_file():
+        fb_dirs = [ROOT / "bench/data/m2_fixture_a6"]
     fb_res = None
     if fb_dirs:
         latest_fb = fb_dirs[-1]
