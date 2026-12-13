@@ -1,0 +1,13 @@
+{
+  "cartridge_box_mm": [
+    84.59356208173986,
+    210.0,
+    9.0
+  ],
+  "cartridge_volume_mm3": 40178.48160761801,
+  "nominal_solid_PLA_g_at_1p24g_cm3": 49.821317193446326,
+  "triangles": 46004,
+  "tetrahedra_for_tessellation": 254566,
+  "watertight_surface": true,
+  "cad_gmsh_version": "4.15.2"
+}

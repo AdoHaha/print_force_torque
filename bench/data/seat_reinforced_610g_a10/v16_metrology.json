@@ -13828,7 +13828,7 @@
       },
       "endurance_archive_contents_and_checks": {
         "released_files_in_bench_data_m2_creep_16h": [
-          "creep_1hz.csv (60,446 1-Hz summary rows over 16.79 h)",
+          "creep_1hz.csv (60,053 1-Hz data rows [60,054 lines with header] over 16.79 h)",
           "raw_slices_cache.npz (86 Hz raw boundary slices covering initial loading [0..180 s] and final unloading [59,940..60,450 s] plus stored 5,200,788-frame streaming audit)",
           "creep_metrics.json (summary metrics and viscoelastic fit parameters)",
           "metadata.json (session zero, timestamps, and mass metadata)"

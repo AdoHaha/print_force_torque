@@ -1,0 +1,261 @@
+{
+  "mujoco_version": "3.17.0",
+  "inputs": {
+    "shortening_mm": 0.894,
+    "E_Pa": 2450000000.0,
+    "rate_mm_s": 0.5,
+    "damping_N_s_m": 6.0,
+    "mass_kg": 0.028,
+    "dt_s": 0.0001
+  },
+  "one_mode": {
+    "h_mm": 5.991763233274491,
+    "F_peak_N": 42.33288670299669,
+    "delta_cr_mm": 0.35386142608783805
+  },
+  "max_elastica_abs_strain_between_wells": 0.011298647990228047,
+  "max_compression_per_half_beam_N": 504.83743902439005,
+  "min_fixed_end_hessian_between_wells": 0.020833232612812204,
+  "flat_out_of_plane_delta_cr_mm": 1.6248738953012967,
+  "max_elastica_abs_stress_between_wells_MPa": 27.681687576058717,
+  "pulls": {
+    "soft": {
+      "static": {
+        "k_N_per_mm": 3.5,
+        "stable_x_mm": [
+          -5.978132814619956,
+          5.978132814619956
+        ],
+        "peak_force_N": 42.21474978959323,
+        "peak_x_mm": -3.383653630698746,
+        "critical_k_N_per_mm": 18.954117174136186,
+        "fold": {
+          "x_mm": -3.0380000755136396,
+          "tension_N": 41.601045512219926,
+          "drive_mm": 14.826145742597726,
+          "slack_at_fold_mm": -2.8698801133578127
+        },
+        "drive_stop_mm": 10.35
+      },
+      "simulation": {
+        "maximum_tension_N": 31.82417986687326,
+        "final_tension_N": 31.823979566102782,
+        "final_slack_mm": 0.0,
+        "final_x_mm": -4.720698404935036,
+        "maximum_abs_speed_mm_s": 0.08873887887440908,
+        "max_abs_surface_strain": 0.01141569182660689,
+        "max_x_mm": -4.7206128669493905
+      }
+    },
+    "soft_long": {
+      "static": {
+        "k_N_per_mm": 3.5,
+        "stable_x_mm": [
+          -5.978132814619956,
+          5.978132814619956
+        ],
+        "peak_force_N": 42.21474978959323,
+        "peak_x_mm": -3.383653630698746,
+        "critical_k_N_per_mm": 18.954117174136186,
+        "fold": {
+          "x_mm": -3.0380000755136396,
+          "tension_N": 41.601045512219926,
+          "drive_mm": 14.826145742597726,
+          "slack_at_fold_mm": -2.8698801133578127
+        },
+        "drive_stop_mm": 15.426145742597726,
+        "post_fold_at_stop_N": 11.103636577040447
+      },
+      "simulation": {
+        "maximum_tension_N": 42.21776703015794,
+        "final_tension_N": 11.103636577040547,
+        "final_slack_mm": 0.0,
+        "final_x_mm": 6.275545334537613,
+        "maximum_abs_speed_mm_s": 3847.4382684758366,
+        "time_crossing_fold_x_s": 29.67049999994419,
+        "tension_crossing_fold_x_N": 41.63171785772345,
+        "peak_time_s": 29.31509999994502,
+        "fall_90_to_10_ms": 5.299999999987648,
+        "time_mid_fall_s": 29.703549999944116,
+        "max_abs_surface_strain": 0.018606516007247102,
+        "max_x_mm": 8.621188154928243
+      }
+    },
+    "nominal": {
+      "static": {
+        "k_N_per_mm": 6.5,
+        "stable_x_mm": [
+          -5.978132814619956,
+          5.978132814619956
+        ],
+        "peak_force_N": 42.21474978959323,
+        "peak_x_mm": -3.383653630698746,
+        "critical_k_N_per_mm": 18.954117174136186,
+        "fold": {
+          "x_mm": -2.7135402007918974,
+          "tension_N": 39.97108064764813,
+          "drive_mm": 9.413989636543157,
+          "slack_at_fold_mm": 2.5422759926967564
+        },
+        "drive_stop_mm": 10.35,
+        "post_fold_at_stop_N": 0.0
+      },
+      "simulation": {
+        "maximum_tension_N": 42.2177601234595,
+        "final_tension_N": 0.0,
+        "final_slack_mm": 1.6062656292398971,
+        "final_x_mm": 5.978132814619942,
+        "maximum_abs_speed_mm_s": 3123.158592099527,
+        "time_crossing_fold_x_s": 18.843499999969424,
+        "tension_crossing_fold_x_N": 40.01755343731804,
+        "peak_time_s": 18.17999999997097,
+        "fall_90_to_10_ms": 6.999999999983686,
+        "time_mid_fall_s": 18.869799999969363,
+        "max_abs_surface_strain": 0.01590969464824691,
+        "max_x_mm": 8.074680535409268
+      }
+    },
+    "stiff": {
+      "static": {
+        "k_N_per_mm": 25.0,
+        "stable_x_mm": [
+          -5.978132814619956,
+          5.978132814619956
+        ],
+        "peak_force_N": 42.21474978959323,
+        "peak_x_mm": -3.383653630698746,
+        "critical_k_N_per_mm": 18.954117174136186,
+        "fold": null,
+        "drive_stop_mm": 10.35
+      },
+      "simulation": {
+        "maximum_tension_N": 42.21775270213148,
+        "final_tension_N": 0.0,
+        "final_slack_mm": 1.6062656292398971,
+        "final_x_mm": 5.978132814619942,
+        "maximum_abs_speed_mm_s": 2722.0527394129517,
+        "max_abs_surface_strain": 0.014808488747738855,
+        "max_x_mm": 7.83366423976875
+      }
+    }
+  },
+  "sensitivity": [
+    {
+      "shortening_mm": 0.844,
+      "young_factor": 1,
+      "k_N_per_mm": 6.5,
+      "stable_x_mm": [
+        -5.694851184538117,
+        5.694851184538117
+      ],
+      "peak_force_N": 36.487770748548414,
+      "peak_x_mm": -3.2300024051853726,
+      "critical_k_N_per_mm": 17.1341773808245,
+      "fold": {
+        "x_mm": -2.5183060975241576,
+        "tension_N": 34.093901603842404,
+        "drive_mm": 8.42176071837433,
+        "slack_at_fold_mm": 2.9679416507019054
+      },
+      "drive_stop_mm": 10.35,
+      "post_fold_at_stop_N": 0.0
+    },
+    {
+      "shortening_mm": 0.9440000000000001,
+      "young_factor": 1,
+      "k_N_per_mm": 6.5,
+      "stable_x_mm": [
+        -6.248483677757427,
+        6.248483677757427
+      ],
+      "peak_force_N": 48.210881459288984,
+      "peak_x_mm": -3.529165587206485,
+      "critical_k_N_per_mm": 20.79019351291694,
+      "fold": {
+        "x_mm": -2.893751764564459,
+        "tension_N": 46.09117097180323,
+        "drive_mm": 10.445681293470388,
+        "slack_at_fold_mm": 2.051286062044466
+      },
+      "drive_stop_mm": 10.35
+    },
+    {
+      "shortening_mm": 0.894,
+      "young_factor": 0.85,
+      "k_N_per_mm": 6.5,
+      "stable_x_mm": [
+        -5.978132814969045,
+        5.978132814969045
+      ],
+      "peak_force_N": 35.882536848519706,
+      "peak_x_mm": -3.3836535307817908,
+      "critical_k_N_per_mm": 16.110998920690374,
+      "fold": {
+        "x_mm": -2.5804850908089585,
+        "tension_N": 33.17495878351368,
+        "drive_mm": 8.501487537008346,
+        "slack_at_fold_mm": 3.454778092929744
+      },
+      "drive_stop_mm": 10.35,
+      "post_fold_at_stop_N": 0.0
+    },
+    {
+      "shortening_mm": 0.894,
+      "young_factor": 1.15,
+      "k_N_per_mm": 6.5,
+      "stable_x_mm": [
+        -5.978132814969045,
+        5.978132814969045
+      ],
+      "peak_force_N": 48.54696161858549,
+      "peak_x_mm": -3.3836535307817956,
+      "critical_k_N_per_mm": 21.79723383387521,
+      "fold": {
+        "x_mm": -2.80841945348029,
+        "tension_N": 46.62993518759178,
+        "drive_mm": 10.343549544195183,
+        "slack_at_fold_mm": 1.6127160857429077
+      },
+      "drive_stop_mm": 10.35,
+      "post_fold_at_stop_N": 0.0
+    }
+  ],
+  "timestep_check": {
+    "0.0002": {
+      "maximum_tension_N": 42.21776024494582,
+      "final_tension_N": 0.0,
+      "final_slack_mm": 1.606265629239899,
+      "final_x_mm": 5.978132814619943,
+      "maximum_abs_speed_mm_s": 3107.7060265190494,
+      "time_crossing_fold_x_s": 18.84359999998276,
+      "tension_crossing_fold_x_N": 40.01414326383874,
+      "peak_time_s": 18.179999999984307,
+      "fall_90_to_10_ms": 6.999999999983686,
+      "time_mid_fall_s": 18.8698999999827
+    },
+    "5e-05": {
+      "maximum_tension_N": 42.21776006336863,
+      "final_tension_N": 0.0,
+      "final_slack_mm": 1.6062656292399007,
+      "final_x_mm": 5.9781328146199435,
+      "maximum_abs_speed_mm_s": 3128.974973123327,
+      "time_crossing_fold_x_s": 18.843450000063772,
+      "tension_crossing_fold_x_N": 40.0192552575672,
+      "peak_time_s": 18.179950000041746,
+      "fall_90_to_10_ms": 7.000000000232376,
+      "time_mid_fall_s": 18.869750000064645
+    }
+  },
+  "half_speed_check": {
+    "maximum_tension_N": 42.21625237802915,
+    "final_tension_N": 0.0,
+    "final_slack_mm": 1.606265629239899,
+    "final_x_mm": 5.978132814619943,
+    "maximum_abs_speed_mm_s": 3121.0794974259284,
+    "time_crossing_fold_x_s": 37.67510000012715,
+    "tension_crossing_fold_x_N": 40.00081830925233,
+    "peak_time_s": 36.35810000008343,
+    "fall_90_to_10_ms": 7.1000000002356956,
+    "time_mid_fall_s": 37.707450000128226
+  }
+}

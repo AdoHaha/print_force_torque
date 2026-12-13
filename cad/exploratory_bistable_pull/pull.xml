@@ -1,0 +1,10 @@
+<mujoco model="bistable Spider pull">
+  <!-- Full longitudinal restoring force and unilateral line supplied by simulate.py. -->
+  <option timestep="0.0001" integrator="implicitfast" gravity="0 0 0"/>
+  <worldbody>
+    <body name="shuttle">
+      <joint name="x_relative_to_chord" type="slide" axis="-1 0 0" damping="6.0"/>
+      <geom type="box" size="0.022 0.004 0.0045" mass="0.028"/>
+    </body>
+  </worldbody>
+</mujoco>

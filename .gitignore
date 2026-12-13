@@ -5,4 +5,5 @@ __pycache__/
 .DS_Store
 .env
 *.log
+!bench/data/m2_creep_16h/creep_events.log
 bench/recordings/

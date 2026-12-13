@@ -279,7 +279,17 @@ def main():
 
     # Load metadata, calibration matrices, FEM model, 1 Hz data
     meta = json.loads((REC_DIR / "metadata.json").read_text())
-    events_text = (REC_DIR / "creep_events.log").read_text()
+    events_path = REC_DIR / "creep_events.log"
+    if events_path.is_file():
+        events_text = events_path.read_text()
+        events_log_status = "present"
+    else:
+        events_text = None
+        events_log_status = "missing_cached_audit"
+        print(
+            f"[analyze_creep] Notice: {events_path} absent; running in cached-audit mode "
+            "(using stored creep_metrics.json audit; missing event log cannot re-establish event history)."
+        )
     cal_a3 = json.loads(CAL_A3_PATH.read_text())
     cal_a4 = json.loads(CAL_A4_PATH.read_text())
     fem = json.loads(FEM_PATH.read_text())
@@ -607,8 +617,13 @@ def main():
                 1e6 * (((raw_audit["last_row"][3] - raw_audit["first_row"][3]) * 1e-6)
                        / (raw_audit["last_row"][1] - raw_audit["first_row"][1]) - 1.0)
             ),
-            "events_log_bytes": len(events_text.encode("utf-8")),
-            "firmware_fault_lines": 0 if not events_text.strip() else len(events_text.strip().splitlines()),
+            "events_log_status": events_log_status,
+            "events_log_bytes": len(events_text.encode("utf-8")) if events_text is not None else None,
+            "firmware_fault_lines": (
+                (0 if not events_text.strip() else len(events_text.strip().splitlines()))
+                if events_text is not None
+                else raw_audit.get("firmware_fault_lines")
+            ),
             "total_adc_channel_conversions": int(raw_audit["n_rows"] * 6),
         },
         "noise_stability": {

@@ -1,5 +1,5 @@
 {
-  "recording_dir": "results/recordings/creep_2026-12-08T20-46-27",
+  "recording_dir": "/home/igor/.gemini/antigravity-cli/brain/a1c1f86b-0aa0-492d-9b25-b5007934ed67/scratch/print_force_torque_release/bench/data/m2_creep_16h",
   "started_local": "2026-12-08T20:46:27.610075",
   "ended_local": "2026-12-09T13:34:02.394887",
   "applied_mass_g": 1367.1,
@@ -49,6 +49,7 @@
     "duration_wall_h": 16.79297011111111,
     "duration_esp32_tus_s": 60457.080425,
     "esp32_vs_pc_clock_ppm": 39.501069399205946,
+    "events_log_status": "present",
     "events_log_bytes": 0,
     "firmware_fault_lines": 0,
     "total_adc_channel_conversions": 31204728

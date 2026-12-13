@@ -46,7 +46,8 @@ print_force_torque/
 │   ├── calibration_spider/     # Bolt-on 176×176 mm calibration spider STL/STEP, compliant v2 guide sleeves (3MF/STL/STEP), station CSVs
 │   ├── spider_hub_spacer/      # 2.0 mm 100%-solid PLA central annular hub spacer (eliminates outer-lobe moment shunting; 3MF/STL/STEP)
 │   ├── beam_cal_jig/           # Support-free single-beam cantilever deadweight pre-calibration stand & pan (3MF/STL/STEP)
-│   └── deadweight_fixture/     # Slip-on self-centering deadweight cradles (R_dw = 68.00 mm) + stacking ring (STL/STEP)
+│   ├── deadweight_fixture/     # Slip-on self-centering deadweight cradles (R_dw = 68.00 mm) + stacking ring (STL/STEP)
+│   └── exploratory_bistable_pull/ # Exploratory buckled-beam bistable pull cartridge CAD/STEP/STL & simulation summary
 ├── firmware/esp32-hx711/       # Dual-core ESP32 shared-clock firmware (Core-0 polling gate, one-shot '?' polarity), KiCad 5V schematic & TLA+/TLC spec
 ├── webapp/                     # Zero-backend Web Serial browser app: live 6-axis dashboard, guided calibration + webcam OCR wizard, profiles & 32 unit tests
 ├── formal/lean4/               # Zero-sorry Lean 4 symbolic proofs (SensorDerivations.lean: equilibrium, Gram orthogonality, singular values, reciprocity)
@@ -95,7 +96,7 @@ To run offline instead, serve the repository locally (`python3 -m http.server 80
 ### 4. Reproducing Benchmarks, Simulations & Formal Proofs
 - **Reproduce complete multi-metric metrology (`% FS`, `% Tested`, MAE/RMSE/Max, cross-talk, 15-station & 3-arm yaw LOO, unloaded noise, CAD-dimple Monte Carlo, and hysteresis/repeatability):**
   ```bash
-  python3 bench/scripts/compute_v16_metrology.py
+  python3 bench/scripts/compute_v17_metrology.py
   python3 bench/scripts/verify_benchmark_metrics.py
   ```
 - **Analyze a guided-bench session JSON, secondary `373 g` datasets, or the `16.8 h` creep log:**
